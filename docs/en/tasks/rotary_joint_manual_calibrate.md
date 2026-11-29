@@ -119,5 +119,5 @@ Calibration quality therefore depends primarily on the manually selected posture
 ## Update Log
 
 - Added in `fourier-grx` v4.4.22.
-- Development version: SetHome sampling/writing now validates finite values and does not write home, commit, or set the finish flag on failure. ManualCalibrate detects SetHome failure, keeps `flag_task_finish` CLEAR, logs the actual error, and returns to TASK_IDLE; SetHome is forced to INIT before ServoOff→SetHome, and STAGE_START fully resets samples so repeated commands cannot reuse old samples. The normal success flow is unchanged.
+- `fourier-grx` v4.4.91: SetHome sampling/writing now validates finite values and does not write home, commit, or set the finish flag on failure. ManualCalibrate detects SetHome failure, keeps `flag_task_finish` CLEAR, logs the actual error, and returns to TASK_IDLE; SetHome is forced to INIT before ServoOff→SetHome, and STAGE_START fully resets samples so repeated commands cannot reuse old samples. The normal success flow is unchanged. A failed or raised calibration write now aborts immediately without commit. Rollback proceeds item by item, so one persistent joint failure does not prevent the other joints from being restored.
 - `fourier-grx` v4.4.53 added the left-leg / right-leg separate manual calibration variants (TID 4122 / 4123).

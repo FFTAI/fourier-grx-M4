@@ -118,5 +118,5 @@ has_toc: true
 ## 更新日志
 
 - `fourier-grx` v4.4.22 版本新增该功能。
-- 开发版：SetHome 采样/写入增加有限值校验，失败不写零点、不 commit、不置位完成标志；ManualCalibrate 检测 SetHome 失败后保持 `flag_task_finish` CLEAR、打印实际错误并回 TASK_IDLE；ServoOff→SetHome 前强制 INIT，STAGE_START 完整复位采样，重复下发不复用旧样本。正常成功流程不变。
+- `fourier-grx` v4.4.91：SetHome 采样/写入增加有限值校验，失败不写零点、不 commit、不置位完成标志；ManualCalibrate 检测 SetHome 失败后保持 `flag_task_finish` CLEAR、打印实际错误并回 TASK_IDLE；ServoOff→SetHome 前强制 INIT，STAGE_START 完整复位采样，重复下发不复用旧样本。正常成功流程不变。写入方法返回失败或抛异常也会立即进入失败状态，不会 commit；回滚按关节逐项执行，单项持续失败不会阻止其他关节恢复。
 - `fourier-grx` v4.4.53 版本新增左腿 / 右腿单独手动校准变体（TID 4122 / 4123）。

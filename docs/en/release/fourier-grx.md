@@ -26,6 +26,7 @@ nav_exclude: true
 
 | Release Date | Version | Download | Release Notes | Release Type | Support |
 |--------------|---------|----------|---------------|--------------|---------|
+| 2026-11-29 | 4.4.91 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.91-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4491) | Internal build | ✅ Active |
 | 2026-11-27 | 4.4.90 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.90-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4490) | Internal build | ✅ Active |
 | 2026-11-27 | 4.4.89 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.89-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4489) | Internal build | ✅ Active |
 | 2026-11-26 | 4.4.88 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.88-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4488) | Internal build | ✅ Active |
@@ -127,6 +128,33 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 ---
 
 ## Release Notes
+
+### 4.4.91
+
+> ⚠️ Release type: **internal blaze build, not an official release** &nbsp;·&nbsp; Support: **Active**. The latest official release at the time was 4.4.78, which remains long-term supported.
+
+> 📅 2026-11-29 &nbsp;·&nbsp; Platform: `linux/arm64`
+
+**Calibration failure and write safety**
+
+- Border-detection/return timeouts and non-finite measurements/commands now enter explicit failure instead of proceeding to SetHome. Standalone BorderAndReturn requests ServoOff after failure; AutoCalibrate performs ServoOff and returns to IDLE without setting the finish flag.
+- SetHome validates every sample and the average, plus the return value and exceptions of each home, direction and offset write. A failed write aborts without commit. Rollback proceeds item by item, so one persistent joint failure does not prevent restoration of the others.
+- Automatic/manual calibration explicitly reset component stages and sample accumulators at transitions, preventing repeated commands or re-entry from reusing stale state.
+
+**Control, testing and runtime fixes**
+
+- The FSM validates invalid/unregistered TIDs, resolves deferred component commands and synchronizes task state, avoiding invalid commands or unintended component resets.
+- Publishes task/actuator-enable, self-check and target-current telemetry. The CLI exits explicitly after normal cleanup so residual non-daemon helper threads cannot block shutdown.
+- Sine-wave and rotary test tasks widen position protection with their trajectories. Default rotary sine amplitude is 0.2 rad; the prismatic test sweeps downward from the current pose with 0.005 m amplitude instead of driving upward into the limit.
+- In `fourier-core`, `use_virtual_user` is no longer incorrectly mapped from `use_virtual_panel`. Internal bulk sync no longer leaks the external-host heartbeat, and ZMQ publishing now uses write fields.
+
+**Development entry and example documentation**
+
+- Adds an M4LT2 source-development config and `scripts/run_dev.sh`; SDK configs now carry model-specific control periods and virtual panel/user switches.
+- Examples now cover IDLE switching, stop/pause clearing, stopping and heartbeat semantics. The Developer move example exits on completion, and the SetHome example documents the actual unregistered-TID log.
+- Both safe suites pass **39 tests** and **5 tests** respectively, using offline config, mocked networking and no real calibration/hardware writes. Tests run in a temporary working directory, and generated configs/credentials are removed afterwards.
+
+---
 
 ### 4.4.90
 

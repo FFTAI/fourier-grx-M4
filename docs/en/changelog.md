@@ -12,6 +12,17 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## November 2026
 
+### v1.2.77 (2026-11-29)
+
+**Release**
+
+- `fourier-grx` **v4.4.91 internal build (not an official release)**: `fourier-grx-4.4.91-linux-arm64-cpu-m4l-blaze.deb` (built 2026-11-29 14:46 CST, branch `m4-lfs`, package `X-Commit` = `6385e0ab40bf`, `X-Release-Class` = `beta`, `X-Variant` = `linux-arm64-cpu-m4l-blaze`); install with `fourier-grx update` (reads the release index) or `fourier-grx update 4.4.91`, sha256 `7be519b3b45f9060b97d834f9d104f2879d7ce97c1da4c7d48440ebe77fc7dc2`
+- Border/return timeouts and non-finite calibration inputs abort instead of proceeding to a zero write. SetHome validates samples, averages and every home/direction/offset write return value or exception, without committing failures. Rollback proceeds per joint so a persistent single-joint failure does not block restoration of the others
+- The FSM validates invalid/unregistered TIDs and resolves deferred component commands; task, enable, self-check and target-current telemetry are published, and the CLI exits explicitly after cleanup. Rotary sine amplitude defaults to 0.2 rad, the prismatic test sweeps downward from the current pose, and test tasks widen position protection with their trajectories
+- `fourier-core` fixes virtual-user enablement being tied to the virtual panel. Internal sync no longer leaks external-host heartbeats, and ZMQ publishes write fields. A source-development entry and SDK configs are added, while examples cover IDLE, stop/pause, stopping and heartbeat handling
+- All **39** main-repository safe tests and **5** documentation/example tests pass. Tests use a temporary working directory and clean generated files afterwards. Chinese and English calibration, communication, lifecycle and example docs are synchronized
+- The [firmware release table](/fourier-grx-M4/docs/en/release/fourier-grx) gains a 4.4.91 row and notes section (internal build · Active); the current official release remains **4.4.78**
+
 ### v1.2.76 (2026-11-27)
 
 **Release**

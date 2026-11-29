@@ -123,4 +123,4 @@ has_toc: true
 
 - `fourier-grx` v4.4.0 版本新增该功能。
 - `fourier-grx` v4.4.59 版本修复本任务扫掠中途位置保护误触发：v4.4.49 起保护边界在任务激活时初始化为「当前位置 ± 0.25 rad」，而扫掠的关节位移常超该裕量，中途会被误判越界并伺服下电；同时 v4.4.49 的任务层目标钳制使越界过冲指令失效、关节未顶死机械限位即停止。本版起本任务（及直线校准扫掠任务）的位置保护边界初始化为硬件限位 ± 裕量，并恢复越界过冲指令。内测构建已发布（2026-10-20），下载与详情见 [Fourier-GRX 固件 · 4.4.59](/fourier-grx-M4/docs/release/fourier-grx#4459)。
-- 开发版：修复边界检测/回位超时后仍继续 SetHome 写零点的问题。Phase-1 超时、Phase-3 超时或非有限测量/指令现在进入失败状态：不写零点、不置位 `flag_task_finish`，自动校准执行 ServoOff 后回到 IDLE；独立 BorderAndReturn 任务失败时请求 ServoOff。另补充：SetHome 采样期间非有限实测/平均位置也中止，不 commit、不报完成；AutoCalibrate 在 Border→ServoOff 和 ServoOff→SetHome 切换前显式复位对应阶段，重复下发不会跳过下电或复用旧采样。正常成功流程不变。
+- `fourier-grx` v4.4.91：修复边界检测/回位超时后仍继续 SetHome 写零点的问题。Phase-1 超时、Phase-3 超时或非有限测量/指令现在进入失败状态：不写零点、不置位 `flag_task_finish`，自动校准执行 ServoOff 后回到 IDLE；独立 BorderAndReturn 任务失败时请求 ServoOff。另补充：SetHome 采样期间非有限实测/平均位置也中止，不 commit、不报完成；AutoCalibrate 在 Border→ServoOff 和 ServoOff→SetHome 切换前显式复位对应阶段，重复下发不会跳过下电或复用旧采样。正常成功流程不变。写入方法返回失败或抛异常也会立即进入失败状态，不会 commit；回滚按关节逐项执行，单项持续失败不会阻止其他关节恢复。
