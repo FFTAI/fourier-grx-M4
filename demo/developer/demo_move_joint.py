@@ -25,6 +25,8 @@ Run this script by:
 
 """
 
+import os
+import sys
 import time
 from threading import Event
 
@@ -61,6 +63,12 @@ def main():
     # set_control 只写入后台控制线程的目标；run_loop 退出后开发者控制线程仍在运行，
     # 等待约 10 个 100 Hz 控制周期，让最终目标真正下发后再退出进程
     time.sleep(0.1)
+
+    # 硬件后端会留下非 daemon 辅助线程/进程，普通解释器退出会永久阻塞。
+    # 最终目标已下发，显式刷新输出后终止进程。
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(0)
 
 
 def algorithm():

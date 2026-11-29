@@ -1,0 +1,90 @@
+import ast
+import unittest
+from pathlib import Path
+
+from tests import ROOT
+
+
+DOC_PAIRS = [
+    (
+        "docs/reference/communication.md",
+        "docs/en/reference/communication.md",
+    ),
+    (
+        "docs/reference/task_lifecycle.md",
+        "docs/en/reference/task_lifecycle.md",
+    ),
+    (
+        "docs/tasks/rotary_joint_auto_calibrate.md",
+        "docs/en/tasks/rotary_joint_auto_calibrate.md",
+    ),
+    (
+        "docs/tasks/rotary_joint_manual_calibrate.md",
+        "docs/en/tasks/rotary_joint_manual_calibrate.md",
+    ),
+    (
+        "docs/integrations/eeg_bci.md",
+        "docs/en/integrations/eeg_bci.md",
+    ),
+]
+
+
+def fenced_blocks(text):
+    blocks = []
+    language = None
+    code_lines = []
+
+    for line in text.splitlines():
+        if line.startswith("```"):
+            if language is None:
+                language = line[3:].strip()
+                code_lines = []
+            else:
+                blocks.append((language, "\n".join(code_lines)))
+                language = None
+                code_lines = []
+            continue
+
+        if language is not None:
+            code_lines.append(line)
+
+    return blocks, language is None
+
+
+class DocumentationExamplesTest(unittest.TestCase):
+    def test_modified_docs_have_balanced_fences_and_valid_python(self):
+        for chinese_path, english_path in DOC_PAIRS:
+            python_block_counts = []
+
+            for relative_path in (chinese_path, english_path):
+                with self.subTest(path=relative_path):
+                    text = (ROOT / relative_path).read_text(encoding="utf-8")
+                    blocks, balanced = fenced_blocks(text)
+                    self.assertTrue(
+                        balanced,
+                        f"unclosed code fence in {relative_path}",
+                    )
+
+                    python_blocks = [
+                        code for language, code in blocks
+                        if language.lower() in ("python", "py")
+                    ]
+                    python_block_counts.append(len(python_blocks))
+                    for index, code in enumerate(python_blocks):
+                        try:
+                            ast.parse(code)
+                        except SyntaxError as error:
+                            self.fail(
+                                f"invalid Python block {index} in "
+                                f"{relative_path}: {error}"
+                            )
+
+            self.assertEqual(
+                python_block_counts[0],
+                python_block_counts[1],
+                f"Python example count differs for {chinese_path}",
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
