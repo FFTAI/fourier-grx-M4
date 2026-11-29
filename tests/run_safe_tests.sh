@@ -15,8 +15,14 @@ if [[ ! -x "$PYTHON" ]]; then
     exit 1
 fi
 
+TEST_WORKDIR="$(mktemp -d)"
+trap 'rm -rf "$TEST_WORKDIR"' EXIT
+
 echo "== M4 safe tests (offline config, mocked network, no hardware commands) =="
-"$PYTHON" -m unittest discover -s tests -t . -v
+(
+    cd "$TEST_WORKDIR"
+    "$PYTHON" -m unittest discover -s "$ROOT/tests" -t "$ROOT" -v
+)
 
 echo "== Demo syntax and test lint =="
 "$PYTHON" - "$ROOT" <<'PY'
