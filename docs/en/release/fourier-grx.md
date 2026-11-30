@@ -136,17 +136,17 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 
 > 📅 2026-11-30 &nbsp;·&nbsp; Platform: `linux/arm64`
 
-**Socket auto-discovery fixes**
+🐛 **Socket auto-discovery fixes**
 
 - The server no longer advertises the hostname-resolved `127.0.1.1`. It sends one discovery packet per non-loopback IPv4 interface to that subnet's broadcast address, carrying the real interface address.
 - The client prefers the UDP datagram source address, checks the payload only when the source is unavailable, and rejects every `127.*` candidate. A remote host can no longer mistake the controller for itself.
 - Broadcast failures still sleep for the configured interval instead of spinning. With no usable interface, the warning is logged once per state transition.
 
-**Unused backend removal**
+🔧 **Unused backend removal**
 
 - Removes the ZMQ sync client, server and test entry, none of which was used by shipped configurations. `communication.type` now supports `socket` / `zenoh`; unknown values still follow the Zenoh default. Config comments and Chinese/English communication docs are synchronized.
 
-**Verification**
+✅ **Verification**
 
 - Adds tests for per-interface broadcast targets, client source-address preference, loopback rejection, failure pacing and warning deduplication.
 - All **46** main-repository safe tests pass, along with all **5** documentation/example tests. They use offline config and mocked networking, with no hardware communication or real discovery broadcasts.
@@ -159,20 +159,20 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 
 > 📅 2026-11-29 &nbsp;·&nbsp; Platform: `linux/arm64`
 
-**Calibration failure and write safety**
+🐛 **Calibration failure and write safety**
 
 - Border-detection/return timeouts and non-finite measurements/commands now enter explicit failure instead of proceeding to SetHome. Standalone BorderAndReturn requests ServoOff after failure; AutoCalibrate performs ServoOff and returns to IDLE without setting the finish flag.
 - SetHome validates every sample and the average, plus the return value and exceptions of each home, direction and offset write. A failed write aborts without commit. Rollback proceeds item by item, so one persistent joint failure does not prevent restoration of the others.
 - Automatic/manual calibration explicitly reset component stages and sample accumulators at transitions, preventing repeated commands or re-entry from reusing stale state.
 
-**Control, testing and runtime fixes**
+🐛 **Control, testing and runtime fixes**
 
 - The FSM validates invalid/unregistered TIDs, resolves deferred component commands and synchronizes task state, avoiding invalid commands or unintended component resets.
 - Publishes task/actuator-enable, self-check and target-current telemetry. The CLI exits explicitly after normal cleanup so residual non-daemon helper threads cannot block shutdown.
 - Sine-wave and rotary test tasks widen position protection with their trajectories. Default rotary sine amplitude is 0.2 rad; the prismatic test sweeps downward from the current pose with 0.005 m amplitude instead of driving upward into the limit.
 - In `fourier-core`, `use_virtual_user` is no longer incorrectly mapped from `use_virtual_panel`. Internal bulk sync no longer leaks the external-host heartbeat, and ZMQ publishing now uses write fields.
 
-**Development entry and example documentation**
+📚 **Development entry and example documentation**
 
 - Adds an M4LT2 source-development config and `scripts/run_dev.sh`; SDK configs now carry model-specific control periods and virtual panel/user switches.
 - Examples now cover IDLE switching, stop/pause clearing, stopping and heartbeat semantics. The Developer move example exits on completion, and the SetHome example documents the actual unregistered-TID log.
@@ -186,23 +186,23 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 
 > 📅 2026-11-27 &nbsp;·&nbsp; Platform: `linux/arm64`
 
-**New knee-restricted assist and Planner tasks**
+✨ **New knee-restricted assist and Planner tasks**
 
 - High-lift DSP: **4308 (PD) / 4309 (dt)** combine the high-lift and assist behavior of 4136 / 4137 with a shared knee floor; Planners are **4508 / 4509**. High-lift assist without the additional restriction gains Planners **4411 / 4412**.
 - Harmonic fitting: **4310 (PD) / 4311 (dt)** add virtual-user knee floors to 4132 / 4133. The stricter of the coefficient-table restriction and additional user restriction wins; Planners are **4510 / 4511**.
 - All Planners generate and report references without driving joints. Zenoh/P1/T1/T2 registration counts are now **61 / 75 / 75 / 76**.
 
-**Safer calibration defaults**
+🐛 **Safer calibration defaults**
 
 - Prismatic MoveMax / MoveMin and rotary border detection now use **a copy of the current measured position** as the default PD target before a stage-specific output exists, avoiding a jump toward zero from a nonzero initial posture.
 
-**Documentation corrections**
+📚 **Documentation corrections**
 
 - Corrected generator mappings: normal forward PD/dt assist defaults to DSP, while in-place assist retains VHIP. Documented assist-ratio default 0.0 and the separate `None` fallback to 1.0.
 - Updated high-lift Beta windows, normalized smoothing, actual-height solving and knee-restriction behavior. Removed fixed 20 ms assumptions, corrected harmonic default cadence level 3, per-model control periods and the Planner lightweight activation path.
 - Added the passive harmonic entry (4131) and four assist pages to the knee-restriction group, distinguishing coefficient-table and additional virtual-user restrictions. Reordered new pages to `nav_order` 4.291–4.296 so they are no longer filtered out of the sidebar.
 
-**Verification**
+✅ **Verification**
 
 - All new TIDs, model types, multiple-inheritance routing and Planner compute-only paths pass. Additional harmonic restriction, regeneration after parameter changes and unchanged normal-harmonic regression checks pass.
 - High-lift PD/dt assist produces finite outputs and preserves both knee floors at 0.35 rad, with actual lift around 10 cm. All three calibration models return the measured position as an independent initial-target copy.
@@ -215,13 +215,13 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 
 > 📅 2026-11-27 &nbsp;·&nbsp; Platform: `linux/arm64`
 
-**New knee-restricted high-lift and Planner tasks**
+✨ **New knee-restricted high-lift and Planner tasks**
 
 - Executing task **4307** combines the high-lift DSP trajectory and panel parameters of 4134 with the knee-restricted task's user leg lengths, left/right restrictions and base-height calculation. The larger restriction becomes a shared minimum knee angle for both legs; `param_6` has no effect.
 - Planners **4410 / 4507** preview normal and knee-restricted high-lift trajectories respectively. Panel and user-input mappings match the executing tasks; they generate and report references without driving the joints.
 - The knee-angle floor is restored after high-lift IK, binomial base smoothing and Gaussian smoothing, preventing post-processing from violating the restriction.
 
-**Verification**
+✅ **Verification**
 
 - Task registration, TIDs, model types, multiple-inheritance routing and Planner compute-only paths pass on P1/T1/T2/Zenoh. P1/T1/T2 registration counts are **65 / 65 / 66**.
 - Outputs are finite and final knee angles respect the floor at 200/100/50 Hz with restrictions of 0/0.2/0.35/0.6/1.0 rad. Actual lift is about 10 cm in the regular 0/0.2/0.35 rad cases. With larger knee angles, the base DSP trajectory may already exceed 10 cm; lift-only solving retains that trajectory and reports that the target was not reached.
