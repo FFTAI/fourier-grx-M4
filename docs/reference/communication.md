@@ -157,7 +157,14 @@ sync:
   period: 0.02        # 子进程发布周期（秒）
 ```
 
-> ⚠️ **注意**：本页所述 `SyncClientSocket` UDP 通信需要 `dynalink.enable=true`、`communication.enable=true` 和 `communication.type: "socket"`，不要求开启 `sync.enable`。M4L 的 release / debug / sdk 随包配置均已开启通信并关闭 sync。所有 sync 客户端后端（socket / zenoh / zmq）的无参批量 `publish()` 都会剔除 `comm` 的 `host_heartbeat_counter`；只有显式 `publish(key="comm", value={"host_heartbeat_counter": ...})` 才会发送心跳，因此不能用内部 sync 代替外部心跳。
+> ⚠️ **注意**：本页所述 `SyncClientSocket` UDP 通信需要 `dynalink.enable=true`、`communication.enable=true` 和 `communication.type: "socket"`，不要求开启 `sync.enable`。M4L 的 release / debug / sdk 随包配置均已开启通信并关闭 sync。所有 sync 客户端后端（socket / zenoh）的无参批量 `publish()` 都会剔除 `comm` 的 `host_heartbeat_counter`；只有显式 `publish(key="comm", value={"host_heartbeat_counter": ...})` 才会发送心跳，因此不能用内部 sync 代替外部心跳。
+
+### 自动发现（socket）
+
+- 服务端对每个非环回 IPv4 网卡，向其子网广播地址发送一条发现信息，载荷中的 `host` 是该网卡的真实地址。不会再把 hostname 可能解析出的 `127.0.1.1` 广播给远端。
+- 客户端优先使用 UDP 数据报的源地址作为回连地址；源地址不可用或为环回地址时才检查载荷，并拒绝所有 `127.*` 候选。
+- 没有可用非环回 IPv4 网卡时自动发现停用，警告只在进入该状态时记录一次。
+- `communication.type` 当前只支持 `"socket"` 和 `"zenoh"`；自 `fourier-grx` v4.4.92 起未使用的 ZMQ 后端已移除。
 
 ---
 

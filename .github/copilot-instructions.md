@@ -194,7 +194,7 @@ communication:
   enable: true
   period: 0.02           # 50 Hz. If the whole section is missing, enable defaults to False
                          # and the communication loop is never scheduled at all.
-  type: "socket"         # socket | zenoh | zmq — the SDK User API (UDP 5566) needs "socket"
+  type: "socket"         # socket | zenoh — the SDK User API (UDP 5566) needs "socket"
 robot:
   name: "M4LT1"          # M4L | M4LP1 | M4LT1 | M4LT2 | M4LZenoh
   backend: "Real"        # Real | Zenoh | Aurora

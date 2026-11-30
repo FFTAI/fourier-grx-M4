@@ -159,7 +159,14 @@ sync:
   period: 0.02        # subprocess publish period in seconds
 ```
 
-> ⚠️ **Note**: The `SyncClientSocket` UDP communication described on this page requires `dynalink.enable=true`, `communication.enable=true`, and `communication.type: "socket"`; it does not require `sync.enable`. The shipped M4L release / debug / sdk configs enable communication and disable sync. For all sync client backends (socket / zenoh / zmq), a bulk `publish()` without arguments strips `host_heartbeat_counter` from `comm`; only an explicit `publish(key="comm", value={"host_heartbeat_counter": ...})` sends a heartbeat, so internal sync cannot replace an external heartbeat.
+> ⚠️ **Note**: The `SyncClientSocket` UDP communication described on this page requires `dynalink.enable=true`, `communication.enable=true`, and `communication.type: "socket"`; it does not require `sync.enable`. The shipped M4L release / debug / sdk configs enable communication and disable sync. For all sync client backends (socket / zenoh), a bulk `publish()` without arguments strips `host_heartbeat_counter` from `comm`; only an explicit `publish(key="comm", value={"host_heartbeat_counter": ...})` sends a heartbeat, so internal sync cannot replace an external heartbeat.
+
+### Auto discovery (socket)
+
+- The server sends one discovery packet per non-loopback IPv4 interface to that subnet's broadcast address. The payload `host` is the real interface address, so a hostname resolving to `127.0.1.1` is never advertised to remote clients.
+- The client prefers the UDP datagram source address for connecting back. It checks the payload only when the source is unavailable or loopback, and rejects every `127.*` candidate.
+- With no usable non-loopback IPv4 interface, auto discovery is disabled and the warning is logged once per state transition.
+- `communication.type` currently accepts only `"socket"` and `"zenoh"`. The unused ZMQ backend was removed in `fourier-grx` v4.4.92.
 
 ---
 
