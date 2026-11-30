@@ -26,6 +26,7 @@ nav_exclude: true
 
 | Release Date | Version | Download | Release Notes | Release Type | Support |
 |--------------|---------|----------|---------------|--------------|---------|
+| 2026-11-30 | 4.4.92 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.92-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4492) | Internal build | ✅ Active |
 | 2026-11-29 | 4.4.91 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.91-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4491) | Internal build | ✅ Active |
 | 2026-11-27 | 4.4.90 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.90-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4490) | Internal build | ✅ Active |
 | 2026-11-27 | 4.4.89 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.89-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4489) | Internal build | ✅ Active |
@@ -128,6 +129,29 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 ---
 
 ## Release Notes
+
+### 4.4.92
+
+> ⚠️ Release type: **internal blaze build, not an official release** &nbsp;·&nbsp; Support: **Active**. The latest official release at the time was 4.4.78, which remains long-term supported.
+
+> 📅 2026-11-30 &nbsp;·&nbsp; Platform: `linux/arm64`
+
+**Socket auto-discovery fixes**
+
+- The server no longer advertises the hostname-resolved `127.0.1.1`. It sends one discovery packet per non-loopback IPv4 interface to that subnet's broadcast address, carrying the real interface address.
+- The client prefers the UDP datagram source address, checks the payload only when the source is unavailable, and rejects every `127.*` candidate. A remote host can no longer mistake the controller for itself.
+- Broadcast failures still sleep for the configured interval instead of spinning. With no usable interface, the warning is logged once per state transition.
+
+**Unused backend removal**
+
+- Removes the ZMQ sync client, server and test entry, none of which was used by shipped configurations. `communication.type` now supports `socket` / `zenoh`; unknown values still follow the Zenoh default. Config comments and Chinese/English communication docs are synchronized.
+
+**Verification**
+
+- Adds tests for per-interface broadcast targets, client source-address preference, loopback rejection, failure pacing and warning deduplication.
+- All **46** main-repository safe tests pass, along with all **5** documentation/example tests. They use offline config and mocked networking, with no hardware communication or real discovery broadcasts.
+
+---
 
 ### 4.4.91
 

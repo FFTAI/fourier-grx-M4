@@ -12,6 +12,16 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## November 2026
 
+### v1.2.78 (2026-11-30)
+
+**Release**
+
+- `fourier-grx` **v4.4.92 internal build (not an official release)**: `fourier-grx-4.4.92-linux-arm64-cpu-m4l-blaze.deb` (built 2026-11-30 19:23 CST, branch `m4-lfs`, package `X-Commit` = `f651efa8276c`, `X-Release-Class` = `beta`, `X-Variant` = `linux-arm64-cpu-m4l-blaze`); install with `fourier-grx update` (reads the release index) or `fourier-grx update 4.4.92`, sha256 `939b9e07a63f313f8a63288c92c40519b191bc839a52c44a7872752e13e631c3`
+- Socket auto discovery broadcasts the real address on every non-loopback IPv4 interface. Clients prefer the UDP source address and reject `127.*`, fixing remote hosts connecting to themselves after receiving `127.0.1.1`
+- Broadcast failures now retain periodic sleeping, eliminating a potential busy loop; missing-interface warnings are emitted only on state transition. The unused ZMQ sync client, server and test entry are removed, with config comments and Chinese/English communication docs synchronized
+- Adds tests for discovery address selection, broadcast targets, failure pacing and warning deduplication. All **46** main-repository and **5** documentation/example safe tests pass
+- The [firmware release table](/fourier-grx-M4/docs/en/release/fourier-grx) gains a 4.4.92 row and notes section (internal build · Active); the current official release remains **4.4.78**
+
 ### v1.2.77 (2026-11-29)
 
 **Release**
