@@ -20,19 +20,19 @@ nav_exclude: true
 
 ## Differences from first-time installation
 
-The firmware update flow largely follows the same steps as first-time installation (download `.deb` → `dpkg -i` → `fourier-grx install`), with a few key differences:
+The firmware update flow largely follows the same steps as first-time installation (download `.deb` → `dpkg -i` → deploy the runtime), with a few key differences:
 
 | Item | First-Time Installation | Firmware Update |
 |------|--------------------------|------------------|
 | Network prerequisite | Defaults to **DHCP**; the installer automatically switches to a static IP | Already **static IP** (`192.168.137.220/24`) by default; no need to switch again |
-| Getting the package | Manual download / `wget`, or copy from another device | Can use the `fourier-grx update` command to automatically probe, download, and install newer versions |
-| Robot model configuration | Entered for the first time | Reads the old configuration from `~/fourier-grx-bak` and asks whether to reuse it — press Enter to reuse |
+| Getting the package | Manual download / `wget`, or copy from another device | Can use the `fourier-grx update` command to automatically probe, download, install, and deploy newer versions |
+| Robot model configuration | Entered for the first time | `fourier-grx update` reuses the old configuration from `~/fourier-grx-bak` directly; a manual `fourier-grx install` asks whether to reuse it first |
 
 > ⚠️ **Note**
 >
-> - `fourier-grx update` only installs the package at the `dpkg` layer. The new version takes effect once `fourier-grx install` deploys it into `~/fourier-grx/`. **Both steps are required** — see [The Two Layers of Installation](/fourier-grx-M4/docs/en/reference/command_line_tool#the-two-layers-of-installation).
-> - `fourier-grx install` first backs the existing `~/fourier-grx` up to `~/fourier-grx-bak` (overwriting any previous backup), then unpacks the new version.
-> - Whether it's a first-time install or an update, `fourier-grx install` **always re-runs the network configuration script** (`setup_static_ipv4.sh`) unconditionally, resetting the wired interface to static IP `192.168.137.220/24`, gateway `192.168.137.1`, DNS `8.8.8.8,8.8.4.4`. If you changed any of these manually, note them down and reconfigure after the update.
+> - After `dpkg` succeeds, `fourier-grx update` also completes the deployment layer: it unpacks the new version into `~/fourier-grx/` and reuses the existing configuration, so **one command is normally enough**. On a non-interactive terminal or with `FOURIER_GRX_NO_AUTO_INSTALL=1`, it only installs the package layer and `fourier-grx install` is still required — see [The Two Layers of Installation](/fourier-grx-M4/docs/en/reference/command_line_tool#the-two-layers-of-installation).
+> - The deployment layer (`fourier-grx install`, or `update` running it automatically) first backs the existing `~/fourier-grx` up to `~/fourier-grx-bak` (overwriting any previous backup), then unpacks the new version.
+> - Whether it's a first-time install or an update, the deployment layer **always re-runs the network configuration script** (`setup_static_ipv4.sh`) unconditionally, resetting the wired interface to static IP `192.168.137.220/24`, gateway `192.168.137.1`, DNS `8.8.8.8,8.8.4.4`. If you changed any of these manually, note them down and reconfigure after the update.
 > - `fourier-grx update` requires the device to have internet access (to probe the cloud storage for the latest version). If your static IP network configuration (gateway / DNS) cannot reach the internet, use the [manual package download](#option-2-manual-package-download) method instead, or refer to the [Network Connection and Remote Login](/fourier-grx-M4/docs/en/usage/network_connection) page to temporarily give the robot internet access by sharing WiFi from a laptop/tablet.
 
 ## Before You Update
@@ -97,16 +97,13 @@ fourier-grx update --help
 
 ### Complete the installation configuration
 
-`fourier-grx update` only downloads and installs the new `.deb` package via `dpkg -i`. **You still need to run the following command afterward to complete the configuration**:
-
-```bash
-fourier-grx install
-```
+On an interactive terminal, after `dpkg -i` succeeds `fourier-grx update` automatically completes the deployment: it backs up `~/fourier-grx`, unpacks the new version, and reuses the configuration found in `~/fourier-grx-bak`. Running `fourier-grx install` separately is normally no longer needed.
 
 > ℹ️ **Note**
 >
-> - `fourier-grx install` first asks whether to reuse the configuration found in `~/fourier-grx-bak`; press Enter to reuse it. If you answer no, or no old configuration is available, it prompts for the robot model, version, and run mode — re-select the same values you recorded with `fourier-grx list` before the update.
-> - If you select the wrong configuration, you can always rerun `fourier-grx config` to fix it — see [Reconfigure and Verify](#reconfigure-and-verify) below.
+> - On a non-interactive terminal (CI / automation scripts), or when `FOURIER_GRX_NO_AUTO_INSTALL=1` is set, `update` only completes the package layer; run `fourier-grx install` manually in that case.
+> - Automatic deployment silently reuses the old configuration in `~/fourier-grx-bak`. If the new version no longer contains the matching config file, it falls back to prompting for the robot model, version, and run mode.
+> - If you need to change the robot model or run mode, run `fourier-grx config` after the update — see [Reconfigure and Verify](#reconfigure-and-verify) below.
 
 ## Option 2: Manual package download
 
@@ -139,7 +136,7 @@ Again, this step first backs the existing `~/fourier-grx` up to `~/fourier-grx-b
 
 ## Reconfigure and Verify
 
-If you selected the wrong robot model or run mode during `fourier-grx install`, run the following commands:
+If you selected the wrong robot model or run mode during the update or installation, run the following commands:
 
 ```bash
 # Reconfigure the robot model or run mode

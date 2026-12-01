@@ -26,23 +26,25 @@ has_toc: true
 | `background`      | 将 Fourier-GRX-M4 SDK 运行环境和机器人程序放到后台运行          |
 | `setup_uv`        | 一键创建 uv 开发环境（Python 3.11）并安装依赖库                |
 | `setup_uv_py310`  | 同上，使用 Python 3.10                             |
-| `update`          | 检查服务器上是否有新版本的软件包，并交互式地选择版本进行安装                |
+| `update`          | 检查服务器上的新版本，交互式选择后完成安装与部署                           |
 | `web`             | 启动网页调试上位机，供同一局域网内的浏览器访问                    |
 
 ---
 
 ## 安装的两个层次
 
-`fourier-grx` 的安装动作分两层，缺一不可：
+`fourier-grx` 的安装动作分两层：
 
 | 层次 | 命令 | 作用 |
 |------|------|------|
 | 软件包层 | `sudo dpkg -i fourier-grx-<版本>-<变体>.deb` | 仅把程序包解压到 `/usr/share/fourier-grx/`，并安装 `fourier-grx` 这个命令行工具本身 |
 | 部署层 | `fourier-grx install` | 把上面的 zip 部署到 `~/fourier-grx/`，搭建运行环境并询问机器人型号、版本、运行模式 |
 
+`fourier-grx update` 会在软件包层安装成功后**自动执行部署层**，并直接沿用旧配置，因此更新通常只需一条命令；非交互终端或设置 `FOURIER_GRX_NO_AUTO_INSTALL=1` 时只完成软件包层。
+
 > ⚠️ **注意**
 >
-> 只执行 `dpkg -i` 时机器人**不会**用上新版本 —— 实际运行的是 `~/fourier-grx/` 里的旧内容。`dpkg -i` 之后必须再执行 `fourier-grx install`。
+> 只执行 `dpkg -i` 时机器人**不会**用上新版本 —— 实际运行的是 `~/fourier-grx/` 里的旧内容，之后必须再执行 `fourier-grx install`。
 
 `fourier-grx install` 的具体动作：
 
@@ -55,7 +57,7 @@ has_toc: true
 
 ## `fourier-grx update` 详细说明
 
-`update` 从 Fourier 服务器检查新版本，并完成下载与 `dpkg` 安装。它**只覆盖上面的软件包层**，装完仍需执行 `fourier-grx install`。
+`update` 从 Fourier 服务器检查新版本，完成下载与 `dpkg` 安装；安装成功后默认继续执行部署层并沿用旧配置，所以一般一条命令即可完成更新。非交互终端或设置 `FOURIER_GRX_NO_AUTO_INSTALL=1` 时只覆盖软件包层，需再执行 `fourier-grx install`。
 
 自 **v4.4.77** 起，版本清单来自服务器上的发布索引 `grx/manifest.json`（由仓库 `scripts/release_meta.py` 维护），下载完成后还会按索引记录的 `sha256` 校验，校验不过不会安装。
 
@@ -111,7 +113,7 @@ fourier-grx update --help                 # 显示帮助信息
 
 ### 安装完成后
 
-执行 `fourier-grx install` 完成部署层的更新，详见上文[安装的两个层次](#安装的两个层次)。
+`update` 会自动执行部署层：先备份 `~/fourier-grx`，再解压新版本并沿用旧配置。非交互终端或设置 `FOURIER_GRX_NO_AUTO_INSTALL=1` 时，需要手动执行 `fourier-grx install` 完成部署，详见上文[安装的两个层次](#安装的两个层次)。
 
 ### 预发布渠道
 
@@ -126,7 +128,7 @@ fourier-grx update 4.4.53-prerelease
 
 - 该写法会把机型变体末段替换为 `prerelease`，机型部分仍取自当前安装包。
 - 该语法自 v4.4.53 起可用；更早版本请用 `sudo dpkg -i <deb>` 手动安装预发布包。
-- 装完同样需要执行 `fourier-grx install`。
+- 安装成功后同样会自动完成部署；非交互终端或 `FOURIER_GRX_NO_AUTO_INSTALL=1` 时仍需手动执行 `fourier-grx install`。
 
 ### 注意事项
 

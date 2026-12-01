@@ -25,6 +25,7 @@ has_toc: true
 
 | 发布日期 | 版本 | 下载 | 更新内容 | 发布性质 | 支持状态 |
 |----------|------|------|----------|----------|----------|
+| 2026-12-01 | 4.4.93 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.93-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4493) | 内测构建 | ✅ 支持中 |
 | 2026-11-30 | 4.4.92 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.92-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4492) | 内测构建 | ✅ 支持中 |
 | 2026-11-29 | 4.4.91 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.91-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4491) | 内测构建 | ✅ 支持中 |
 | 2026-11-27 | 4.4.90 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.90-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4490) | 内测构建 | ✅ 支持中 |
@@ -118,7 +119,7 @@ has_toc: true
 
 - 预发布包**不会**被 `fourier-grx update` 的自动探测发现，也不列入上表。
 - 安装方式：`fourier-grx update <版本>-prerelease`，例如 `fourier-grx update 4.4.53-prerelease`。该语法自 v4.4.53 起可用，更早版本请用 `sudo dpkg -i <deb>` 手动安装。
-- 安装后仍需执行 `fourier-grx install` 完成部署。
+- `fourier-grx update` 会在安装成功后自动完成部署；旧版本客户端仍需执行 `fourier-grx install`。
 - 当前最新正式版本：`fourier-grx update 4.4.78`。4.4.40、4.4.43 与 4.4.72 同为正式发布版本并保持长期支持，可作为旧设备的稳定基线，但新部署建议使用 4.4.78。
 - 当前预发布：`fourier-grx update 4.4.73-prerelease`（2026-11-02 构建，`X-Variant` 为 `linux-arm64-cpu-m4l-prerelease`），内容为 **M4L 任务下发 PD / 位置目标时显式清零速度 / 力矩指令**，防止上一任务的前馈值残留到下一任务；PD / POSITION 前馈任务随后写入有效前馈，语义不变。详见 [更新日志](/fourier-grx-M4/docs/changelog)。
 - ⚠️ **M4LP1 请勿安装 `4.4.55-prerelease`**：该包（及 v4.4.52 ~ 4.4.55 的 blaze 内测构建）在 P1 上会因缺失关节保护计数器属性而在启动后立即退出；请使用 `4.4.56-prerelease` 及以上。M4LT1 / M4LT2 不受影响。
@@ -128,6 +129,25 @@ has_toc: true
 ---
 
 ## 更新内容
+
+### 4.4.93
+
+> ⚠️ 发布性质：**内测构建（blaze 渠道），非正式发布** &nbsp;·&nbsp; 支持状态：**支持中**。发布当时最新正式版本为 4.4.78，仍保持长期支持。
+
+> 📅 2026-12-01 &nbsp;·&nbsp; 平台：`linux/arm64`
+
+✨ **`fourier-grx update` 一步完成部署**
+
+- 交互终端下，`dpkg` 安装成功后自动继续部署层：备份 `~/fourier-grx`、解压新版本、执行环境准备，并静默沿用 `~/fourier-grx-bak` 中的旧配置，不再需要手动执行 `fourier-grx install`。
+- 新增 `FOURIER_GRX_NO_AUTO_INSTALL=1` 显式关闭自动部署；非交互终端（CI / 脚本）自动保留原来的两步流程，只安装软件包并提示后续命令。
+- 部署层抽取为统一实现，`fourier-grx install` 行为保持不变；`config.sh` 新增 `--auto`，自动部署时不询问配置、不进入交互 shell。
+- 自动部署时 `dpkg` 的 postinst 不再打印“请运行 install”提示。
+
+✅ **验证**
+
+- 新增脚本安全、自动部署开关、TTY 判定与配置沿用等 **5 项**回归测试；主仓安全测试 **51 项**、文档/示例测试 **5 项**全部通过（离线配置 + mock 网络，不执行硬件通信）。
+
+---
 
 ### 4.4.92
 

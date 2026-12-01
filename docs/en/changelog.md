@@ -10,6 +10,18 @@ nav_exclude: true
 
 This document records all significant updates to the Fourier-GRX-M4 SDK and its documentation.
 
+## December 2026
+
+### v1.2.79 (2026-12-01)
+
+**Release**
+
+- `fourier-grx` **v4.4.93 internal build (not an official release)**: `fourier-grx-4.4.93-linux-arm64-cpu-m4l-blaze.deb` (built 2026-12-01 CST, branch `m4-lfs`, package `X-Commit` = `7c4ea8e7f478`, `X-Release-Class` = `beta`, `X-Variant` = `linux-arm64-cpu-m4l-blaze`); install with `fourier-grx update` (reads the release index) or `fourier-grx update 4.4.93`, sha256 `c76322475d515ef1e32f40a86416bbdd08aa3d3a7fe6899d7521d7995b294db9`
+- On an interactive terminal, `fourier-grx update` now completes the deployment layer automatically after a successful `dpkg` install and silently reuses the existing configuration, so one command normally finishes an update. `FOURIER_GRX_NO_AUTO_INSTALL=1` disables it; non-interactive terminals keep the two-step flow
+- The deployment layer is a single shared implementation, leaving `fourier-grx install` behavior unchanged; `config.sh` gains `--auto`; the postinst no longer prints the manual-install reminder during automatic deployment
+- Adds **5** regression tests for script safety, the auto-deploy switch, TTY detection and config reuse. All **51** main-repository and **5** documentation/example safe tests pass
+- The [firmware release table](/fourier-grx-M4/docs/en/release/fourier-grx) gains a 4.4.93 row and notes section (internal build · Active); the current official release remains **4.4.78**
+
 ## November 2026
 
 ### v1.2.78 (2026-11-30)

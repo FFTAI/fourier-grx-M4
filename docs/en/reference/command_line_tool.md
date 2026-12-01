@@ -27,23 +27,25 @@ Run `fourier-grx` in a terminal to list all sub-commands. The supported sub-comm
 | `background`      | Run the Fourier-GRX-M4 SDK runtime environment and robot program in the background                  |
 | `setup_uv`        | Create the uv development environment (Python 3.11) and install the required dependencies          |
 | `setup_uv_py310`  | Same as above, using Python 3.10                                                                    |
-| `update`          | Check the server for a newer version of the package and interactively select a version to install   |
+| `update`          | Check the server for newer versions, then interactively select and install/deploy one              |
 | `web`             | Start the web debugging host, accessed from a browser on the same LAN                               |
 
 ---
 
 ## The Two Layers of Installation
 
-Installing `fourier-grx` involves two layers. Both are required:
+Installing `fourier-grx` involves two layers:
 
 | Layer | Command | Effect |
 |-------|---------|--------|
 | Package layer | `sudo dpkg -i fourier-grx-<version>-<variant>.deb` | Unpacks the archive into `/usr/share/fourier-grx/` and installs the `fourier-grx` tool itself |
 | Deployment layer | `fourier-grx install` | Deploys the zip into `~/fourier-grx/`, sets up the runtime, and prompts for the robot model, version, and run type |
 
+After the package layer succeeds, `fourier-grx update` **automatically runs the deployment layer** and reuses the existing configuration, so an update is normally a single command. On a non-interactive terminal or with `FOURIER_GRX_NO_AUTO_INSTALL=1`, it stops at the package layer.
+
 > ⚠️ **Note**
 >
-> Running `dpkg -i` alone does **not** make the robot use the new version — what actually runs is the content of `~/fourier-grx/`. Always run `fourier-grx install` after `dpkg -i`.
+> Running `dpkg -i` alone does **not** make the robot use the new version — what actually runs is the content of `~/fourier-grx/`. Always run `fourier-grx install` after `dpkg -i` in that case.
 
 What `fourier-grx install` does:
 
@@ -56,7 +58,7 @@ What `fourier-grx install` does:
 
 ## `fourier-grx update` Detailed Instructions
 
-`update` checks the Fourier server for newer versions and handles the download and `dpkg` installation. It covers **only the package layer** above — you still need to run `fourier-grx install` afterwards.
+`update` checks the Fourier server for newer versions, downloads them, and runs `dpkg`; after a successful install it runs the deployment layer by default and reuses the existing configuration, so one command normally completes an update. On a non-interactive terminal or with `FOURIER_GRX_NO_AUTO_INSTALL=1`, it stops at the package layer and you still need to run `fourier-grx install` afterwards.
 
 Since **v4.4.77** the version list comes from the release index `grx/manifest.json` on the server (maintained by `scripts/release_meta.py` in the repository), and the downloaded file is verified against the `sha256` recorded there — a mismatch aborts the installation.
 
@@ -112,7 +114,7 @@ Select the version number to install (press Enter for latest [7], or n to cancel
 
 ### After Installation Completes
 
-Run `fourier-grx install` to update the deployment layer — see [The Two Layers of Installation](#the-two-layers-of-installation) above.
+`update` automatically runs the deployment layer: it backs up `~/fourier-grx`, unpacks the new version, and reuses the existing configuration. On a non-interactive terminal or with `FOURIER_GRX_NO_AUTO_INSTALL=1`, run `fourier-grx install` manually — see [The Two Layers of Installation](#the-two-layers-of-installation) above.
 
 ### Pre-release Channel
 
@@ -127,7 +129,7 @@ fourier-grx update 4.4.53-prerelease
 
 - This form replaces only the last segment of the variant with `prerelease`; the model part still comes from the installed package.
 - The syntax is available since v4.4.53; on earlier versions, install pre-release packages manually with `sudo dpkg -i <deb>`.
-- `fourier-grx install` is still required afterwards.
+- The deployment layer runs automatically after a successful install; on a non-interactive terminal or with `FOURIER_GRX_NO_AUTO_INSTALL=1`, run `fourier-grx install` manually.
 
 ### Notes
 

@@ -26,6 +26,7 @@ nav_exclude: true
 
 | Release Date | Version | Download | Release Notes | Release Type | Support |
 |--------------|---------|----------|---------------|--------------|---------|
+| 2026-12-01 | 4.4.93 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.93-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4493) | Internal build | ✅ Active |
 | 2026-11-30 | 4.4.92 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.92-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4492) | Internal build | ✅ Active |
 | 2026-11-29 | 4.4.91 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.91-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4491) | Internal build | ✅ Active |
 | 2026-11-27 | 4.4.90 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.90-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4490) | Internal build | ✅ Active |
@@ -119,7 +120,7 @@ A `blaze` package in the table above is **not necessarily an official release**.
 
 - Pre-release packages are **never** found by the automatic probe of `fourier-grx update` and are not listed in the table above.
 - Install one explicitly: `fourier-grx update <version>-prerelease`, e.g. `fourier-grx update 4.4.53-prerelease`. This syntax is available since v4.4.53; on earlier versions, install with `sudo dpkg -i <deb>` instead.
-- `fourier-grx install` is still required afterwards.
+- `fourier-grx update` completes the deployment automatically after a successful install; older clients still require `fourier-grx install`.
 - Current latest official release: `fourier-grx update 4.4.78`. Versions 4.4.40, 4.4.43 and 4.4.72 are also official releases and remain long-term supported, so they are a stable baseline for existing machines; new deployments should use 4.4.78.
 - Current pre-release: `fourier-grx update 4.4.73-prerelease` (built 2026-11-02, `X-Variant` = `linux-arm64-cpu-m4l-prerelease`), **clearing stale velocity and effort commands when M4L tasks dispatch PD or position targets**. Feedforward variants subsequently write their valid velocity feedforward, preserving existing feedforward behaviour. See the [changelog](/fourier-grx-M4/docs/en/changelog).
 - ⚠️ **Do not install `4.4.55-prerelease` on M4LP1**: that build (and the v4.4.52 – 4.4.55 blaze internal builds) exits right after start on P1 because a joint-protection counter attribute is missing. Use `4.4.56-prerelease` or later. M4LT1 / M4LT2 are unaffected.
@@ -129,6 +130,25 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 ---
 
 ## Release Notes
+
+### 4.4.93
+
+> ⚠️ Release class: **internal build (blaze channel), not an official release** &nbsp;·&nbsp; Support: **Active**. The latest official release at publication time remains 4.4.78, still under long-term support.
+
+> 📅 2026-12-01 &nbsp;·&nbsp; Platform: `linux/arm64`
+
+✨ **`fourier-grx update` completes deployment in one command**
+
+- On an interactive terminal, a successful `dpkg` install now continues into the deployment layer: it backs up `~/fourier-grx`, unpacks the new version, runs environment setup, and silently reuses the existing configuration from `~/fourier-grx-bak`. Running `fourier-grx install` separately is no longer required.
+- `FOURIER_GRX_NO_AUTO_INSTALL=1` explicitly disables automatic deployment; non-interactive terminals (CI / scripts) automatically keep the original two-step flow, installing only the package and printing the follow-up command.
+- The deployment layer is now a single shared implementation, leaving `fourier-grx install` behavior unchanged; `config.sh` gains `--auto`, which skips configuration prompts and does not enter an interactive shell during automatic deployment.
+- During automatic deployment the `dpkg` postinst no longer prints the "run install" reminder.
+
+✅ **Verification**
+
+- Adds **5** regression tests covering script safety, the auto-deploy switch, TTY detection and config reuse. All **51** main-repository and **5** documentation/example safe tests pass (offline config and mocked networking; no hardware communication).
+
+---
 
 ### 4.4.92
 

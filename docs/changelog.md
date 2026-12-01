@@ -9,6 +9,18 @@ has_toc: true
 
 本文档记录了 Fourier-GRX-M4 SDK 及其文档的所有重要更新。
 
+## 2026 年 12 月
+
+### v1.2.79 (2026-12-01)
+
+**发布**
+
+- `fourier-grx` **v4.4.93 内测构建（非正式发布）**：`fourier-grx-4.4.93-linux-arm64-cpu-m4l-blaze.deb`（2026-12-01 构建，分支 `m4-lfs`，包内 `X-Commit` 为 `7c4ea8e7f478`、`X-Release-Class` 为 `beta`、`X-Variant` 为 `linux-arm64-cpu-m4l-blaze`），安装方式 `fourier-grx update`（读发布索引）或 `fourier-grx update 4.4.93`，sha256 `c76322475d515ef1e32f40a86416bbdd08aa3d3a7fe6899d7521d7995b294db9`
+- `fourier-grx update` 在交互终端下于 `dpkg` 成功后自动完成部署层安装并静默沿用旧配置，一般一条命令即可完成更新；新增 `FOURIER_GRX_NO_AUTO_INSTALL=1` 关闭自动部署，非交互终端保留两步流程
+- 部署层抽取为统一实现，`fourier-grx install` 行为不变；`config.sh` 新增 `--auto`；自动部署时 postinst 不再提示手动 install
+- 新增脚本安全、自动部署开关、TTY 判定与配置沿用等 **5 项**回归测试；主仓 **51 项**、文档/示例 **5 项**安全测试全部通过
+- [固件版本表](/fourier-grx-M4/docs/release/fourier-grx)新增 4.4.93 行与更新内容小节（内测构建 · 支持中），当前正式版本仍为 **4.4.78**
+
 ## 2026 年 11 月
 
 ### v1.2.78 (2026-11-30)

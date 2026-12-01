@@ -19,19 +19,19 @@ has_toc: true
 
 ## 与首次安装的区别
 
-固件更新与首次安装的主要流程是一致的（下载 `.deb` → `dpkg -i` → `fourier-grx install`），但有以下几点不同：
+固件更新与首次安装的主要流程是一致的（下载 `.deb` → `dpkg -i` → 部署运行环境），但有以下几点不同：
 
 | 项目 | 首次安装 | 固件更新 |
 |------|----------|----------|
 | 网络前提 | 默认 **DHCP**，安装程序会自动切换为静态 IP | 默认**已经是静态 IP**（`192.168.137.220/24`），无需再切换 |
-| 获取安装包 | 手动下载 / `wget`，或从其他设备拷贝 | 可直接使用 `fourier-grx update` 命令自动探测、下载并安装新版本 |
-| 机器人型号配置 | 需要逐项交互选择 | 会先读取 `~/fourier-grx-bak` 中的旧配置并询问是否沿用，直接回车即沿用 |
+| 获取安装包 | 手动下载 / `wget`，或从其他设备拷贝 | 可直接使用 `fourier-grx update` 命令自动探测、下载、安装并完成部署 |
+| 机器人型号配置 | 需要逐项交互选择 | `fourier-grx update` 会直接沿用 `~/fourier-grx-bak` 中的旧配置；手动执行 `fourier-grx install` 时会先询问是否沿用 |
 
 > ⚠️ **注意**
 >
-> - `fourier-grx update` 只完成 `dpkg` 层的包安装，真正生效要靠 `fourier-grx install` 把新版本部署到 `~/fourier-grx/`。**两步都要做**，详见上文[安装的两个层次](/fourier-grx-M4/docs/reference/command_line_tool#安装的两个层次)。
-> - `fourier-grx install` 会先把现有的 `~/fourier-grx` 备份为 `~/fourier-grx-bak`（旧备份被覆盖），再解压新版本。
-> - `fourier-grx install` 无论首次安装还是更新，都会**无条件重跑网络配置脚本** `setup_static_ipv4.sh`，把有线网口重置为静态 IP `192.168.137.220/24`、网关 `192.168.137.1`、DNS `8.8.8.8,8.8.4.4`。如果此前手动改过这些参数，请先记录下来，更新后重新配置。
+> - `fourier-grx update` 在 `dpkg` 安装成功后会继续完成部署层：把新版本解压到 `~/fourier-grx/` 并沿用旧配置，**一般一条命令即可完成更新**。非交互终端或设置 `FOURIER_GRX_NO_AUTO_INSTALL=1` 时只完成软件包层，仍需运行 `fourier-grx install`，详见上文[安装的两个层次](/fourier-grx-M4/docs/reference/command_line_tool#安装的两个层次)。
+> - 部署层（`fourier-grx install`，或 `update` 自动执行）会先把现有的 `~/fourier-grx` 备份为 `~/fourier-grx-bak`（旧备份被覆盖），再解压新版本。
+> - 部署层无论首次安装还是更新，都会**无条件重跑网络配置脚本** `setup_static_ipv4.sh`，把有线网口重置为静态 IP `192.168.137.220/24`、网关 `192.168.137.1`、DNS `8.8.8.8,8.8.4.4`。如果此前手动改过这些参数，请先记录下来，更新后重新配置。
 > - `fourier-grx update` 命令需要设备可以访问外网（用于探测云端最新版本），如果当前静态 IP 网络配置的网关 / DNS 无法访问外网，请改用[手动下载安装包](#方式二手动下载安装包)的方式，或参考 [网络连接与远程登录](/fourier-grx-M4/docs/usage/network_connection) 页面，通过笔记本/平板共享 WiFi 网络临时给机器人接入外网。
 
 ## 更新前准备
@@ -96,16 +96,13 @@ fourier-grx update --help
 
 ### 完成安装配置
 
-`fourier-grx update` 只负责下载并通过 `dpkg -i` 安装新的 `.deb` 包，**安装完成后仍需运行以下命令完成配置生效**：
-
-```bash
-fourier-grx install
-```
+在交互式终端中，`fourier-grx update` 会在 `dpkg -i` 成功后自动完成部署：备份 `~/fourier-grx`、解压新版本，并直接沿用 `~/fourier-grx-bak` 中的旧配置，通常不再需要额外执行 `fourier-grx install`。
 
 > ℹ️ **说明**
 >
-> - `fourier-grx install` 会先询问是否沿用 `~/fourier-grx-bak` 里的旧配置，直接回车即沿用；选 `n` 或不提供时会逐项重新询问机器人型号、版本和运行模式，请按更新前 `fourier-grx list` 记录的配置选择。
-> - 如果配置选择错误，可随时重新运行 `fourier-grx config` 修正，详见下方[重新配置与结果确认](#重新配置与结果确认)。
+> - 在非交互终端（如 CI / 自动化脚本）中，或显式设置 `FOURIER_GRX_NO_AUTO_INSTALL=1` 时，`update` 只完成软件包层安装；此时需手动运行 `fourier-grx install`。
+> - 自动部署时会静默沿用 `~/fourier-grx-bak` 里的旧配置；如果新版本中已没有对应配置文件，会改为逐项询问机器人型号、版本和运行模式。
+> - 如果需要重新选择机器人型号或运行模式，可在更新后运行 `fourier-grx config`，详见下方[重新配置与结果确认](#重新配置与结果确认)。
 
 ## 方式二：手动下载安装包
 
@@ -138,7 +135,7 @@ fourier-grx install
 
 ## 重新配置与结果确认
 
-如果 `fourier-grx install` 过程中机器人型号或运行模式选择错误，可重新执行以下命令：
+如果更新或安装过程中机器人型号或运行模式选择错误，可重新执行以下命令：
 
 ```bash
 # 重新配置机器人型号或运行模式
