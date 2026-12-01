@@ -12,6 +12,15 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.80 (2026-12-01)
+
+**Release**
+
+- `fourier-grx` **v4.4.94 internal build (not an official release)**: `fourier-grx-4.4.94-linux-arm64-cpu-m4l-blaze.deb` (built 2026-12-01 CST, branch `m4-lfs`, package `X-Commit` = `f1271eb12d6c`, `X-Release-Class` = `beta`, `X-Variant` = `linux-arm64-cpu-m4l-blaze`); install with `fourier-grx update` (reads the release index) or `fourier-grx update 4.4.94`, sha256 `bc72fb323ebe820cbeb8dcbefaaa70e967d907361f13b6bc994e33f85eff280c`
+- Prismatic auto-calibration now initialises its position-protection window from the union of the hardware limits and the current measured position, ± margin. This fixes ServoOff latching before any motion when the pre-calibration measurement is still in the raw encoder frame; already-calibrated joints keep their previous window
+- Adds **3** offline regression tests (uncalibrated start for MoveMax / MoveMin, and unchanged window when the start is inside the limits); all **54** main-repository and **5** documentation/example safe tests pass
+- The [firmware release table](/fourier-grx-M4/docs/en/release/fourier-grx) gains a 4.4.94 row and notes section (internal build · Active); the current official release remains **4.4.78**
+
 ### v1.2.79 (2026-12-01)
 
 **Release**

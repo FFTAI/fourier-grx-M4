@@ -11,6 +11,15 @@ has_toc: true
 
 ## 2026 年 12 月
 
+### v1.2.80 (2026-12-01)
+
+**发布**
+
+- `fourier-grx` **v4.4.94 内测构建（非正式发布）**：`fourier-grx-4.4.94-linux-arm64-cpu-m4l-blaze.deb`（2026-12-01 构建，分支 `m4-lfs`，包内 `X-Commit` 为 `f1271eb12d6c`、`X-Release-Class` 为 `beta`、`X-Variant` 为 `linux-arm64-cpu-m4l-blaze`），安装方式 `fourier-grx update`（读发布索引）或 `fourier-grx update 4.4.94`，sha256 `bc72fb323ebe820cbeb8dcbefaaa70e967d907361f13b6bc994e33f85eff280c`
+- 直线关节自动标定的位置保护窗口改为「硬件限位与当前实测位置的并集 ± 裕量」，修复标定前实测位置处于原始编码器坐标系时、关节尚未移动就触发保护并锁存 ServoOff 的问题；已标定关节的保护窗口不变
+- 新增 **3 项**离线回归测试（未标定起点 + MoveMax / MoveMin，以及起点在限位内时窗口不变）；主仓 **54 项**、文档/示例 **5 项**安全测试全部通过
+- [固件版本表](/fourier-grx-M4/docs/release/fourier-grx)新增 4.4.94 行与更新内容小节（内测构建 · 支持中），当前正式版本仍为 **4.4.78**
+
 ### v1.2.79 (2026-12-01)
 
 **发布**
