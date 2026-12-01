@@ -26,7 +26,6 @@ nav_exclude: true
 
 | Release Date | Version | Download | Release Notes | Release Type | Support |
 |--------------|---------|----------|---------------|--------------|---------|
-| 2026-12-01 | 4.4.94 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.94-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4494) | Internal build | ✅ Active |
 | 2026-12-01 | 4.4.93 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.93-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4493) | Internal build | ✅ Active |
 | 2026-11-30 | 4.4.92 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.92-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4492) | Internal build | ✅ Active |
 | 2026-11-29 | 4.4.91 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.91-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4491) | Internal build | ✅ Active |
@@ -131,25 +130,6 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 ---
 
 ## Release Notes
-
-### 4.4.94
-
-> ⚠️ Release class: **internal build (blaze channel), not an official release** &nbsp;·&nbsp; Support: **Active**. The latest official release at publication time remains 4.4.78, still under long-term support.
-
-> 📅 2026-12-01 &nbsp;·&nbsp; Platform: `linux/arm64`
-
-🛠 **Prismatic auto-calibration no longer trips the position protection**
-
-- A prismatic joint's zero is written to `Joint.home_position` only at the end of calibration, so the measured position before calibration is still in the raw encoder frame. The sweep task used to initialise its position-protection window from the hardware limits ± margin alone; on M4LT1 joint 6 read 0.2508 m at activation, above the 0.25 m window maximum, so the protection latched ServoOff before the joint moved.
-- Sweep tasks (MoveMax / MoveMin and the rotary border-and-return task) now initialise the window from the union of the hardware limits and the current measured position, ± margin. The raw frame is covered, while already-calibrated joints keep exactly the previous window.
-- The sweep offset (0.2 m) must stay below the protection margin (0.25 m); the constraint is documented in the code.
-
-✅ **Verification**
-
-- Adds **3** offline regression tests: MoveMax / MoveMin targets must fit the window from an uncalibrated start, and the window must match the previous logic when the start is already inside the hardware limits. The old implementation fails them with the same values as the real-robot log.
-- All **54** main-repository and **5** documentation/example safe tests pass (offline config, mocked network, no hardware communication).
-
----
 
 ### 4.4.93
 
