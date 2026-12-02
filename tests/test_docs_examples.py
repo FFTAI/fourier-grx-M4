@@ -26,6 +26,38 @@ DOC_PAIRS = [
         "docs/integrations/eeg_bci.md",
         "docs/en/integrations/eeg_bci.md",
     ),
+    (
+        "docs/ioboard.md",
+        "docs/en/ioboard.md",
+    ),
+    (
+        "docs/ioboard/hardware.md",
+        "docs/en/ioboard/hardware.md",
+    ),
+    (
+        "docs/ioboard/communication.md",
+        "docs/en/ioboard/communication.md",
+    ),
+    (
+        "docs/ioboard/host_api.md",
+        "docs/en/ioboard/host_api.md",
+    ),
+    (
+        "docs/ioboard/battery_led.md",
+        "docs/en/ioboard/battery_led.md",
+    ),
+    (
+        "docs/ioboard/ota.md",
+        "docs/en/ioboard/ota.md",
+    ),
+    (
+        "docs/ioboard/changelog.md",
+        "docs/en/ioboard/changelog.md",
+    ),
+    (
+        "docs/ioboard/troubleshooting.md",
+        "docs/en/ioboard/troubleshooting.md",
+    ),
 ]
 
 

@@ -131,7 +131,7 @@ The Startup Configuration File is a YAML-formatted file that contains various ro
 
 ### IO Board
 
-The IO board (IOBoard) reads the robot's battery status and emergency stop button signal. Both M4LP1 and M4LT1 are equipped with an IO board.
+The IO board (IOBoard) reads the robot's battery status and emergency stop button signal. Both M4LP1 and M4LT1 are equipped with an IO board. For hardware interfaces, UDP commands, and Python usage, see [IO Board Documentation](/fourier-grx-M4/docs/en/ioboard); this section only lists the `fi_ioboard` configuration items on the M4 SDK side.
 
 | Parameter                          | Description                 | Type   | Default      | Options | User-editable |
 |------------------------------------|-----------------------------|--------|--------------|---------|---------------|
