@@ -446,6 +446,10 @@ input:focus:not(:focus-visible) {
   gap: 9px;
 }
 
+.transport + .field {
+  margin-top: 14px;
+}
+
 .toggle-row {
   display: flex;
   align-items: center;
