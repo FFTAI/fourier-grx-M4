@@ -81,6 +81,44 @@ class GaitEditorFormatCompatibilityTest(unittest.TestCase):
                     self.assertEqual(validation["errors"], [])
                     self.assertEqual(validation["sampleCount"], LOOP_SAMPLE_COUNT)
 
+    def test_dsp_hl_preset_data_and_loop_closure(self):
+        body = """
+const presets = core.presetList();
+const state = core.createState("m4l", "dsp_hl");
+const report = { presets: presets, curves: {} };
+for (const key of ["left_hip", "left_knee", "right_hip", "right_knee"]) {
+  const curve = state.curves[key];
+  const values = curve.map((point) => point.v);
+  report.curves[key] = {
+    n: curve.length,
+    first: curve[0].v,
+    last: curve[curve.length - 1].v,
+    min: Math.min(...values),
+    max: Math.max(...values)
+  };
+}
+print(JSON.stringify(report));
+"""
+        report = json.loads(run_core(body))
+        preset_ids = [preset["id"] for preset in report["presets"]]
+        self.assertIn("dsp_hl", preset_ids)
+        self.assertEqual(
+            report["presets"][preset_ids.index("dsp_hl")]["name"],
+            "DSP-HL 步态",
+        )
+
+        curves = report["curves"]
+        for key, entry in curves.items():
+            with self.subTest(joint=key):
+                self.assertEqual(entry["n"], 15)
+                self.assertAlmostEqual(entry["first"], entry["last"], places=9)
+
+        self.assertLess(curves["left_hip"]["min"], -0.40)
+        self.assertGreater(curves["left_hip"]["max"], 0.12)
+        self.assertGreater(curves["left_knee"]["max"], 0.80)
+        self.assertLess(curves["left_knee"]["min"], 0.01)
+        self.assertGreater(curves["right_knee"]["max"], 0.80)
+
     def test_forward_preset_tracks_reference_mean_inside_band(self):
         body = """
 const state = core.createState("m4", "forward");
