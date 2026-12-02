@@ -26,6 +26,7 @@ nav_exclude: true
 
 | Release Date | Version | Download | Release Notes | Release Type | Support |
 |--------------|---------|----------|---------------|--------------|---------|
+| 2026-12-02 | 4.4.95 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.95-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4495) | Internal build | ✅ Active |
 | 2026-12-01 | 4.4.94 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.94-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4494) | Internal build | ✅ Active |
 | 2026-12-01 | 4.4.93 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.93-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4493) | Internal build | ✅ Active |
 | 2026-11-30 | 4.4.92 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.92-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4492) | Internal build | ✅ Active |
@@ -131,6 +132,35 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 ---
 
 ## Release Notes
+
+### 4.4.95
+
+> ⚠️ Release class: **internal build (blaze channel), not an official release** &nbsp;·&nbsp; Support: **Active**. The latest official release at publication time remains 4.4.78, still under long-term support.
+
+> 📅 2026-12-02 &nbsp;·&nbsp; Platform: `linux/arm64`
+
+🛡 **Per-actuator communication timeout protection and telemetry**
+
+- Any actuator that times out continuously for **0.2 s** now triggers protection: M4LT2 switches to the high-damping task, M4LT1/P1 switch to `TASK_SERVO_OFF`. The previous implementation only reacted when all eight actuators timed out.
+- A partial loss latches the independent `flag_robot_actuator_timeout` fault; a simultaneous loss of all actuators is still treated as the e-stop button / total power loss and is not latched.
+- Adds per-actuator telemetry: `flag_actuator_timeout`, `actuator_timeout_count`; `flag_actuator_accessible` / `flag_actuator_error` now reflect the real state.
+- The latch can be released with `clear_flag_robot_actuator_timeout` or the clear-fault task (TID 34); the request is rejected while any actuator is still timing out, so the protection window cannot be opened briefly.
+
+🔧 **v3 / v2 communication robustness**
+
+- fsa v3: `fast_watchdog` now performs a real `GetPVCTTe` probe; the subscription watchdog uses `subs_data.cnt` to detect fresh data and falls back when the SDK does not implement `cnt`.
+- Devices that fail `EnableSubscribe` are excluded from the subscription watchdog, avoiding a v3 SDK segfault when `GetSubsData` is called on an uninitialized handle; such startup-time missing actuators are caught by the `fast_watchdog` self-check.
+- fsa v2: a timeout in either the PVCT or error query now keeps `flag_timeout=SET`; the version query no longer truncates the JSON at 512 bytes and reads the comm port / `firmware_version` field, so P1 firmware versions are displayed correctly.
+- Actuators with communication explicitly disabled (`comm_enable=false`) are excluded from timeout protection, preventing false trips in offline environments.
+
+✅ **Verification**
+
+- All **90** main-repository and **5** documentation/example safe tests pass.
+- M4LP1 hardware: right-leg 164/173/174 unconnected; `ActuatorFIFSA.check` returns failure and the startup self-check exits at 164. A read-only state test sets `flag_actuator_timeout` / `flag_emergent_stop` after 0.2 s (50 Hz × 10 ticks), and the protection task switches to `TASK_SERVO_OFF`.
+- M4LT2 hardware: right-leg 50/51/52/53 unconnected; the startup self-check fails and the 0.2 s (200 Hz × 40 ticks) dry-run switches to the high-damping task.
+- Release binaries are built inside an Ubuntu 22.04 container, so dependencies requiring glibc newer than 2.35 cannot leak into the bundle.
+
+---
 
 ### 4.4.94
 

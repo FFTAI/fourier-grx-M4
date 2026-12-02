@@ -11,6 +11,17 @@ has_toc: true
 
 ## 2026 年 12 月
 
+### v1.2.81 (2026-12-02)
+
+**发布**
+
+- `fourier-grx` **v4.4.95 内测构建（非正式发布）**：`fourier-grx-4.4.95-linux-arm64-cpu-m4l-blaze.deb`（2026-12-02 构建，分支 `m4-lfs`，包内 `X-Commit` 为 `3a8942ee3bdb-clean`、`X-Release-Class` 为 `beta`、`X-Variant` 为 `linux-arm64-cpu-m4l-blaze`），安装方式 `fourier-grx update`（读发布索引）或 `fourier-grx update 4.4.95`，sha256 `e6dabceb77c9e726ad89b41e339621d47fc9460fea3436ecb1a3bb49608ab1a9`
+- 新增逐执行器 0.2 s 通信超时保护：任一执行器连续超时即触发保护（M4LT2 高阻尼，M4LT1/P1 `TASK_SERVO_OFF`），部分掉线锁存 `flag_robot_actuator_timeout`，并新增 `flag_actuator_timeout` / `actuator_timeout_count` 等遥测，支持清错解除
+- 修复 fsa v3 自检与订阅看门狗：`fast_watchdog` 改为真实 `GetPVCTTe`，订阅使用 `subs_data.cnt`，`EnableSubscribe` 失败的设备不再进入看门狗（避免 SDK 段错误）
+- 修复 fsa v2 PVCT/错误码超时互相覆盖、版本查询 JSON 截断/端口/字段问题（P1 固件版本可正确显示）
+- 主仓 **90 项**、文档/示例 **5 项**安全测试全部通过；M4LP1/M4LT2 真机验证了缺失执行器自检与 0.2 s 保护
+- [固件版本表](/fourier-grx-M4/docs/release/fourier-grx)新增 4.4.95 行与更新内容小节（内测构建 · 支持中），当前正式版本仍为 **4.4.78**
+
 ### v1.2.80 (2026-12-01)
 
 **发布**

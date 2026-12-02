@@ -12,6 +12,17 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.81 (2026-12-02)
+
+**Release**
+
+- `fourier-grx` **v4.4.95 internal build (not an official release)**: `fourier-grx-4.4.95-linux-arm64-cpu-m4l-blaze.deb` (built 2026-12-02 CST, branch `m4-lfs`, package `X-Commit` = `3a8942ee3bdb-clean`, `X-Release-Class` = `beta`, `X-Variant` = `linux-arm64-cpu-m4l-blaze`); install with `fourier-grx update` (reads the release index) or `fourier-grx update 4.4.95`, sha256 `e6dabceb77c9e726ad89b41e339621d47fc9460fea3436ecb1a3bb49608ab1a9`
+- Adds per-actuator 0.2 s communication timeout protection: any actuator that times out continuously triggers protection (high damping on M4LT2, `TASK_SERVO_OFF` on M4LT1/P1), a partial loss latches `flag_robot_actuator_timeout`, and new telemetry (`flag_actuator_timeout`, `actuator_timeout_count`, etc.) supports clearing the latch
+- Fixes fsa v3 self-check and subscription watchdog: `fast_watchdog` now performs a real `GetPVCTTe`, the subscription uses `subs_data.cnt`, and devices that fail `EnableSubscribe` are excluded from the watchdog (avoiding an SDK segfault)
+- Fixes fsa v2 PVCT/error timeout overwriting each other and the version-query JSON truncation / port / field issues (P1 firmware versions now display correctly)
+- All **90** main-repository and **5** documentation/example safe tests pass; M4LP1/M4LT2 hardware validated the missing-actuator self-check and 0.2 s protection
+- The [firmware release table](/fourier-grx-M4/docs/en/release/fourier-grx) gains a 4.4.95 row and notes section (internal build · Active); the current official release remains **4.4.78**
+
 ### v1.2.80 (2026-12-01)
 
 **Release**

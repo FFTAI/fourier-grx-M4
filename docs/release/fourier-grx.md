@@ -25,6 +25,7 @@ has_toc: true
 
 | 发布日期 | 版本 | 下载 | 更新内容 | 发布性质 | 支持状态 |
 |----------|------|------|----------|----------|----------|
+| 2026-12-02 | 4.4.95 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.95-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4495) | 内测构建 | ✅ 支持中 |
 | 2026-12-01 | 4.4.94 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.94-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4494) | 内测构建 | ✅ 支持中 |
 | 2026-12-01 | 4.4.93 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.93-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4493) | 内测构建 | ✅ 支持中 |
 | 2026-11-30 | 4.4.92 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.92-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4492) | 内测构建 | ✅ 支持中 |
@@ -130,6 +131,35 @@ has_toc: true
 ---
 
 ## 更新内容
+
+### 4.4.95
+
+> ⚠️ 发布性质：**内测构建（blaze 渠道），非正式发布** &nbsp;·&nbsp; 支持状态：**支持中**。发布当时最新正式版本为 4.4.78，仍保持长期支持。
+
+> 📅 2026-12-02 &nbsp;·&nbsp; 平台：`linux/arm64`
+
+🛡 **逐执行器通信超时保护与上报**
+
+- 任一执行器连续 **0.2 s** 通信超时即触发保护：M4LT2 切高阻尼任务，M4LT1/P1 切 `TASK_SERVO_OFF`；不再要求 8 个执行器全部掉线才触发。
+- 部分执行器掉线会锁存独立故障位 `flag_robot_actuator_timeout`；全部执行器同时超时仍按急停按钮/整机断电处理，不额外锁存。
+- 新增逐执行器遥测：`flag_actuator_timeout`、`actuator_timeout_count`；`flag_actuator_accessible` / `flag_actuator_error` 按真实状态更新。
+- 支持通过 `clear_flag_robot_actuator_timeout` 或清错任务（TID 34）解除锁存；执行器仍超时时清错会被拒绝，避免短暂打开保护窗口。
+
+🔧 **v3 / v2 通信健壮性**
+
+- fsa v3：`fast_watchdog` 改为真实 `GetPVCTTe` 探测；订阅看门狗使用 `subs_data.cnt` 判断数据新鲜度，兼容 SDK 未实现 `cnt` 的情况。
+- `EnableSubscribe` 失败的设备不进入订阅看门狗，避免 v3 SDK 对未初始化句柄调用 `GetSubsData` 时段错误；这类启动时缺失由 `fast_watchdog` 自检拦截。
+- fsa v2：PVCT/错误码查询任一超时都会保持 `flag_timeout=SET`；修复版本查询 JSON 512 字节截断、使用 comm 端口和 `firmware_version` 字段，P1 固件版本现在可正确显示。
+- 离线/通信关闭（`comm_enable=false`）的执行器不参与超时保护，避免无硬件环境误触发。
+
+✅ **验证**
+
+- 主仓安全测试 **90 项**、文档/示例测试 **5 项**全部通过。
+- M4LP1 真机：右腿 164/173/174 未连接，`ActuatorFIFSA.check` 正确返回失败，启动自检在 164 处退出；状态只读测试在 0.2 s（50 Hz × 10 拍）后置位 `flag_actuator_timeout` / `flag_emergent_stop`，保护任务切 `TASK_SERVO_OFF`。
+- M4LT2 真机：右腿 50/51/52/53 未连接，启动自检失败；0.2 s（200 Hz × 40 拍）后切高阻尼任务。
+- 发布包在 Ubuntu 22.04 容器内构建，避免构建机 glibc 高于 2.35 的依赖进入包中。
+
+---
 
 ### 4.4.94
 
