@@ -20,7 +20,8 @@ has_toc: false
 - 可分别设置动画大腿/小腿长度（默认各 0.5 m，范围各 0.2–1.5 m），只影响动画和 JSON 元数据。
 - 播放 / 暂停、循环、速度调节和相位拖动。
 - 预设包括前向行走（Harmonic 轨迹）、原地踏步和站立；前向行走和原地踏步默认每个关节 15 个控制点，站立为 2 个。
-- 按 1–1000 Hz 导出 CSV 或 JSON，默认 200 Hz；所有关节均为旋转关节，单位为 `rad`。
+- 编辑器中的关节当前值、控制点提示和限位提示使用角度（°）；内部曲线与 CSV / JSON 导出仍使用弧度（`rad`）。
+- 按 1–1000 Hz 导出 CSV 或 JSON，默认 200 Hz；所有关节均为旋转关节，导出单位为 `rad`。
 - 支持保存 / 载入编辑器工程文件（含大腿/小腿长度），以及亮色 / 暗色主题切换。
 
 ## 使用说明
@@ -30,6 +31,22 @@ has_toc: false
 - 在线地址：`https://fftai.github.io/fourier-grx-M4/demo/gait-editor/`
 - 本地源码：`demo/gait-editor/`
 - 本地打开方式：直接打开 `demo/gait-editor/index.html`，或在本仓库根目录执行 `python3 -m http.server` 后访问对应路径。
+
+## 正常步态参考曲线
+
+步态编辑器控制左右髋、左右膝四个旋转关节。下面两张图给出正常成人自由行走时，髋、膝关节在矢状面内的角度变化（均值 ± 1 标准差），可作为拖动控制点、检查轨迹形状时的参考。横轴为 0–100% 步态周期，约 0–62% 为站立相（Stance），62–100% 为摆动相（Swing）；纵轴正值表示屈曲。图中细竖线为 Perry 步态分期的边界（2%、12%、31%、50%、62%、75%、87%）。
+
+![正常步态髋关节矢状面运动曲线（均值 ± 1 标准差）](/fourier-grx-M4/assets/images/gait-editor/normal-hip-sagittal.png)
+
+*图 1：髋关节矢状面运动（大腿相对骨盆）。着地时约屈曲 30°，站立末期接近中立位，摆动中后期达到约 31° 屈曲。*
+
+![正常步态膝关节矢状面运动曲线（均值 ± 1 标准差）](/fourier-grx-M4/assets/images/gait-editor/normal-knee-sagittal.png)
+
+*图 2：膝关节矢状面运动。着地时约屈曲 5°，承重反应期出现约 17° 的屈曲波，站立中期回落到约 10°，摆动初期达到约 60° 屈曲，终末摆动回到约 5°。*
+
+> **图片来源**：曲线按 Perry, J., & Burnfield, J. M. (2010). *Gait Analysis: Normal and Pathological Function* (2nd ed.). Slack Incorporated 中的正常步态数据重绘：膝关节为 Figure 5-2，髋关节为第 6 章 “Sagittal plane hip motion (thigh relative to pelvis)” 图。均值 ± 1 标准差；数据经 Fernando, M. E. (2017). *The gait features & plantar pressures of people with diabetic peripheral neuropathy & plantar foot ulcers* (PhD thesis, James Cook University) 附录图 3–4（pp. 272–273）数字化，DOI: [10.4225/28/5afa67f2b90fa](https://doi.org/10.4225/28/5afa67f2b90fa)。本页图为重绘示意图，不是原书扫描图。
+>
+> ⚠️ 参考曲线描述正常人体步行，不代表 M4/M4L 的关节限位或推荐步态。导出前仍需按 SDK 关节顺序、符号和机型限位核对。
 
 ## 与 fourier-grx 轨迹回放任务兼容
 

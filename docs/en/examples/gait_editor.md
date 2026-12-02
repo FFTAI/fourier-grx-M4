@@ -21,7 +21,8 @@ A standalone offline tool for dragging joint trajectories, previewing an exoskel
 - Independently adjustable animation thigh and shank lengths (0.5 m each by default, 0.2–1.5 m each); affects animation and JSON metadata only.
 - Play/pause, looping, playback speed, and phase scrubbing.
 - Presets: forward walk (harmonic trajectory), mark time, and stand; forward walk and mark time default to 15 control points per joint, while stand uses 2.
-- Export CSV or JSON at 1–1000 Hz (200 Hz by default); all joints are rotary and use `rad`.
+- Joint values, control-point tooltips, and limit hints in the editor use degrees (°); curves and CSV / JSON exports still use radians (`rad`).
+- Export CSV or JSON at 1–1000 Hz (200 Hz by default); all joints are rotary and export in `rad`.
 - Save/load editor projects (including thigh/shank lengths) and switch between light and dark themes.
 
 ## Usage
@@ -31,6 +32,22 @@ The page runs entirely in the browser. It does not require the `fourier_grx` SDK
 - Online URL: `https://fftai.github.io/fourier-grx-M4/demo/gait-editor/`
 - Source: `demo/gait-editor/`
 - Local use: open `demo/gait-editor/index.html` directly, or run `python3 -m http.server` from the repository root.
+
+## Normal gait reference curves
+
+The gait editor controls four rotary joints: left/right hip and left/right knee. The two plots below show sagittal-plane joint angles during normal adult free walking (mean ± 1 SD) as a reference for shaping control points and checking trajectory shape. The horizontal axis is 0–100% of the gait cycle; stance is approximately 0–62% and swing 62–100%. Positive values indicate flexion. The thin vertical lines mark Perry's gait-phase boundaries (2%, 12%, 31%, 50%, 62%, 75%, and 87%).
+
+![Normal hip sagittal-plane motion (mean ± 1 SD)](/fourier-grx-M4/assets/images/gait-editor/normal-hip-sagittal.png)
+
+*Figure 1: Sagittal-plane hip motion (thigh relative to pelvis). The hip is flexed about 30° at initial contact, near neutral at terminal stance, and reaches about 31° of flexion in mid-to-late swing.*
+
+![Normal knee sagittal-plane motion (mean ± 1 SD)](/fourier-grx-M4/assets/images/gait-editor/normal-knee-sagittal.png)
+
+*Figure 2: Sagittal-plane knee motion. The knee is flexed about 5° at initial contact, shows a ~17° loading-response flexion wave, returns to ~10° in midstance, reaches ~60° in initial swing, and returns to ~5° at terminal swing.*
+
+> **Source**: Redrawn from the normal-gait data in Perry, J., & Burnfield, J. M. (2010). *Gait Analysis: Normal and Pathological Function* (2nd ed.). Slack Incorporated: Figure 5-2 for the knee, and the “Sagittal plane hip motion (thigh relative to pelvis)” figure in Chapter 6 for the hip. Mean ± 1 SD; data digitized from Appendix Figures 3–4 (pp. 272–273) of Fernando, M. E. (2017). *The gait features & plantar pressures of people with diabetic peripheral neuropathy & plantar foot ulcers* (PhD thesis, James Cook University), DOI: [10.4225/28/5afa67f2b90fa](https://doi.org/10.4225/28/5afa67f2b90fa). These are redrawn reference plots, not scans of the original figures.
+>
+> ⚠️ These curves describe normal human walking. They are not M4/M4L joint limits or a recommended robot gait. Verify joint order, signs, and model limits before exporting.
 
 ## Compatibility with fourier-grx Trajectory Playback
 
