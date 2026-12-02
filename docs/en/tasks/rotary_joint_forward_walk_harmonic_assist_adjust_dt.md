@@ -36,7 +36,7 @@ Task Parameters:
 | Knee restriction level | `int` | 1 | [1, 4] | Same as 4131: levels 1/2/3/4 set the knee extension floor to 0 / 5 / 10 / 15°. Values are clipped to 1..4. |
 | Cadence level | `int` | 3 | [1, 6] | Same as 4131: sets the "normal timing" of the trajectory. Level 1 is the slowest (5.25 s per stride) up to level 6 (3.0 s per stride). Invalid or ≤ 0 values keep the current level. |
 | Assist ratio | `float` | 0.0 | [0.0, 1.0] | Playback-speed adjustment ratio (play_speed = 0.5 + ratio × 0.5). 0 = 0.5× slowest, 1 = normal speed of the selected cadence level. Treated as 0 when unsent. |
-| Automatic assist mode flag | `bool` | false | (true, false) | Whether to enable automatic assist mode (switch_1). Once enabled, the algorithm judges every control period: during the swing phase, if the measured hip torque exceeds "gravity-compensation torque + 2.0 Nm" the assist ratio is increased by +0.02, and if it falls below the gravity-compensation torque it is decreased by -0.01; the ratio is always clipped to [0.0, 1.0]. Once enabled, `param_4` no longer takes effect. |
+| Automatic assist mode flag | `bool` | false | (true, false) | Whether to enable automatic assist mode (switch_1). Once enabled, the algorithm judges every control period: during the swing phase, if the measured hip torque exceeds "gravity-compensation torque + 2.0 Nm" the assist ratio increases at +1.0/s, and if it falls below the gravity-compensation torque it decreases at -0.5/s; at 50 Hz this is equivalent to +0.02/-0.01 per cycle and is consistent across control frequencies. The ratio is always clipped to [0.0, 1.0]. Once enabled, `param_4` no longer takes effect. |
 | Start motion flag | `bool` | false | (true, false) | Whether to start motion. true = start; false = do not start (has no effect if motion is already running). |
 | Stop motion flag | `bool` | false | (true, false) | Whether to stop motion. true = stop after the current loop window. |
 
@@ -96,7 +96,7 @@ This task changes the **phase timeline's playback speed**, not the harmonic curv
 
 1. **Base trajectory**: amplitude, restriction, and cadence first determine `q(φ)` and `T_stride` exactly as in TID 4131. Assist processing occurs after generation and does not refit the Fourier coefficients.
 2. **Time scaling**: manual mode maps `r` to `v_play=0.5+0.5r` and advances `Δt_motion=Δt_control·v_play` each cycle. Actual period is approximately `T_actual=T_base/v_play`: `r=0` roughly doubles it and `r=1` restores the selected cadence. Kp/Kd remain at the medium tier regardless of `r`.
-3. **Automatic decisions**: only during the loop and the relevant leg's swing, with `G>0` and negative hip reference velocity, `τ>G+2.0 Nm` gives `r←r+0.02`, while `τ<G` gives `r←r−0.01`. Other phases leave it unchanged before clipping to `[0,1]`. Unequal increments make acceleration faster than deceleration.
+3. **Automatic decisions**: only during the loop and the relevant leg's swing, with `G>0` and negative hip reference velocity, `τ>G+2.0 Nm` gives `r←r+1.0·dt`, while `τ<G` gives `r←r−0.5·dt` (at 50 Hz this is equivalent to +0.02/-0.01); other phases leave it unchanged before clipping to `[0,1]`. The asymmetric rates make acceleration faster than deceleration and are consistent across control frequencies.
 4. **Feedback location**: torque changes only subsequent trajectory-index progression. It adds no direct assistive torque and does not alter the angular envelope. Because measured torque includes both patient and device effects, this is a heuristic rhythm rule, not a general patient-intent detector or proof of assist-as-needed behavior.
 
 ### Rehabilitation and Clinical Use
@@ -110,3 +110,4 @@ This task changes the **phase timeline's playback speed**, not the harmonic curv
 ## Changelog
 
 - `fourier-grx` v4.4.79: task added (TID 4133). Gait source and the three panel levels are identical to 4131; dt-assist semantics are identical to 4118 (assist ratio → play_speed ∈ [0.5, 1.0], automatic assist mode supported, PD fixed at the medium tier).
+- `fourier-grx` `m4-lfs` branch: the auto-assist step is now normalised by the control period (+1.0/s / -0.5/s), equivalent to +0.02/-0.01 per cycle at 50 Hz, for consistent behaviour across control frequencies.
