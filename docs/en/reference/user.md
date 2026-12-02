@@ -67,6 +67,8 @@ Key description list:
 | `flag_actuator_accessible` | Actuator accessibility status      | array(bool) | Whether each actuator is accessible via communication |
 | `flag_actuator_enables`    | Actuator enable status             | array(bool) | Whether each actuator is enabled             |
 | `flag_actuator_error`      | Actuator error status              | array(bool) | Whether each actuator has an error           |
+| `flag_actuator_timeout`    | Actuator communication timeout     | array(bool) | Whether each actuator is currently timing out |
+| `actuator_timeout_count`   | Consecutive timeout cycles         | array(int)  | Consecutive control cycles each actuator has timed out |
 
 #### Actuator Measured Information
 
@@ -152,9 +154,11 @@ Key description list:
 | `flag_robot_torque_protection` | Robot torque protection flag       | bool | 0: not triggered, 1: triggered              |
 | `flag_robot_velocity_protection` | Robot velocity protection flag   | bool | 0: not triggered, 1: triggered              |
 | `flag_robot_position_protection` | Robot position protection flag   | bool | 0: not triggered, 1: triggered              |
+| `flag_robot_actuator_timeout` | Actuator communication timeout protection flag | bool | 0: not triggered, 1: latched |
 
 > ℹ️ **Note**: `flag_robot_over_load`, `flag_robot_torque_protection`, `flag_robot_velocity_protection`, and `flag_robot_position_protection` are **latched** flags — once triggered they stay set until the host writes the matching `clear_flag_*` field on `robot/client` (write 1 to request the clear; the server then resets that request bit back to 0 by itself).
 > The over-torque flag in particular stopped being cleared on task exit as of `fourier-grx` **v4.4.74** (earlier versions cleared it when a stand / walk / march task ended), which makes it consistent with the other three; the host must clear it explicitly, otherwise it keeps reporting the most recent event. Since **v4.4.75** the task-level torque protection only trips after the limit has been exceeded for 0.1 s in a row, so a momentary spike no longer sets the flag.
+> `flag_robot_actuator_timeout` is a latched per-actuator communication timeout flag: if any actuator times out continuously for **0.2 s**, the same protection task as an emergency stop is activated (high damping on M4LT2, `TASK_SERVO_OFF` on M4LT1/P1). A partial loss (not all actuators) latches this flag; when all actuators time out it is treated as the e-stop button / total power loss and this flag is not latched. After the actuators recover, write `clear_flag_robot_actuator_timeout` on `robot/client` or run the clear-fault task (TID 34) to release the latch; if any actuator is still timing out, the clear request is rejected.
 
 #### Robot Basic Information
 
@@ -247,6 +251,7 @@ Key description list:
 | `clear_flag_robot_torque_protection` | Clear torque protection flag         | bool | 0: do not clear, 1: clear  |
 | `clear_flag_robot_velocity_protection` | Clear velocity protection flag     | bool | 0: do not clear, 1: clear  |
 | `clear_flag_robot_position_protection` | Clear position protection flag     | bool | 0: do not clear, 1: clear  |
+| `clear_flag_robot_actuator_timeout` | Clear actuator communication timeout flag | bool | 0: do not clear, 1: clear  |
 
 ### task/client Interface Protocol (Command Information)
 

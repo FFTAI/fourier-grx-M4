@@ -66,6 +66,8 @@ key 说明列表：
 | `flag_actuator_accessible` | 执行器可访问状态  | array(bool) | 各执行器是否可通信访问       |
 | `flag_actuator_enables`    | 执行器使能状态   | array(bool) | 各执行器是否已使能         |
 | `flag_actuator_error`      | 执行器错误状态   | array(bool) | 各执行器是否存在错误        |
+| `flag_actuator_timeout`    | 执行器通信超时状态 | array(bool) | 各执行器当前是否通信超时      |
+| `actuator_timeout_count`   | 执行器连续超时拍数 | array(int)  | 各执行器连续通信超时的控制拍数   |
 
 #### 执行器测量信息
 
@@ -151,9 +153,11 @@ key 说明列表：
 | `flag_robot_torque_protection` | 机器人力矩保护标志 | bool | 0: 未触发，1: 触发      |
 | `flag_robot_velocity_protection` | 机器人速度保护标志 | bool | 0: 未触发，1: 触发    |
 | `flag_robot_position_protection` | 机器人位置保护标志 | bool | 0: 未触发，1: 触发    |
+| `flag_robot_actuator_timeout`  | 执行器通信超时保护标志 | bool | 0: 未触发，1: 已锁存 |
 
 > ℹ️ **说明**：`flag_robot_over_load`、`flag_robot_torque_protection`、`flag_robot_velocity_protection`、`flag_robot_position_protection` 均为**锁存**标志——触发后一直保持置位，直到上位机在 `robot/client` 写入对应的 `clear_flag_*`（写 1 触发清除，服务端随后自动把该清除位复位为 0）。
 > 其中过力矩保护标志自 `fourier-grx` **v4.4.74** 起不再随任务退出自动清除（此前退出站立 / 行走 / 踏步任务时会清除），与其余三个标志的锁存行为一致；上位机需要显式清除，否则读到的始终是最近一次事件。自 **v4.4.75** 起，任务级力矩保护需连续超限 0.1 s 才会触发，瞬时力矩尖峰不再置位该标志。
+> `flag_robot_actuator_timeout` 为逐执行器通信超时锁存标志：任一执行器连续 **0.2 s** 通信超时即触发与急停相同的保护任务（M4LT2 切高阻尼，M4LT1/P1 切 `TASK_SERVO_OFF`）；其中部分执行器（非全部）掉线会锁存该位，全部执行器同时超时按急停按钮/整机断电处理，不锁存该位。执行器恢复后，上位机在 `robot/client` 写入 `clear_flag_robot_actuator_timeout` 或执行清错任务（TID 34）解除锁存；若仍有执行器超时，清错请求会被拒绝。
 
 #### 机器人基本信息
 
@@ -246,6 +250,7 @@ key 说明列表：
 | `clear_flag_robot_torque_protection` | 清除力矩保护标志 | bool | 0: 不清除，1: 清除 |
 | `clear_flag_robot_velocity_protection` | 清除速度保护标志 | bool | 0: 不清除，1: 清除 |
 | `clear_flag_robot_position_protection` | 清除位置保护标志 | bool | 0: 不清除，1: 清除 |
+| `clear_flag_robot_actuator_timeout` | 清除执行器通信超时标志 | bool | 0: 不清除，1: 清除 |
 
 ### task/client 接口协议 (指令信息)
 
