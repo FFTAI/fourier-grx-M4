@@ -447,6 +447,8 @@
         curveEl: curve,
         pointsEl: points,
         playheadEl: playhead,
+        playheadHitEl: playheadHit,
+        playheadHandleEl: playheadHandle,
       };
 
       svg.addEventListener("pointerdown", (event) => this._handlePointerDown(event, record));
@@ -576,6 +578,13 @@
       const x = (this.phase * VIEW_WIDTH).toFixed(2);
       record.playheadEl.setAttribute("x1", x);
       record.playheadEl.setAttribute("x2", x);
+      if (record.playheadHitEl) {
+        record.playheadHitEl.setAttribute("x1", x);
+        record.playheadHitEl.setAttribute("x2", x);
+      }
+      if (record.playheadHandleEl) {
+        record.playheadHandleEl.setAttribute("cx", x);
+      }
     }
 
     _updateCurrent(record) {
