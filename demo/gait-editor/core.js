@@ -209,6 +209,36 @@
     0.785224, 0.785224, 0.626399, 0.347844, 0.030369
   ];
 
+  // AlgorithmGaitGeneratorDSPHighLift with the production forward-walk defaults:
+  // step 0.5 m, velocity 0.5 m/s, step_height 0.10 m, hip ratio (1.0, 0.62),
+  // dsp_ratio 0.2, dsp_com_ratio 0.8, swing_blend 0.3, lift 0.10 m actual,
+  // lift_peak_phase 0.42, lift_shape 4.0, L_thigh/L_shank 0.5 m. One full
+  // left-right cycle (123 frames at 20 ms) sampled at 15 phases. URDF frame,
+  // so hip positive is extension and knee positive is flexion.
+  const DSP_HL_LEFT_HIP = [
+    -0.336530, -0.224751, -0.127088, -0.053146, 0.002446,
+    0.054035, 0.112503, 0.128736, -0.003903, -0.165150,
+    -0.299494, -0.389611, -0.407446, -0.380593, -0.336530
+  ];
+
+  const DSP_HL_LEFT_KNEE = [
+    0.073577, 0.030675, 0.010961, 0.003874, 0.001368,
+    0.000489, 0.003337, 0.097206, 0.465503, 0.789158,
+    0.810820, 0.578626, 0.268275, 0.097202, 0.073577
+  ];
+
+  const DSP_HL_RIGHT_HIP = [
+    0.124663, -0.012561, -0.170089, -0.305372, -0.392945,
+    -0.408395, -0.379722, -0.308686, -0.213891, -0.124370,
+    -0.053034, 0.001758, 0.052852, 0.111301, 0.124663
+  ];
+
+  const DSP_HL_RIGHT_KNEE = [
+    0.108372, 0.484608, 0.795927, 0.813009, 0.574509,
+    0.263663, 0.095533, 0.033784, 0.011937, 0.004215,
+    0.001491, 0.000527, 0.000190, 0.002489, 0.108372
+  ];
+
   // Normal adult free walking, sagittal plane, mean +/- 1 SD, in degrees with
   // flexion positive. Sampled every 2.5% of the gait cycle; 0% is initial contact.
   // Redrawn from Perry & Burnfield (2010), digitized from Fernando (2017) appendix
@@ -271,6 +301,7 @@
     return [
       { id: "forward", name: "前向行走" },
       { id: "harmonic", name: "谐波步态" },
+      { id: "dsp_hl", name: "DSP-HL 步态" },
       { id: "mark_time", name: "原地踏步" },
       { id: "stand", name: "站立" }
     ];
@@ -285,6 +316,9 @@
     }
     if (presetId === "harmonic") {
       return "harmonic";
+    }
+    if (presetId === "dsp_hl") {
+      return "dsp_hl";
     }
     return "forward";
   }
@@ -377,6 +411,15 @@
       left_knee: FORWARD_LEFT_KNEE,
       right_hip: FORWARD_RIGHT_HIP,
       right_knee: FORWARD_RIGHT_KNEE
+    });
+  }
+
+  function dspHighLiftCurves(model) {
+    return gaitCurves(model, {
+      left_hip: DSP_HL_LEFT_HIP,
+      left_knee: DSP_HL_LEFT_KNEE,
+      right_hip: DSP_HL_RIGHT_HIP,
+      right_knee: DSP_HL_RIGHT_KNEE
     });
   }
 
@@ -499,6 +542,7 @@
     const curveSets = {
       forward: referenceCurves,
       harmonic: harmonicCurves,
+      dsp_hl: dspHighLiftCurves,
       mark_time: markTimeCurves,
       stand: standCurves
     };

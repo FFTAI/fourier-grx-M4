@@ -13,7 +13,7 @@ CORE_JS = ROOT / "demo" / "gait-editor" / "core.js"
 GJS = shutil.which("gjs")
 
 MODELS = ("m4", "m4l")
-PRESETS = ("stand", "forward", "harmonic", "mark_time")
+PRESETS = ("stand", "forward", "harmonic", "dsp_hl", "mark_time")
 FREQUENCY = 200
 LOOP_SAMPLE_COUNT = 800
 NON_LOOP_SAMPLE_COUNT = 801

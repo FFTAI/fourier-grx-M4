@@ -32,7 +32,7 @@ demo/gait-editor/index.html
 ### 模型与预设
 
 - **机器人型号**：M4 或 M4L，两者都导出 4 个旋转关节（左/右髋、左/右膝）。
-- **步态预设**：前向行走（forward，正常步态均值曲线）、谐波步态（harmonic）、原地踏步（mark_time）或站立（stand）。
+- **步态预设**：前向行走（forward，正常步态均值曲线）、谐波步态（harmonic）、DSP-HL 步态（dsp_hl）、原地踏步（mark_time）或站立（stand）。
 - **大腿长度（m）/ 小腿长度（m）**：默认各为 0.5，范围各为 0.2–1.5。两段可独立设置；只影响侧视动画，不改变曲线、CSV 中的关节角或关节顺序。
 - 面板底部会显示两段之和及各自长度，例如 `动画腿长 1.000 m（大腿 0.500 / 小腿 0.500）`。
 - 切换型号会按“该型号 + 当前预设”新建一份默认状态，周期重置为 4 s、循环开启，播放暂停且相位归零；当前大腿/小腿长度会原样保留。
@@ -126,6 +126,7 @@ M4L 与 M4 导出相同的四个关节 key 和 SDK 关节名（`left_hip` / `lef
 
 - **forward（前向行走）**：使用正常成人自由行走的均值曲线（Perry & Burnfield 2010，见 [`docs/examples/gait_editor.md`](../../docs/examples/gait_editor.md#正常步态参考曲线)），每 1/14 周期采样一个点。髋屈曲在导出帧中为负、膝屈曲为正，曲线已按该符号换算；相位 0 对应参考图的着地时刻；左腿取当前相位，右腿相位偏移 50%。它是编辑器默认预设，也是参考带的中心线。
 - **harmonic（谐波步态）**：使用 `fourier-grx` 当前默认 Harmonic 步态 `M4_GAIT_X4_HARMONIC['m4_x4_land_2']`，在 15 个相位上采样得到左右髋 / 膝曲线；左右腿使用系数表中的独立曲线。M4L 也使用同一组髋 / 膝曲线。
+- **dsp_hl（DSP-HL 步态）**：使用 `AlgorithmGaitGeneratorDSPHighLift` 按生产前向行走默认参数生成：步长 0.5 m、步速 0.5 m/s、`step_height` 0.10 m、髋后摆比例 `(1.0, 0.62)`、`dsp_ratio=0.2`、`dsp_com_ratio=0.8`、`swing_blend=0.3`、实际抬脚峰值 0.10 m、`lift_peak_phase=0.42`、`lift_shape=4.0`、大腿/小腿各 0.5 m。取一个完整左右周期（20 ms 采样，123 帧，约 2.47 s）在 15 个相位上采样；M4 和 M4L 共用这组曲线，周期时长仍由面板决定。
 - **mark_time（原地踏步）**：使用 `AlgorithmGaitGeneratorVHIP.generate_mark_gait()` 生成一个完整左右周期，参数为 `step_height=0.1 m`、`walk_period=1.0 s`，并按机型使用对应腿长：M4 为大腿 `0.30504 m` / 小腿 `0.30147 m`，M4L 为大腿 `0.42911 m` / 小腿 `0.54 m`；同样采样为 15 个控制点，左右腿交替摆动。
 - **stand（站立）**：所有关节保持默认值 0，膝关节为 0.05 rad。
 
