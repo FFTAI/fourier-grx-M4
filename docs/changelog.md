@@ -11,6 +11,17 @@ has_toc: true
 
 ## 2026 年 12 月
 
+### v1.2.82 (2026-12-02)
+
+**发布**
+
+- `fourier-grx` **v4.4.96 内测构建（非正式发布）**：`fourier-grx-4.4.96-linux-arm64-cpu-m4l-blaze.deb`（2026-12-02 构建，分支 `m4-lfs`，包内 `X-Commit` 为 `6537fce17845-clean`、`X-Release-Class` 为 `beta`、`X-Variant` 为 `linux-arm64-cpu-m4l-blaze`），安装方式 `fourier-grx update`（读发布索引）或 `fourier-grx update 4.4.96`，sha256 `1d7f1815ab707294f926d9c22d04b42d4a7c0b7f0a72f3535f0a524f0a40e6eb`
+- 新增 M4L 关节轨迹回放任务 **4700–4704**（PD / PD+速度前馈 / 助力 PD / 助力 DT / 规划器），支持 JSON/CSV/NPZ 播放列表、运行中 picker 切换、暂停/停止和规划器只预览不驱动关节
+- 步态助力 DT 自动调节改为时间归一化，前向行走、原地踏步和轨迹回放的助力变化速率跨 50/100/200 Hz 控制频率一致
+- 移除 `TaskM4LBase` 中已无用的 Aurora 分支；新增 M4L 参考轨迹（站立、40% 前向、标准前向）与轨迹回放说明
+- 主仓 **246 项**、文档/示例 **11 项**安全测试全部通过；新增轨迹加载、模型、回放、PD_FF、助力与规划器回归测试
+- [固件版本表](/fourier-grx-M4/docs/release/fourier-grx)新增 4.4.96 行与更新内容小节（内测构建 · 支持中），当前正式版本仍为 **4.4.78**
+
 ### v1.2.81 (2026-12-02)
 
 **发布**

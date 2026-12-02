@@ -25,6 +25,7 @@ has_toc: true
 
 | 发布日期 | 版本 | 下载 | 更新内容 | 发布性质 | 支持状态 |
 |----------|------|------|----------|----------|----------|
+| 2026-12-02 | 4.4.96 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.96-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4496) | 内测构建 | ✅ 支持中 |
 | 2026-12-02 | 4.4.95 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.95-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4495) | 内测构建 | ✅ 支持中 |
 | 2026-12-01 | 4.4.94 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.94-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4494) | 内测构建 | ✅ 支持中 |
 | 2026-12-01 | 4.4.93 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.93-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4493) | 内测构建 | ✅ 支持中 |
@@ -131,6 +132,40 @@ has_toc: true
 ---
 
 ## 更新内容
+
+### 4.4.96
+
+> ⚠️ 发布性质：**内测构建（blaze 渠道），非正式发布** &nbsp;·&nbsp; 支持状态：**支持中**。发布当时最新正式版本为 4.4.78，仍保持长期支持。
+
+> 📅 2026-12-02 &nbsp;·&nbsp; 平台：`linux/arm64`
+
+🦿 **M4L 关节轨迹回放（TID 4700–4704）**
+
+- 新增轨迹回放任务：4700 PD、4701 PD + 速度前馈、4702 助力 PD、4703 助力 DT、4704 规划器（只预览参考轨迹、不驱动关节）。
+- 支持 `fourier-grx-gait` v1 JSON、CSV、NPZ；轨迹目录按 JSON → NPZ → CSV、文件名排序生成播放列表，运行中通过 `virtual_panel_command_picker_1` 切换。
+- 4702 用 `param_3` 在 buttery→soft PD 档之间插值；4703 用同一参数缩放回放速度（0.5–1.0×），`switch_2` 开启基于髋力矩/重力的自动助力。
+- 4704 规划器复用 4700 的文件/播放列表/暂停停止语义，只通过 `rehab.reference_joint_position/velocity`、`reference_joint_position_max/min` 和 `motion_ratio` 上报参考轨迹与包络，不使能执行器、不写关节目标。
+- 内置三条 M4L 参考轨迹（站立、40% 前向、标准前向）和 README，建议真机顺序 01 → 02（0.3–0.5×）→ 03（0.2–0.3×）。
+
+🎛 **步态助力 DT 自动调节归一化**
+
+- 前向行走/原地踏步的助力 DT 自动调节改为时间归一化，比例调整速率按控制周期归一化，跨 50/100/200 Hz 控制频率行为一致。
+- 轨迹回放助力 DT 的自动调节同样改为时间归一化，避免不同控制周期下助力变化速度不一致。
+- 新增 `test_m4l_gait_assist_dt_rates.py` 与轨迹助力回归测试。
+
+🧹 **其他**
+
+- 移除 `TaskM4LBase` 中已无用的 Aurora 分支。
+- 同步步态编辑器/规划器文档：轨迹 JSON/CSV 四关节格式、4704 规划器字段、参考曲线与限位说明。
+- `resource/m4l/trajectory/` 新增三条参考轨迹与 README。
+
+✅ **验证**
+
+- 主仓安全测试 **246 项**、文档/示例测试 **11 项**全部通过（离线配置、mock 网络、无硬件通信）。
+- 新增轨迹加载/模型/回放/PD_FF/助力/规划器测试，覆盖播放列表切换、循环、暂停/停止、规划器不写关节目标、助力 DT 时间归一化等。
+- 发布包在 Ubuntu 22.04 容器内构建，避免构建机 glibc 高于 2.35 的依赖进入包中。
+
+---
 
 ### 4.4.95
 

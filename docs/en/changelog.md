@@ -12,6 +12,17 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.82 (2026-12-02)
+
+**Release**
+
+- `fourier-grx` **v4.4.96 internal build (not an official release)**: `fourier-grx-4.4.96-linux-arm64-cpu-m4l-blaze.deb` (built 2026-12-02 CST, branch `m4-lfs`, package `X-Commit` = `6537fce17845-clean`, `X-Release-Class` = `beta`, `X-Variant` = `linux-arm64-cpu-m4l-blaze`); install with `fourier-grx update` (reads the release index) or `fourier-grx update 4.4.96`, sha256 `1d7f1815ab707294f926d9c22d04b42d4a7c0b7f0a72f3535f0a524f0a40e6eb`
+- Adds M4L trajectory playback tasks **4700–4704** (PD / PD + velocity feedforward / assist PD / assist DT / planner), with JSON/CSV/NPZ playlists, runtime picker switching, pause/stop, and a planner that previews without driving the joints
+- Gait assist DT auto-adjust is now time-normalized, so forward walk, mark time and trajectory playback change assistance at the same rate across 50/100/200 Hz control periods
+- Removes the unused Aurora branch from `TaskM4LBase`; adds M4L reference trajectories (stand, 40% forward, standard forward) and trajectory-playback documentation
+- All **246** main-repository and **11** documentation/example safe tests pass; new regression tests cover trajectory loading, model, playback, PD_FF, assistance and the planner
+- The [firmware release table](/fourier-grx-M4/docs/en/release/fourier-grx) gains a 4.4.96 row and notes section (internal build · Active); the current official release remains **4.4.78**
+
 ### v1.2.81 (2026-12-02)
 
 **Release**

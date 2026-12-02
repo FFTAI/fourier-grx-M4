@@ -26,6 +26,7 @@ nav_exclude: true
 
 | Release Date | Version | Download | Release Notes | Release Type | Support |
 |--------------|---------|----------|---------------|--------------|---------|
+| 2026-12-02 | 4.4.96 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.96-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4496) | Internal build | ✅ Active |
 | 2026-12-02 | 4.4.95 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.95-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4495) | Internal build | ✅ Active |
 | 2026-12-01 | 4.4.94 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.94-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4494) | Internal build | ✅ Active |
 | 2026-12-01 | 4.4.93 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.93-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4493) | Internal build | ✅ Active |
@@ -132,6 +133,40 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 ---
 
 ## Release Notes
+
+### 4.4.96
+
+> ⚠️ Release class: **internal build (blaze channel), not an official release** &nbsp;·&nbsp; Support: **Active**. The latest official release at publication time remains 4.4.78, still under long-term support.
+
+> 📅 2026-12-02 &nbsp;·&nbsp; Platform: `linux/arm64`
+
+🦿 **M4L joint trajectory playback (TID 4700–4704)**
+
+- Adds trajectory playback tasks: 4700 PD, 4701 PD + velocity feedforward, 4702 assist PD, 4703 assist DT, and 4704 planner (previews the reference trajectory without driving the joints).
+- Supports `fourier-grx-gait` v1 JSON, CSV and NPZ; the trajectory directory becomes a playlist sorted by format (JSON → NPZ → CSV) then file name, switchable at runtime with `virtual_panel_command_picker_1`.
+- 4702 interpolates PD gains between buttery and soft with `param_3`; 4703 scales playback speed (0.5–1.0×) with the same parameter, and `switch_2` enables automatic assistance based on hip torque/gravity.
+- 4704 reuses the 4700 file/playlist/pause-stop semantics and only reports the reference trajectory and envelope through `rehab.reference_joint_position/velocity`, `reference_joint_position_max/min` and `motion_ratio`; it does not enable actuators or write joint targets.
+- Ships three M4L reference trajectories (stand, 40% forward, standard forward) and a README; the recommended hardware sequence is 01 → 02 (0.3–0.5×) → 03 (0.2–0.3×).
+
+🎛 **Gait assist DT auto-adjust normalization**
+
+- Forward-walk and mark-time assist DT auto-adjust now use time normalization; the ratio change rate is normalized by the control period, so 50/100/200 Hz behave consistently.
+- Trajectory-playback assist DT auto-adjust is time-normalized as well, preventing different assistance rates at different control periods.
+- Adds `test_m4l_gait_assist_dt_rates.py` and trajectory-assist regression tests.
+
+🧹 **Other**
+
+- Removes the unused Aurora branch from `TaskM4LBase`.
+- Updates gait-editor/planner docs: four-joint JSON/CSV format, 4704 planner fields, reference curves and joint limits.
+- Adds three reference trajectories and a README under `resource/m4l/trajectory/`.
+
+✅ **Verification**
+
+- All **246** main-repository and **11** documentation/example safe tests pass (offline config, mocked network, no hardware communication).
+- New trajectory loader/model/playback/PD_FF/assist/planner tests cover playlist switching, looping, pause/stop, planner not writing joint targets, and assist DT time normalization.
+- Release binaries are built inside an Ubuntu 22.04 container, so dependencies requiring glibc newer than 2.35 cannot leak into the bundle.
+
+---
 
 ### 4.4.95
 
