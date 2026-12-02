@@ -919,6 +919,12 @@ input:focus:not(:focus-visible) {
   cursor: grabbing;
 }
 
+.lane-plot svg .playhead-hit,
+.lane-plot svg .playhead-handle,
+.lane-plot svg .playhead-handle:active {
+  cursor: ew-resize;
+}
+
 /* Toast */
 
 .toast {

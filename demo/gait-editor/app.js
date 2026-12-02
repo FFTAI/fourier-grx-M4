@@ -534,7 +534,8 @@
         state: this.state,
         theme: this.theme,
         onChange: (state) => this._handleEditorChange(state),
-        onSelect: (selection) => this._handleSelect(selection)
+        onSelect: (selection) => this._handleSelect(selection),
+        onPhaseChange: (phase) => this._handlePhaseChange(phase)
       });
 
       if (this.editor && typeof this.editor.setPhase === "function") {
@@ -735,6 +736,15 @@
 
     _handleSelect(selection) {
       this.selection = selection || null;
+    },
+
+    _handlePhaseChange(phase) {
+      const value = Number(phase);
+      if (!Number.isFinite(value)) {
+        return;
+      }
+      this.pause();
+      this.setPhase(value);
     },
 
     _handleSpeedChange() {

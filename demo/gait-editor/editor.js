@@ -88,6 +88,22 @@
     return null;
   }
 
+  function isPlayheadTarget(node, boundary) {
+    let current = node;
+    while (current && current !== boundary) {
+      if (
+        current.nodeType === 1 &&
+        current.classList &&
+        (current.classList.contains("playhead-hit") ||
+          current.classList.contains("playhead-handle"))
+      ) {
+        return true;
+      }
+      current = current.parentNode;
+    }
+    return false;
+  }
+
   class GaitEditor {
     constructor(options) {
       const config = options || {};
@@ -109,6 +125,7 @@
       };
       this.onChange = typeof config.onChange === "function" ? config.onChange : function () {};
       this.onSelect = typeof config.onSelect === "function" ? config.onSelect : function () {};
+      this.onPhaseChange = typeof config.onPhaseChange === "function" ? config.onPhaseChange : function () {};
 
       const rootTheme = document.documentElement.getAttribute("data-theme");
       this.theme = config.theme === "light" || config.theme === "dark"
@@ -123,8 +140,11 @@
       this.lanes = [];
       this.laneByKey = Object.create(null);
       this._drag = null;
+      this._phaseDrag = null;
       this._boundPointerMove = this._handlePointerMove.bind(this);
       this._boundPointerUp = this._handlePointerUp.bind(this);
+      this._boundPhasePointerMove = this._handlePhasePointerMove.bind(this);
+      this._boundPhasePointerUp = this._handlePhasePointerUp.bind(this);
       this._boundBlur = this._handleBlur.bind(this);
 
       this.render();
@@ -362,6 +382,22 @@
       });
       svg.appendChild(curve);
 
+      const playheadHit = createSvgElement("line", {
+        class: "playhead-hit",
+        x1: 0,
+        y1: 0,
+        x2: 0,
+        y2: VIEW_HEIGHT,
+        stroke: "transparent",
+        "stroke-width": 14,
+        "vector-effect": "non-scaling-stroke",
+        "pointer-events": "stroke",
+      });
+      const playheadHitTitle = createSvgElement("title");
+      playheadHitTitle.textContent = "拖动切换播放相位";
+      playheadHit.appendChild(playheadHitTitle);
+      svg.appendChild(playheadHit);
+
       const points = createSvgElement("g", { class: "svg-points" });
       svg.appendChild(points);
 
@@ -379,6 +415,20 @@
         "pointer-events": "none",
       });
       svg.appendChild(playhead);
+
+      const playheadHandle = createSvgElement("circle", {
+        class: "playhead-handle",
+        cx: 0,
+        cy: 3,
+        r: 4.5,
+        fill: this.palette.playhead,
+        stroke: "none",
+        "pointer-events": "all",
+      });
+      const playheadHandleTitle = createSvgElement("title");
+      playheadHandleTitle.textContent = "拖动切换播放相位";
+      playheadHandle.appendChild(playheadHandleTitle);
+      svg.appendChild(playheadHandle);
 
       plot.appendChild(svg);
       el.appendChild(head);
@@ -621,6 +671,11 @@
         return;
       }
 
+      if (isPlayheadTarget(event.target, record.svg)) {
+        this._beginPhaseDrag(event, record);
+        return;
+      }
+
       const pointEl = findPointElement(event.target, record.svg);
       if (!pointEl) {
         return;
@@ -660,6 +715,70 @@
       window.addEventListener("pointerup", this._boundPointerUp);
       window.addEventListener("pointercancel", this._boundPointerUp);
       window.addEventListener("blur", this._boundBlur);
+    }
+
+    _beginPhaseDrag(event, record) {
+      this._endDrag();
+      this._phaseDrag = {
+        pointerId: event.pointerId,
+        key: record.key,
+      };
+      window.addEventListener("pointermove", this._boundPhasePointerMove, { passive: false });
+      window.addEventListener("pointerup", this._boundPhasePointerUp);
+      window.addEventListener("pointercancel", this._boundPhasePointerUp);
+      window.addEventListener("blur", this._boundBlur);
+      if (event.cancelable) {
+        event.preventDefault();
+      }
+      this._applyPhaseFromPointer(event, record);
+    }
+
+    _handlePhasePointerMove(event) {
+      const drag = this._phaseDrag;
+      if (!drag || event.pointerId !== drag.pointerId) {
+        return;
+      }
+      const record = this.laneByKey[drag.key];
+      if (!record) {
+        this._endPhaseDrag();
+        return;
+      }
+      if (event.cancelable) {
+        event.preventDefault();
+      }
+      this._applyPhaseFromPointer(event, record);
+    }
+
+    _handlePhasePointerUp(event) {
+      if (!this._phaseDrag || event.pointerId !== this._phaseDrag.pointerId) {
+        return;
+      }
+      this._endPhaseDrag();
+    }
+
+    _applyPhaseFromPointer(event, record) {
+      const { p } = this._pointerData(event, record.svg, record.joint);
+      const next = clamp(p, 0, 1);
+      if (Math.abs(next - this.phase) < 1e-6) {
+        return;
+      }
+      this.phase = next;
+      for (const lane of this.lanes) {
+        this._updatePlayhead(lane);
+        this._updateCurrent(lane);
+      }
+      this.onPhaseChange(next);
+    }
+
+    _endPhaseDrag() {
+      if (!this._phaseDrag) {
+        return;
+      }
+      this._phaseDrag = null;
+      window.removeEventListener("pointermove", this._boundPhasePointerMove);
+      window.removeEventListener("pointerup", this._boundPhasePointerUp);
+      window.removeEventListener("pointercancel", this._boundPhasePointerUp);
+      window.removeEventListener("blur", this._boundBlur);
     }
 
     _handlePointerMove(event) {
@@ -757,6 +876,7 @@
     }
 
     _endDrag() {
+      this._endPhaseDrag();
       const drag = this._drag;
       if (!drag) {
         return;
@@ -785,6 +905,10 @@
     _handleDoubleClick(event, record) {
       event.preventDefault();
       this._endDrag();
+
+      if (isPlayheadTarget(event.target, record.svg)) {
+        return;
+      }
 
       const pointEl = findPointElement(event.target, record.svg);
       if (pointEl) {
