@@ -34,33 +34,23 @@
     left_hip: "#2563eb",
     left_knee: "#0891b2",
     right_hip: "#d97706",
-    right_knee: "#e11d48",
-    left_thigh: "#7c3aed",
-    left_shank: "#059669",
-    right_thigh: "#b45309",
-    right_shank: "#db2777"
+    right_knee: "#e11d48"
   };
 
   function clamp(value, min, max) {
     return Math.min(max, Math.max(min, value));
   }
 
-  function decimalsFor(joint) {
-    return joint && joint.kind === "prismatic" ? 4 : 3;
-  }
-
-  function formatNumber(value, joint) {
+  function formatNumber(value) {
     if (!Number.isFinite(value)) {
       return "—";
     }
-    const decimals = decimalsFor(joint);
-    const threshold = 0.5 * Math.pow(10, -decimals);
-    const normalized = Math.abs(value) < threshold ? 0 : value;
-    return normalized.toFixed(decimals);
+    const normalized = Math.abs(value) < 0.0005 ? 0 : value;
+    return normalized.toFixed(3);
   }
 
   function formatValue(value, joint) {
-    return `${formatNumber(value, joint)} ${joint.unit || ""}`.trim();
+    return `${formatNumber(value)} ${joint.unit || ""}`.trim();
   }
 
   function createSvgElement(name, attributes) {
@@ -265,9 +255,8 @@
       meta.className = "lane-meta";
       meta.textContent = joint.name || joint.key;
       meta.title = `${joint.name || joint.key} · ${joint.unit || ""} [${formatNumber(
-        joint.min,
-        joint
-      )}, ${formatNumber(joint.max, joint)}]`;
+        joint.min
+      )}, ${formatNumber(joint.max)}]`;
 
       const current = document.createElement("span");
       current.className = "lane-current";

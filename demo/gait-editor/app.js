@@ -489,15 +489,10 @@
           shank: shankLength
         };
       const joints = this.model.joints || [];
-      const rotaryCount = joints.filter((joint) => joint.kind === "rotary").length;
-      const prismaticCount = joints.filter((joint) => joint.kind === "prismatic").length;
-      const jointText = prismaticCount > 0
-        ? `${joints.length} 个关节（${rotaryCount} 旋转 + ${prismaticCount} 直线）`
-        : `${joints.length} 个关节（旋转）`;
-      const unitText = prismaticCount > 0 ? "rad / m" : "rad";
+      const jointText = `${joints.length} 个关节（旋转）`;
 
       note.textContent = `${this.model.name} · ${jointText} · 动画腿长 ${leg.total.toFixed(3)} m` +
-        `（大腿 ${leg.thigh.toFixed(3)} / 小腿 ${leg.shank.toFixed(3)}）· 单位 ${unitText}`;
+        `（大腿 ${leg.thigh.toFixed(3)} / 小腿 ${leg.shank.toFixed(3)}）· 单位 rad`;
     },
 
     _readInitialFrequency() {

@@ -803,22 +803,6 @@ input:focus:not(:focus-visible) {
   --joint-color: #fb7185;
 }
 
-.lane:is([data-key="left_thigh"], [data-joint="left_thigh"], [data-joint-key="left_thigh"]) {
-  --joint-color: #a78bfa;
-}
-
-.lane:is([data-key="left_shank"], [data-joint="left_shank"], [data-joint-key="left_shank"]) {
-  --joint-color: #34d399;
-}
-
-.lane:is([data-key="right_thigh"], [data-joint="right_thigh"], [data-joint-key="right_thigh"]) {
-  --joint-color: #fbbf24;
-}
-
-.lane:is([data-key="right_shank"], [data-joint="right_shank"], [data-joint-key="right_shank"]) {
-  --joint-color: #f472b6;
-}
-
 .lane.selected,
 .lane.is-selected,
 .lane.active {
@@ -1384,22 +1368,6 @@ input:focus:not(:focus-visible) {
 
 :root[data-theme="light"] .lane:is([data-key="right_knee"], [data-joint="right_knee"], [data-joint-key="right_knee"]) {
   --joint-color: #e11d48;
-}
-
-:root[data-theme="light"] .lane:is([data-key="left_thigh"], [data-joint="left_thigh"], [data-joint-key="left_thigh"]) {
-  --joint-color: #7c3aed;
-}
-
-:root[data-theme="light"] .lane:is([data-key="left_shank"], [data-joint="left_shank"], [data-joint-key="left_shank"]) {
-  --joint-color: #059669;
-}
-
-:root[data-theme="light"] .lane:is([data-key="right_thigh"], [data-joint="right_thigh"], [data-joint-key="right_thigh"]) {
-  --joint-color: #b45309;
-}
-
-:root[data-theme="light"] .lane:is([data-key="right_shank"], [data-joint="right_shank"], [data-joint-key="right_shank"]) {
-  --joint-color: #db2777;
 }
 
 :root[data-theme="light"] .toast {

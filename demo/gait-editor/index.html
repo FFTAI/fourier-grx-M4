@@ -75,7 +75,7 @@
             <input id="shank-length-input" name="shank_length" type="number" min="0.2" max="1.5" step="0.01" value="0.5" inputmode="decimal" autocomplete="off">
             <span class="field-hint">两段可分别设置；只影响动画和 JSON 元数据，不改变导出关节角。</span>
           </div>
-          <p id="model-note" class="panel-note">M4 为 4 个旋转关节；M4L 为 4 个旋转关节 + 4 个直线关节。</p>
+          <p id="model-note" class="panel-note">M4 与 M4L 均为 4 个旋转关节（左/右髋、左/右膝），单位为 rad。</p>
         </section>
 
         <section class="panel" aria-labelledby="playback-panel-title">
@@ -194,7 +194,7 @@
     </main>
 
     <footer class="app-footer">
-      <p>动画为运动学示意，不连接真机；导出单位：旋转关节 rad，直线关节 m。</p>
+      <p>动画为运动学示意，不连接真机；导出单位：rad。</p>
       <p class="footer-meta">本地运行 · 无网络请求</p>
     </footer>
   </div>

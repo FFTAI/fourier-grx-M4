@@ -125,54 +125,6 @@
           max: 1.919,
           color: "#fb7185",
           defaultValue: 0
-        },
-        {
-          key: "left_thigh",
-          name: "left_thigh_length_joint",
-          label: "左大腿长度",
-          group: "left",
-          kind: "prismatic",
-          unit: "m",
-          min: -0.095,
-          max: 0,
-          color: "#a78bfa",
-          defaultValue: 0
-        },
-        {
-          key: "left_shank",
-          name: "left_shank_length_joint",
-          label: "左小腿长度",
-          group: "left",
-          kind: "prismatic",
-          unit: "m",
-          min: -0.095,
-          max: 0,
-          color: "#34d399",
-          defaultValue: 0
-        },
-        {
-          key: "right_thigh",
-          name: "right_thigh_length_joint",
-          label: "右大腿长度",
-          group: "right",
-          kind: "prismatic",
-          unit: "m",
-          min: -0.095,
-          max: 0,
-          color: "#fbbf24",
-          defaultValue: 0
-        },
-        {
-          key: "right_shank",
-          name: "right_shank_length_joint",
-          label: "右小腿长度",
-          group: "right",
-          kind: "prismatic",
-          unit: "m",
-          min: -0.095,
-          max: 0,
-          color: "#f472b6",
-          defaultValue: 0
         }
       ]
     }
@@ -717,13 +669,13 @@
         foot: legGeometry.foot
       },
       units: {
-        rotary: "rad",
-        prismatic: "m"
+        rotary: "rad"
       },
       joints: resolved.joints.map((joint) => ({
         key: joint.key,
         name: joint.name,
         label: joint.label,
+        kind: joint.kind,
         unit: joint.unit,
         min: joint.min,
         max: joint.max
@@ -879,20 +831,18 @@
     function leg(side) {
       const hipValue = readValue(`${side}_hip`);
       const kneeValue = readValue(`${side}_knee`);
-      const actualThighLength = Math.max(0.05, legGeometry.thigh + readValue(`${side}_thigh`));
-      const actualShankLength = Math.max(0.05, legGeometry.shank + readValue(`${side}_shank`));
       // Positive SDK hip moves the leg backward, positive knee bends the shank backward.
       const thighAngle = -hipValue;
       const shankAngle = -(hipValue + kneeValue);
       // Both legs share one side-view hip pivot, matching the exoskeleton linkage.
       const hip = { x: 0, z: 0 };
       const knee = {
-        x: hip.x + actualThighLength * Math.sin(thighAngle),
-        z: hip.z - actualThighLength * Math.cos(thighAngle)
+        x: hip.x + legGeometry.thigh * Math.sin(thighAngle),
+        z: hip.z - legGeometry.thigh * Math.cos(thighAngle)
       };
       const ankle = {
-        x: knee.x + actualShankLength * Math.sin(shankAngle),
-        z: knee.z - actualShankLength * Math.cos(shankAngle)
+        x: knee.x + legGeometry.shank * Math.sin(shankAngle),
+        z: knee.z - legGeometry.shank * Math.cos(shankAngle)
       };
       const foot = {
         x: ankle.x + legGeometry.foot,
