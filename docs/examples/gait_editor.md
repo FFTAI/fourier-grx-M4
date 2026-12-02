@@ -58,13 +58,14 @@ has_toc: false
 
 导出的 JSON 使用 `fourier-grx-gait` v1 规范格式，CSV 是只含时间和关节值的简化导出。M4 与 M4L 都导出相同的四个旋转关节 key 和 SDK 关节名（左/右髋、左/右膝），但两者的关节限位（`min` / `max`）不同。
 
-> ⚠️ 轨迹回放任务位于 fourier-grx `m4-lfs` 分支：M4L 的 TID 4700（PD）、4701（PD + 速度前馈）、4702（助力 PD）和 4703（助力 DT）；没有 M4 回放任务。推荐使用 `model.id` 为 `m4l` 的 JSON（`model.id` 为 `m4` 会被拒绝；缺少 `model` 的 JSON、CSV 和 NPZ 会被接受，但会记录一次型号元数据缺失警告）。M4L 文件可复制到 `~/fourier-grx/resource/m4l/trajectory/`。目录内可以放多个文件，先按格式优先级（JSON → NPZ → CSV）、再按文件名排序；任务运行中修改 `virtual_panel_command_picker_1`（0 开始）即可切换，不需要退出任务。上位机可从 `task/server` 的 `robot_task_state_data` 读取 `trajectory_playlist`（每项含 `index` / `file` / `suffix`）、`trajectory_playlist_count`、`trajectory_playlist_revision`、`trajectory_requested_index`、`trajectory_active_index`、`trajectory_active_file` 和 `trajectory_playback_error`。
+> ⚠️ 轨迹回放任务位于 fourier-grx `m4-lfs` 分支：M4L 的 TID 4700（PD）、4701（PD + 速度前馈）、4702（助力 PD）、4703（助力 DT）和 4704（规划器，只预览参考轨迹、不驱动关节）；没有 M4 回放任务。推荐使用 `model.id` 为 `m4l` 的 JSON（`model.id` 为 `m4` 会被拒绝；缺少 `model` 的 JSON、CSV 和 NPZ 会被接受，但会记录一次型号元数据缺失警告）。M4L 文件可复制到 `~/fourier-grx/resource/m4l/trajectory/`。目录内可以放多个文件，先按格式优先级（JSON → NPZ → CSV）、再按文件名排序；任务运行中修改 `virtual_panel_command_picker_1`（0 开始）即可切换，不需要退出任务。上位机可从 `task/server` 的 `robot_task_state_data` 读取 `trajectory_playlist`（每项含 `index` / `file` / `suffix`）、`trajectory_playlist_count`、`trajectory_playlist_revision`、`trajectory_requested_index`、`trajectory_active_index`、`trajectory_active_file` 和 `trajectory_playback_error`。
 
 - M4 JSON 可以被通用加载器 `fourier_grx.tool.fi_trajectory.load_trajectory` 读取（加载器允许 `model.id` 为 `m4`），但不能用于当前 M4L 回放任务。
 - CSV 不携带 `model`、`loop`、`kind` 等元数据。M4 与 M4L CSV 的列名完全相同，任务无法区分，会把 M4 CSV 当作 M4L 轨迹按 M4L 限位回放。需要型号或循环信息时请使用 JSON，不要把 M4 CSV 放进 M4L 轨迹目录。
 - 助力模式：4702 用 `virtual_panel_command_param_3`（0 为 buttery 档、1 为 soft 档）插值 PD 增益，在任务激活、同一 TID 重启或切换步态时生效；4703 用同一参数把回放速度缩放到 0.5–1.0×，`virtual_panel_command_switch_2` 开启基于髋力矩与 Pinocchio 重力的自动助力（开启时 `param_3` 不覆盖自动比例），PD 固定为 medium 档。
 - 4701 的速度前馈只在 T2 的 FSA v3 生效；P1/T1 的 FSA v2 fast 帧没有速度字段，前馈会被丢弃。
 - 四个任务都不驱动 M4L 的直线关节（腿长调节），直线关节保持上一任务留下的状态，切换前请确认处于安全位置。停止是本次激活的终态：释放 `virtual_panel_command_stop` 后仍保持当前位置，期间改 picker 不会重新开始；继续或换步态需重新下发同一 TID 或切出后重新进入任务。
+- 规划器 4704：使用同一轨迹目录与 picker，`param_1` 控制回放速度、`param_2` 控制进入轨迹的过渡时长；只通过 `dynalink_rehab.reference_joint_position/velocity`、`reference_joint_position_max/min` 和 `motion_ratio` 上报参考轨迹，不使能执行器、不写关节目标，也不执行跟踪误差中止和任务级力矩保护。
 - 两个型号都只导出四个旋转关节：JSON 的 `units` 为 `{ "rotary": "rad" }`，CSV 为 `time_s + 4 个关节列`。JSON 保留 `leg_length_m` / `leg_segments_m` 作为动画元数据。
 - JSON 的 `loop: true` 会循环播放到手动停止；CSV 不携带循环信息，按单次播放。
 - `joints[].kind` 对读取方是可选的；v1 导出中每个关节都带 `kind: "rotary"` 和 `unit: "rad"`。`joints[].name` 是 SDK 关节名，`samples[].positions` 的键是 `joints[].key`。

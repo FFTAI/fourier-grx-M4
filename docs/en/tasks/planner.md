@@ -12,7 +12,7 @@ nav_exclude: true
 * TOC
 {:toc}
 
-The Planner is an auxiliary task for trajectory-tracking tasks. It generates joint motion trajectory sequences for display on the host computer along with possible trajectory generation results. Planner tasks use a lightweight activation/deactivation path rather than the executing task's full motion activation flow, so the robot itself does not execute trajectory-tracking motion.
+The Planner is an auxiliary task for trajectory-tracking tasks. It generates joint motion trajectory sequences for display on the host computer along with possible trajectory generation results. Planner tasks use a lightweight activation/deactivation path rather than the executing task's full motion activation flow, so the robot itself does not execute trajectory-tracking motion. Planner 4704 reuses executing task 4700's trajectory loading and playlist flow but likewise skips actuator enabling and robot joint writes on activation.
 
 > ⚠️ **Note**: before using the Planner, run Servo Off (TID=36) to make sure the device is de-energized, to avoid accidental injury.
 >
@@ -47,6 +47,7 @@ The Planner is an auxiliary task for trajectory-tracking tasks. It generates joi
 | Assisted Forward Walking – High-Lift (Knee Restriction, dt Mode) | **4509** | Planner preview |
 | Assisted Forward Walking – Harmonic Fitting (Knee Restriction, PD Mode) | **4510** | Planner preview |
 | Assisted Forward Walking – Harmonic Fitting (Knee Restriction, dt Mode) | **4511** | Planner preview |
+| Trajectory Playback (Playlist) | **4704** | Planner preview |
 
 ## Passive Forward Walking
 
@@ -170,6 +171,16 @@ Task Parameters: refer to [Assisted Forward Walking – Harmonic Fitting (Knee R
 
 Task Parameters: refer to [Assisted Forward Walking – Harmonic Fitting (Knee Restriction, dt Mode)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_harmonic_assist_adjust_dt). Planner 4511 matches executing task 4311, combining the table restriction, additional virtual-user restriction, `param_4` playback speed and `switch_1` automatic assist without driving the joints.
 
+## Trajectory Playback (Playlist)
+
+Task Parameters: refer to [M4L Joint Trajectory Playback](/fourier-grx-M4/docs/en/examples/gait_editor)
+
+Planner 4704 reuses executing task 4700's trajectory directory, picker playlist, background loading, and file validation. `param_1` controls playback speed (0.1–2.0×) and `param_2` controls the transition from the current pose into the trajectory start (0.5–5.0 s); changing `virtual_panel_command_picker_1` at runtime loads and switches to the selected file exactly like the executing task. Playlist state is still reported through `robot_task_state_data` as `trajectory_playlist`, `trajectory_playlist_count`, `trajectory_playlist_revision`, `trajectory_requested_index`, `trajectory_active_index`, `trajectory_active_file`, and `trajectory_playback_error`.
+
+The Planner only advances the model and reports `rehab.reference_joint_position/velocity`, `rehab.reference_joint_position_max/min`, and `rehab.motion_ratio`. It does not enable actuators, write joint targets, run tracking-error aborts, or apply task-level torque protection. Trajectory position/velocity/file validation, protection-envelope widening, and pause/stop semantics match 4700; after stop, re-send the same TID or re-enter the task to resume or switch files.
+
+4704 does not distinguish PD/PD_FF/assist modes; it previews only the file's reference trajectory and playback timing. To preview the assist-DT speed change, apply `param_1 × (0.5 + 0.5 × param_3)` on the host side.
+
 ## Principle Explanation
 
 ### Algorithm Operation
@@ -201,3 +212,4 @@ It answers “what reference would these inputs and model state produce?” It c
 - `fourier-grx` v4.4.89 internal build: added normal and knee-restricted high-lift Planners (TID 4410 / 4507), with panel and user-input mappings matching executing tasks 4134 / 4307.
 - `fourier-grx` v4.4.90: added high-lift PD / dt assist Planners 4411 / 4412 and knee-restricted counterparts 4508 / 4509, covering the inputs and algorithms of executing tasks 4136 / 4137 / 4308 / 4309.
 - `fourier-grx` v4.4.90: added harmonic knee-restricted PD / dt assist Planners 4510 / 4511, covering the table restriction, additional virtual-user restriction and assist inputs of executing tasks 4310 / 4311.
+- `fourier-grx` `m4-lfs` branch: added trajectory playback Planner 4704, reusing executing task 4700's trajectory directory, playlist, and file validation while reporting only the reference trajectory and envelope without driving the joints.
