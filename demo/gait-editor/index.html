@@ -153,14 +153,31 @@
           <div class="card-head">
             <div>
               <h2 id="animation-title">侧视步态动画</h2>
-              <p class="card-hint">运动学示意 · 不读取真实机器人状态</p>
+              <p class="card-hint">运动学示意 · 左侧根节点固定 / 右侧根节点随最低脚自适应</p>
             </div>
             <span class="chip">2D</span>
           </div>
-          <div class="canvas-wrap">
-            <canvas id="gait-canvas" width="960" height="420" role="img" aria-label="左右腿步态侧视动画" aria-describedby="canvas-desc">当前浏览器不支持 canvas。</canvas>
+          <div class="canvas-grid">
+            <div class="canvas-panel">
+              <div class="canvas-title">
+                <strong>腾空行走</strong>
+                <span>根节点固定</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="gait-canvas" width="960" height="720" role="img" aria-label="腾空行走侧视动画，根节点高度固定" aria-describedby="canvas-desc">当前浏览器不支持 canvas。</canvas>
+              </div>
+            </div>
+            <div class="canvas-panel">
+              <div class="canvas-title">
+                <strong>落地行走</strong>
+                <span>根节点自适应</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="gait-canvas-grounded" width="960" height="720" role="img" aria-label="落地行走侧视动画，根节点高度随最低脚自适应" aria-describedby="canvas-desc">当前浏览器不支持 canvas。</canvas>
+              </div>
+            </div>
           </div>
-          <p id="canvas-desc" class="sr-only">动画展示双腿在矢状面内的姿态，颜色区分左右腿，并标注当前相位与时间。</p>
+          <p id="canvas-desc" class="sr-only">左侧为根节点高度固定的腾空行走动画，右侧为根节点随最低脚自适应、保持至少一只脚接触地面的落地行走动画。</p>
         </section>
 
         <section class="panel editor-card" aria-labelledby="editor-title">

@@ -17,7 +17,7 @@ A standalone offline tool for dragging joint trajectories, previewing an exoskel
 
 - M4 (four rotary joints) and M4L (four rotary + four prismatic joints).
 - Drag control points to edit each joint curve; double-click empty space to add a point and a point to delete it.
-- 2D side-view gait animation with a shared hip pivot for both legs.
+- Two 2D side-view animations: floating walk (fixed root height) on the left and grounded walk (root height adapts to the lowest foot) on the right; both legs share one hip pivot.
 - Independently adjustable animation thigh and shank lengths (0.5 m each by default, 0.2–1.5 m each); affects animation and JSON metadata only.
 - Play/pause, looping, playback speed, and phase scrubbing.
 - Presets: forward walk (harmonic trajectory), mark time, and stand; forward walk and mark time default to 15 control points per joint, while stand uses 2.

@@ -676,6 +676,38 @@ input:focus:not(:focus-visible) {
   padding: 16px;
 }
 
+.canvas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.canvas-panel {
+  min-width: 0;
+}
+
+.canvas-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0 2px;
+}
+
+.canvas-title strong {
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.canvas-title span {
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.02em;
+}
+
 .canvas-wrap {
   position: relative;
   min-height: 230px;
@@ -685,7 +717,7 @@ input:focus:not(:focus-visible) {
   background:
     radial-gradient(900px 380px at 50% 15%, rgba(139, 92, 246, 0.1), transparent 65%),
     linear-gradient(180deg, #080d18, #070b14);
-  aspect-ratio: 16 / 7;
+  aspect-ratio: 4 / 3;
 }
 
 .canvas-wrap::before {
@@ -696,7 +728,8 @@ input:focus:not(:focus-visible) {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 30%);
 }
 
-#gait-canvas {
+#gait-canvas,
+#gait-canvas-grounded {
   position: relative;
   z-index: 1;
   display: block;
@@ -1006,6 +1039,10 @@ input:focus:not(:focus-visible) {
   }
 
   .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .canvas-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

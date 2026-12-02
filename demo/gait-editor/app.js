@@ -46,6 +46,7 @@
     "status",
     "current-time",
     "gait-canvas",
+    "gait-canvas-grounded",
     "editor",
     "toast"
   ];
@@ -75,6 +76,7 @@
     model: null,
     editor: null,
     animation: null,
+    groundedAnimation: null,
     phase: 0,
     playing: false,
     speed: 1,
@@ -209,12 +211,12 @@
       if (this.editor && typeof this.editor.setTheme === "function") {
         this.editor.setTheme(next);
       }
-      if (this.animation && typeof this.animation.setTheme === "function") {
-        this.animation.setTheme(next);
-      }
-      if (this.state && this.animation && typeof this.animation.render === "function") {
-        this.animation.render(this.state, this.phase);
-      }
+      [this.animation, this.groundedAnimation].forEach((animation) => {
+        if (animation && typeof animation.setTheme === "function") {
+          animation.setTheme(next);
+        }
+      });
+      this._renderAnimations();
       this._updateStatus();
       return this;
     },
@@ -269,9 +271,7 @@
       if (this.editor && typeof this.editor.setPhase === "function") {
         this.editor.setPhase(this.phase);
       }
-      if (this.animation && typeof this.animation.render === "function" && this.state) {
-        this.animation.render(this.state, this.phase);
-      }
+      this._renderAnimations();
       this._updateCurrentTime();
       return this;
     },
@@ -549,39 +549,59 @@
       this.animation = new this.AnimationClass({
         canvas: this.els["gait-canvas"],
         model: this.model,
-        theme: this.theme
+        theme: this.theme,
+        mode: "floating"
       });
-      if (typeof this.animation.resize === "function") {
+      this.groundedAnimation = new this.AnimationClass({
+        canvas: this.els["gait-canvas-grounded"],
+        model: this.model,
+        theme: this.theme,
+        mode: "grounded"
+      });
+      this._resizeAnimations();
+      this._renderAnimations();
+    },
+
+    _resizeAnimations() {
+      if (this.animation && typeof this.animation.resize === "function") {
         this.animation.resize();
       }
-      if (typeof this.animation.render === "function" && this.state) {
+      if (this.groundedAnimation && typeof this.groundedAnimation.resize === "function") {
+        this.groundedAnimation.resize();
+      }
+    },
+
+    _renderAnimations() {
+      if (!this.state) {
+        return;
+      }
+      if (this.animation && typeof this.animation.render === "function") {
         this.animation.render(this.state, this.phase);
+      }
+      if (this.groundedAnimation && typeof this.groundedAnimation.render === "function") {
+        this.groundedAnimation.render(this.state, this.phase);
       }
     },
 
     _syncAnimationModel() {
-      if (!this.animation) {
+      if (!this.animation || !this.groundedAnimation) {
         this._buildAnimation();
         return;
       }
-      if (typeof this.animation.setModel === "function") {
-        this.animation.setModel(this.model);
-      } else {
+      if (typeof this.animation.setModel !== "function" || typeof this.groundedAnimation.setModel !== "function") {
         this._buildAnimation();
         return;
       }
-      if (typeof this.animation.resize === "function") {
-        this.animation.resize();
-      }
+      this.animation.setModel(this.model);
+      this.groundedAnimation.setModel(this.model);
+      this._resizeAnimations();
     },
 
     _refreshView() {
       if (this.editor && typeof this.editor.setPhase === "function") {
         this.editor.setPhase(this.phase);
       }
-      if (this.animation && typeof this.animation.render === "function" && this.state) {
-        this.animation.render(this.state, this.phase);
-      }
+      this._renderAnimations();
       this._updateCurrentTime();
     },
 
@@ -709,9 +729,7 @@
         this.model = model;
       }
       this._updateStatus();
-      if (this.animation && typeof this.animation.render === "function") {
-        this.animation.render(this.state, this.phase);
-      }
+      this._renderAnimations();
       this._updateCurrentTime();
     },
 
@@ -767,9 +785,7 @@
       }
       this.state.duration = clamp(number, MIN_DURATION, MAX_DURATION);
       this._updateStatus();
-      if (this.animation && typeof this.animation.render === "function") {
-        this.animation.render(this.state, this.phase);
-      }
+      this._renderAnimations();
       this._updateCurrentTime();
     },
 
@@ -791,9 +807,7 @@
           this.editor.setPhase(this.phase);
         }
       }
-      if (this.animation && typeof this.animation.render === "function") {
-        this.animation.render(this.state, this.phase);
-      }
+      this._renderAnimations();
       this._updateStatus();
       this._updateCurrentTime();
     },
@@ -875,9 +889,7 @@
       this.state.thighLength = this._normalizeLegSegment(thigh);
       this.state.shankLength = this._normalizeLegSegment(shank);
       this._updateModelNote();
-      if (this.animation && typeof this.animation.render === "function") {
-        this.animation.render(this.state, this.phase);
-      }
+      this._renderAnimations();
       this._updateStatus();
     },
 
@@ -1019,12 +1031,8 @@
     },
 
     _handleResize() {
-      if (this.animation && typeof this.animation.resize === "function") {
-        this.animation.resize();
-      }
-      if (this.animation && typeof this.animation.render === "function" && this.state) {
-        this.animation.render(this.state, this.phase);
-      }
+      this._resizeAnimations();
+      this._renderAnimations();
       if (this._resizeTimer) {
         clearTimeout(this._resizeTimer);
       }

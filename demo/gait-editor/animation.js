@@ -150,6 +150,7 @@
       this.canvas = opts.canvas;
       this.ctx = opts.canvas.getContext("2d");
       this.model = opts.model || null;
+      this.mode = opts.mode === "grounded" ? "grounded" : "floating";
       this.theme = opts.theme === "light" ? "light" : "dark";
       this.palette = PALETTES[this.theme];
       this.dpr = 1;
@@ -243,6 +244,9 @@
       try {
         const values = core.evaluateState(state, model, normalizedPhase);
         pose = core.computePose(model, values, state.thighLength, state.shankLength);
+        if (this.mode === "grounded") {
+          pose = this._makeGroundedPose(pose);
+        }
       } catch (error) {
         if (window.console && typeof window.console.error === "function") {
           window.console.error("GaitAnimation: pose computation failed", error);
@@ -291,6 +295,26 @@
       return Number.isFinite(pose.groundZ);
     }
 
+    _makeGroundedPose(pose) {
+      const rootHeight = Math.max(0, -Math.min(pose.left.foot.z, pose.right.foot.z));
+      const shift = function (leg) {
+        return {
+          hip: { x: leg.hip.x, z: leg.hip.z + rootHeight },
+          knee: { x: leg.knee.x, z: leg.knee.z + rootHeight },
+          ankle: { x: leg.ankle.x, z: leg.ankle.z + rootHeight },
+          foot: { x: leg.foot.x, z: leg.foot.z + rootHeight }
+        };
+      };
+
+      return Object.assign({}, pose, {
+        left: shift(pose.left),
+        right: shift(pose.right),
+        groundZ: 0,
+        rootHeight: rootHeight,
+        hipZ: rootHeight
+      });
+    }
+
     _colors() {
       const joints = this.model && Array.isArray(this.model.joints) ? this.model.joints : [];
       const find = function (key, fallback) {
@@ -332,8 +356,11 @@
       const padX = clamp(width * 0.05, 14, 42);
       const padTop = clamp(height * 0.1, 26, 52);
       const padBottom = clamp(height * 0.1, 20, 42);
-      const groundZ = Number.isFinite(pose.groundZ) ? pose.groundZ : -totalLegLength;
-      const worldTop = pelvisHeight + torsoHeight + headRadius * 2;
+      const grounded = this.mode === "grounded";
+      const groundZ = grounded ? 0 : (Number.isFinite(pose.groundZ) ? pose.groundZ : -totalLegLength);
+      const bodyTop = pelvisHeight + torsoHeight + headRadius * 2;
+      const maxRootHeight = grounded ? totalLegLength * 1.05 + 0.02 : 0;
+      const worldTop = maxRootHeight + bodyTop;
       const halfWidth = totalLegLength * 1.12 + footLength + 0.08;
       const usableWidth = Math.max(1, width - padX * 2);
       const usableHeight = Math.max(1, height - padTop - padBottom);
@@ -369,11 +396,11 @@
       this._drawGrid(ctx, view);
       this._drawGround(ctx, view);
       this._drawContactShadow(ctx, view, pose);
-      this._drawBody(ctx, view);
+      this._drawBody(ctx, view, pose);
       this._drawLeg(ctx, view, pose.left, colors.left, this.theme === "light" ? 0.72 : 0.6);
       this._drawLeg(ctx, view, pose.right, colors.right, 0.95);
-      this._drawHipJoint(ctx, view);
-      const hudRect = this._drawHud(ctx, view, phase, duration);
+      this._drawHipJoint(ctx, view, pose);
+      const hudRect = this._drawHud(ctx, view, phase, duration, pose);
       this._drawLegend(ctx, view, hudRect, colors);
     }
 
@@ -472,12 +499,13 @@
       ctx.restore();
     }
 
-    _drawBody(ctx, view) {
+    _drawBody(ctx, view, pose) {
+      const hipZ = Number.isFinite(pose && pose.hipZ) ? pose.hipZ : 0;
       const hipX = screenX(view, 0);
-      const hipY = screenY(view, 0);
-      const pelvisTopZ = view.pelvisHeight;
-      const pelvisBottomZ = view.pelvisHeight * 0.38;
-      const headCenterZ = view.pelvisHeight + view.torsoHeight + view.headRadius;
+      const hipY = screenY(view, hipZ);
+      const pelvisTopZ = hipZ + view.pelvisHeight;
+      const pelvisBottomZ = hipZ + view.pelvisHeight * 0.38;
+      const headCenterZ = hipZ + view.pelvisHeight + view.torsoHeight + view.headRadius;
       const headBottomZ = headCenterZ - view.headRadius;
       const headRadiusPx = Math.max(4, view.headRadius * view.scale);
 
@@ -529,9 +557,10 @@
       ctx.restore();
     }
 
-    _drawHipJoint(ctx, view) {
+    _drawHipJoint(ctx, view, pose) {
+      const hipZ = Number.isFinite(pose && pose.hipZ) ? pose.hipZ : 0;
       const x = screenX(view, 0);
-      const y = screenY(view, 0);
+      const y = screenY(view, hipZ);
       const radius = clamp(view.scale * 0.021, 4, 9);
       drawJointMarker(ctx, x, y, radius, this.palette.hipJoint, this.palette);
     }
@@ -581,11 +610,15 @@
       ctx.restore();
     }
 
-    _drawHud(ctx, view, phase, duration) {
+    _drawHud(ctx, view, phase, duration, pose) {
       const percent = Math.round(clamp(phase, 0, 1) * 100);
       const seconds = clamp(phase, 0, 1) * duration;
       const phaseText = "相位 " + percent + "%";
       const timeText = "t = " + seconds.toFixed(2) + " s";
+      const grounded = this.mode === "grounded";
+      const rootText = grounded
+        ? "根高 " + (pose && Number.isFinite(pose.hipZ) ? pose.hipZ.toFixed(3) : "—") + " m"
+        : "";
       const x = 12;
       const y = 12;
 
@@ -596,8 +629,9 @@
       const phaseWidth = ctx.measureText(phaseText).width;
       ctx.font = "400 12px " + MONO_STACK;
       const timeWidth = ctx.measureText(timeText).width;
-      const boxWidth = Math.max(phaseWidth, timeWidth) + 22;
-      const boxHeight = 48;
+      const rootWidth = rootText ? ctx.measureText(rootText).width : 0;
+      const boxWidth = Math.max(phaseWidth, timeWidth, rootWidth) + 22;
+      const boxHeight = grounded ? 66 : 48;
 
       roundRectPath(ctx, x, y, boxWidth, boxHeight, 10);
       ctx.fillStyle = this.palette.hudBg;
@@ -612,6 +646,9 @@
       ctx.font = "400 12px " + MONO_STACK;
       ctx.fillStyle = this.palette.textDim;
       ctx.fillText(timeText, x + 11, y + 29);
+      if (rootText) {
+        ctx.fillText(rootText, x + 11, y + 46);
+      }
       ctx.restore();
 
       return { x: x, y: y, width: boxWidth, height: boxHeight };
