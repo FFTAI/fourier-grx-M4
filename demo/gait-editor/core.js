@@ -270,7 +270,7 @@
   function presetList() {
     return [
       { id: "forward", name: "前向行走" },
-      { id: "harmonic", name: "机器人谐波步态" },
+      { id: "harmonic", name: "谐波步态" },
       { id: "mark_time", name: "原地踏步" },
       { id: "stand", name: "站立" }
     ];

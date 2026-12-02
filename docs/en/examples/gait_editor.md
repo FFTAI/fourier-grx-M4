@@ -20,7 +20,7 @@ A standalone offline tool for dragging joint trajectories, previewing an exoskel
 - Two 2D side-view animations: floating walk (fixed root height) on the left and grounded walk (root height adapts to the lowest foot) on the right; both legs share one hip pivot.
 - Independently adjustable animation thigh and shank lengths (0.5 m each by default, 0.2–1.5 m each); affects animation and JSON metadata only.
 - Play/pause, looping, playback speed, and phase scrubbing.
-- Presets: forward walk (normal-gait mean curve), robot harmonic gait (M4 harmonic trajectory), mark time, and stand; the first three default to 15 control points per joint, while stand uses 2.
+- Presets: forward walk (normal-gait mean curve), harmonic gait (M4 harmonic trajectory), mark time, and stand; the first three default to 15 control points per joint, while stand uses 2.
 - Joint values, control-point tooltips, and limit hints in the editor use degrees (°); curves and CSV / JSON exports still use radians (`rad`).
 - Each joint lane shows a light-purple normal-gait mean ± 1 SD reference band behind the curve; the chip in the card header toggles it.
 - The vertical axis auto-fits the reference band and current curve by default, so the band fills most of the lane; switch it back to the full joint travel to see the limit lines. Lanes are 190 px tall on desktop and 150 px on mobile.
