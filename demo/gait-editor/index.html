@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0f1a">
+  <meta name="description" content="M4 / M4L 离线步态轨迹编辑与数据导出工具">
+  <title>步态轨迹编辑器 · M4 / M4L</title>
+  <script>
+    (function () {
+      try {
+        var stored = window.localStorage.getItem("grx-theme");
+        var theme = stored;
+        if (theme !== "dark" && theme !== "light") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (error) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238b5cf6'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='white' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='4' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="brand-copy">
+          <h1>步态轨迹编辑器</h1>
+          <p class="subtitle">M4 / M4L · 离线轨迹编辑与数据导出</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换到亮色模式" title="切换到亮色模式">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"></path>
+          </svg>
+          <span id="theme-label">亮色</span>
+        </button>
+        <span class="offline-badge">离线 · OFFLINE</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="controls" aria-label="控制面板">
+        <section class="panel" aria-labelledby="model-panel-title">
+          <h2 class="panel-title" id="model-panel-title">
+            <span class="panel-index" aria-hidden="true">01</span>
+            模型与预设
+          </h2>
+          <div class="field">
+            <label for="model-select">机器人型号</label>
+            <select id="model-select" name="model" aria-describedby="model-note"></select>
+          </div>
+          <div class="field">
+            <label for="preset-select">步态预设</label>
+            <select id="preset-select" name="preset"></select>
+          </div>
+          <p id="model-note" class="panel-note">M4 为 4 个旋转关节；M4L 为 4 个旋转关节 + 4 个直线关节。</p>
+        </section>
+
+        <section class="panel" aria-labelledby="playback-panel-title">
+          <h2 class="panel-title" id="playback-panel-title">
+            <span class="panel-index" aria-hidden="true">02</span>
+            播放与时间
+          </h2>
+          <div class="transport">
+            <button id="play-btn" class="btn btn-primary" type="button">播放</button>
+            <button id="reset-btn" class="btn" type="button">重置</button>
+          </div>
+          <div class="field">
+            <label for="speed-select">播放速度</label>
+            <select id="speed-select" name="speed">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="duration-input">周期时长（秒）</label>
+            <input id="duration-input" name="duration" type="number" min="0.1" max="60" step="0.1" value="4" inputmode="decimal" autocomplete="off">
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <label for="loop-toggle">循环播放</label>
+              <span class="hint">首尾相位连续，播放到末尾后回到起点</span>
+            </div>
+            <input id="loop-toggle" class="switch" type="checkbox" checked>
+          </div>
+          <div class="readout">
+            <span class="readout-label">当前时间</span>
+            <strong id="current-time">0.00 s / 4.00 s · 相位 0%</strong>
+          </div>
+          <p class="shortcut-hint">空格：播放 / 暂停　·　R：重置</p>
+        </section>
+
+        <section class="panel" aria-labelledby="export-panel-title">
+          <h2 class="panel-title" id="export-panel-title">
+            <span class="panel-index" aria-hidden="true">03</span>
+            导出与项目
+          </h2>
+          <div class="field">
+            <label for="frequency-input">导出频率（Hz）</label>
+            <input id="frequency-input" name="frequency" type="number" min="1" max="1000" step="1" value="200" inputmode="numeric" autocomplete="off">
+          </div>
+          <div class="sample-line">
+            <span>采样帧数</span>
+            <output id="sample-count" for="frequency-input duration-input">—</output>
+          </div>
+          <div class="button-grid">
+            <button id="export-csv-btn" class="btn" type="button">导出 CSV</button>
+            <button id="export-json-btn" class="btn" type="button">导出 JSON</button>
+            <button id="project-save-btn" class="btn" type="button">保存项目</button>
+            <button id="project-load-btn" class="btn" type="button">载入项目</button>
+          </div>
+          <input id="project-file" type="file" accept=".json,application/json" hidden>
+        </section>
+
+        <section class="panel" aria-labelledby="status-panel-title">
+          <h2 class="panel-title" id="status-panel-title">
+            <span class="panel-index" aria-hidden="true">04</span>
+            校验状态
+          </h2>
+          <div id="status" class="status" role="status" aria-live="polite" aria-atomic="true">就绪</div>
+          <noscript>
+            <p class="no-script">此工具需要启用 JavaScript 才能运行。</p>
+          </noscript>
+        </section>
+      </aside>
+
+      <section class="stage" aria-label="动画与轨迹编辑">
+        <section class="panel canvas-card" aria-labelledby="animation-title">
+          <div class="card-head">
+            <div>
+              <h2 id="animation-title">侧视步态动画</h2>
+              <p class="card-hint">运动学示意 · 不读取真实机器人状态</p>
+            </div>
+            <span class="chip">2D</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="gait-canvas" width="960" height="420" role="img" aria-label="左右腿步态侧视动画" aria-describedby="canvas-desc">当前浏览器不支持 canvas。</canvas>
+          </div>
+          <p id="canvas-desc" class="sr-only">动画展示双腿在矢状面内的姿态，颜色区分左右腿，并标注当前相位与时间。</p>
+        </section>
+
+        <section class="panel editor-card" aria-labelledby="editor-title">
+          <div class="card-head">
+            <div>
+              <h2 id="editor-title">关节轨迹</h2>
+              <p class="card-hint">拖动控制点调整轨迹 · 双击空白处添加 · 双击控制点删除</p>
+            </div>
+            <span class="chip">相位 0–100%</span>
+          </div>
+          <div id="editor" class="editor" role="group" aria-label="关节轨迹编辑器"></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>动画为运动学示意，不连接真机；导出单位：旋转关节 rad，直线关节 m。</p>
+      <p class="footer-meta">本地运行 · 无网络请求</p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="core.js"></script>
+  <script src="editor.js"></script>
+  <script src="animation.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

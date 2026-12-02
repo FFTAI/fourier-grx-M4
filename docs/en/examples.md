@@ -26,6 +26,7 @@ These examples cover different levels of development. Choose them according to t
 - [User API Examples](/fourier-grx-M4/docs/en/examples/user): For high-level application development. Can run on the robot's main controller or any other computer on the same LAN.
 - [Developer API Examples](/fourier-grx-M4/docs/en/examples/developer): For low-level development. Must run on the robot's main controller.
 - [Raw UDP Socket Examples](/fourier-grx-M4/docs/en/examples/user#udp-raw-socket-examples-no-sdk-required): Talk to the robot using only the Python standard library and need no `fourier_grx` SDK installation — useful for quickly checking the protocol on a machine without the SDK environment.
+- [Gait Trajectory Editor (offline)](/fourier-grx-M4/demo/gait-editor/): Drag joint trajectories, preview the gait animation, and export CSV / JSON at a chosen frequency; does not connect to the real robot.
 - For interface field descriptions and protocol details, refer to the [Reference Guide](/fourier-grx-M4/docs/en/reference) alongside these examples.
 
 ## External Example Code Repository

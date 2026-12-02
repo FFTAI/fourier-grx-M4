@@ -1,0 +1,341 @@
+# 步态轨迹编辑器（M4 / M4L）
+
+一个纯前端的离线步态轨迹编辑与数据导出工具。它用单调三次插值（PCHIP）编辑各关节的相位曲线，提供侧视运动学动画，并导出 CSV / JSON 采样数据。
+
+- **不连接真机，不发送网络请求，不依赖构建步骤。**
+- 不引入外部 CDN、字体、图片或第三方库，所有脚本和样式均为本地文件。
+- 直接打开 `index.html` 即可使用，支持通过 `file://` 本地打开。
+- 支持亮色 / 暗色主题切换，动画和曲线编辑器会同步换色。
+- 目标浏览器：现代 Chromium、Firefox、Safari。
+
+## 打开方式
+
+直接双击或在浏览器中打开本目录下的 `index.html`：
+
+```text
+demo/gait-editor/index.html
+```
+
+页面通过相对路径加载 `style.css`、`core.js`、`editor.js`、`animation.js`、`app.js`，因此请保持这些文件与 `index.html` 位于同一目录。无需启动本地服务器，也无需安装依赖。
+
+## 界面与操作
+
+初始状态为 **M4 / 前向行走 / 4 s / 循环开启 / 200 Hz / 1×**。
+
+### 主题
+
+- 右上角的主题按钮可在亮色和暗色之间切换。
+- 偏好保存在 `localStorage` 的 `grx-theme` 键中，与文档站共用；刷新页面后保持上次选择。
+- 侧视 Canvas 动画、曲线泳道、状态栏、输入控件和按钮都会同步换色。
+- 未保存偏好时，首次加载按系统的 `prefers-color-scheme` 选择亮色或暗色。
+
+### 模型与预设
+
+- **机器人型号**：M4（4 个旋转关节）或 M4L（4 个旋转关节 + 4 个直线关节）。
+- **步态预设**：前向行走（forward）、原地踏步（mark_time）或站立（stand）。
+- 切换型号会按“该型号 + 当前预设”新建一份默认状态，周期重置为 4 s、循环开启，播放暂停且相位归零。
+- 切换预设只替换曲线，保留当前周期时长和循环开关，播放暂停且相位归零。
+- 型号切换和预设切换都会覆盖当前曲线编辑，建议先保存项目。
+
+### 轨迹编辑
+
+每个关节一条轨迹泳道：
+
+- 拖动控制点：纵向调整关节值，横向调整相位。
+- 拖动受关节上下限、`[0, 1]` 相位范围和相邻点最小相位间隔限制。
+- 循环开启时拖动首点或末点，会同时设置两端为同一值，保证循环接缝连续。
+- 双击空白区域添加控制点；双击控制点删除；每条曲线至少保留 2 个点。
+- 曲线用 PCHIP 在 200 个相位位置绘制，端点之外按端点值保持。
+- 编辑后立即更新校验状态和侧视动画；导出前会再次校验。
+
+### 播放与时间
+
+- **播放 / 暂停**：按钮或空格键。
+- **重置**：按钮或 `R` 键；暂停播放、相位回到 0，不修改曲线。
+- **播放速度**：0.25× / 0.5× / 1× / 2×。
+- **周期时长**：0.1–60 s；输入会实时生效，失焦时把输入框归一到合法值。
+- **循环播放**：开启后播放到相位 1 会回到 0；关闭后非循环播放到相位 1 自动停止。
+- **当前时间**显示为 `当前秒数 / 周期秒数 · 相位百分比`，例如 `2.00 s / 4.00 s · 相位 50%`。
+- 空格键在输入框、下拉框、文本域获得焦点时不会触发播放切换。
+
+### 导出频率与采样
+
+- **导出频率**：1–1000 Hz，默认 200 Hz。
+- 频率只影响采样帧数、校验状态和导出文件，不改变曲线，也不改变动画的刷新帧率。
+- 面板中的 `采样帧数` 会实时显示当前时长、循环开关和频率下的帧数。
+
+### 状态与提示
+
+- **绿色**：校验通过。
+- **琥珀色**：校验通过但存在警告（目前主要是循环首尾值不一致）。
+- **红色**：存在校验错误，此时禁止导出。
+- 导出、保存项目、加载项目的结果会通过页面底部 toast 提示，不使用 `alert()`。
+
+## 模型、关节与单位
+
+旋转关节单位是 `rad`，直线关节单位是 `m`。关节数组顺序就是 CSV 列顺序和 JSON `joints` 数组顺序（SDK 导出顺序）。
+
+### M4
+
+几何参数（m）：大腿 `0.30504`，小腿 `0.30147`，脚 `0.12`，髋部视觉宽度参数 `0.075`。
+
+| key | SDK 关节名 | 中文名 | 类型 | 范围 |
+| --- | --- | --- | --- | --- |
+| `left_hip` | `left_hip_pitch_joint` | 左髋 | rotary / rad | −1.57 – 1.57 |
+| `left_knee` | `left_knee_pitch_joint` | 左膝 | rotary / rad | −1.57 – 1.57 |
+| `right_hip` | `right_hip_pitch_joint` | 右髋 | rotary / rad | −1.57 – 1.57 |
+| `right_knee` | `right_knee_pitch_joint` | 右膝 | rotary / rad | −1.57 – 1.57 |
+
+### M4L
+
+几何参数（m）：大腿 `0.42911`，小腿 `0.54`，脚 `0.14`，髋部视觉宽度参数 `0.08`。
+
+| key | SDK 关节名 | 中文名 | 类型 | 范围 |
+| --- | --- | --- | --- | --- |
+| `left_hip` | `left_hip_pitch_joint` | 左髋 | rotary / rad | −1.57 – 0.698 |
+| `left_knee` | `left_knee_pitch_joint` | 左膝 | rotary / rad | 0 – 1.919 |
+| `right_hip` | `right_hip_pitch_joint` | 右髋 | rotary / rad | −1.57 – 0.698 |
+| `right_knee` | `right_knee_pitch_joint` | 右膝 | rotary / rad | 0 – 1.919 |
+| `left_thigh` | `left_thigh_length_joint` | 左大腿长度 | prismatic / m | −0.095 – 0 |
+| `left_shank` | `left_shank_length_joint` | 左小腿长度 | prismatic / m | −0.095 – 0 |
+| `right_thigh` | `right_thigh_length_joint` | 右大腿长度 | prismatic / m | −0.095 – 0 |
+| `right_shank` | `right_shank_length_joint` | 右小腿长度 | prismatic / m | −0.095 – 0 |
+
+M4L 的直线关节表示相对标称腿长的**长度增量**：0 表示标称长度，负值表示缩短。侧视动画中大腿/小腿长度为 `几何标称值 + 增量`，并至少保留 0.05 m。
+
+### 预设
+
+步态预设（前向行走 / 原地踏步）默认给每个关节 **15 个控制点**，约为原来的 7 个控制点的两倍，方便拖动细调；站立预设保持 2 个平直控制点。
+
+- **forward（前向行走）**：使用 `fourier-grx` 当前默认 Harmonic 步态 `M4_GAIT_X4_HARMONIC['m4_x4_land_2']`，在 15 个相位上采样得到左右髋 / 膝曲线；左右腿使用系数表中的独立曲线。M4L 也使用同一组髋 / 膝曲线，直线关节保持 0。
+- **mark_time（原地踏步）**：使用 `AlgorithmGaitGeneratorVHIP.generate_mark_gait()` 生成一个完整左右周期，参数为 `step_height=0.1 m`、`walk_period=1.0 s`，并按机型使用对应腿长：M4 为大腿 `0.30504 m` / 小腿 `0.30147 m`，M4L 为大腿 `0.42911 m` / 小腿 `0.54 m`；同样采样为 15 个控制点，左右腿交替摆动。
+- **stand（站立）**：所有关节保持默认值 0，膝关节为 0.05 rad。
+
+> 15 点采样是对原始连续轨迹的可编辑近似。按当前 `m4_x4_land_2` 检查，膝角峰值附近与 10 阶解析谐波的最大偏差约 2.4°，髋角约 0.6°；其余关节误差更小。
+>
+> ℹ️ 这些曲线来自当前 `fourier-grx` 的算法数据/生成器，用于离线编辑和动画预览；它们不代表针对某位患者的临床处方。导出前请按机型、标定和实际关节限位核对。
+
+## 坐标与符号约定
+
+侧视运动学中：
+
+- `x` 指向机器人前方，`z` 向上；**左右髋关节在侧视图中共用同一个髋部连接点**（`x = 0`、`z = 0`），两条腿从该点分别绘制，动画中用单个髋关节标记表示。
+- `geometry.legOffset` 仅用于骨盆的视觉宽度，不再把左右髋关节分开。
+- 地面高度按 `z = -(大腿标称长度 + 小腿标称长度)` 显示。
+- **髋关节值为正时，大腿绕向下垂线向后摆（负 x 方向）**。
+- **膝关节值为正时，小腿相对大腿向后屈曲**；小腿方向角为 `-(hip + knee)`。
+- 脚掌从踝关节沿正 x 方向延伸 `geometry.foot`。
+- M4 与 M4L 共用同一套髋/膝符号约定。
+
+这些约定只用于可视化和姿态示意；真正控制真机前仍需按机器人 SDK 和实机标定确认符号与单位。
+
+## 采样与导出
+
+### 采样规则
+
+设周期时长为 `duration`（秒），导出频率为 `f`（Hz），`round` 为四舍五入：
+
+- **循环模式**：
+  - 帧数 `N = max(2, round(duration × f))`
+  - 相位 `phase = k / N`，时间 `time = k / f`（`k = 0 … N−1`）
+  - 不包含重复的终点帧，`actualDuration = N / f`
+- **非循环模式**：
+  - 帧数 `N = max(2, round(duration × f) + 1)`
+  - 相位 `phase = k / (N − 1)`，时间 `time = duration × k / (N − 1)`
+  - 同时包含相位 0 与相位 1 的端点，`actualDuration = duration`
+
+默认 `4 s × 200 Hz` 的循环导出为 800 帧，非循环导出为 801 帧。采样帧数超过 200000 会被视为校验错误并阻止导出。实际导出前会对每条曲线做 PCHIP 求值；CSV 中时间与关节值格式化为 6 位小数，JSON 中保留数值。
+
+### CSV
+
+文件名：`gait-<model>-<freq>hz.csv`，例如 `gait-m4-200hz.csv`。
+
+- 表头：`time_s,<关节名 1>,<关节名 2>,...`，关节名使用 SDK 名称，顺序与模型关节顺序一致。
+- 所有数值保留 6 位小数。
+- 使用 `\n` 换行，无额外表头注释。
+
+示例（M4，截断）：
+
+```csv
+time_s,left_hip_pitch_joint,left_knee_pitch_joint,right_hip_pitch_joint,right_knee_pitch_joint
+0.000000,-0.349394,0.226818,0.127438,0.378552
+0.005000,-0.347743,0.228383,0.124986,0.386575
+0.010000,-0.346083,0.229894,0.122532,0.394561
+```
+
+### JSON
+
+文件名：`gait-<model>-<freq>hz.json`，例如 `gait-m4l-200hz.json`。
+
+结构如下（`joints` 与 `samples` 示例已截断）：
+
+```json
+{
+  "format": "fourier-grx-gait",
+  "version": 1,
+  "model": { "id": "m4l", "name": "M4L" },
+  "frequency_hz": 200,
+  "duration_s": 4,
+  "actual_duration_s": 4,
+  "loop": true,
+  "sample_count": 800,
+  "units": { "rotary": "rad", "prismatic": "m" },
+  "joints": [
+    {
+      "key": "left_hip",
+      "name": "left_hip_pitch_joint",
+      "label": "左髋",
+      "unit": "rad",
+      "min": -1.57,
+      "max": 0.698
+    }
+  ],
+  "samples": [
+    {
+      "time_s": 0,
+      "phase": 0,
+      "positions": { "left_hip": -0.349394, "left_knee": 0.226818 }
+    }
+  ]
+}
+```
+
+说明：
+
+- `joints` 与模型关节顺序一致；`positions` 的键是关节 `key`。
+- `samples` 长度等于 `sample_count`。
+- `duration_s` 是用户设置的周期，`actual_duration_s` 在循环模式下可能因取整与 `N / f` 略有差异。
+
+导出成功时，toast 会显示实际帧数；校验失败时只在状态栏和 toast 中显示错误，不会生成文件。
+
+## 校验规则
+
+导出前调用核心校验，错误会阻止导出：
+
+- 模型缺失或未知。
+- 缺少某关节曲线，或曲线控制点少于 2 个。
+- 控制点相位或数值不是有限数。
+- 相位不在 `[0, 1]`，或未按相位升序排列。
+- 关节值超出该关节的 `[min, max]`。
+- 周期时长或导出频率无效。
+- 采样帧数超过 200000。
+
+警告不会阻止导出：
+
+- 循环开启时，某条曲线首尾值相差超过 `1e-6`，提示循环接缝不连续。
+
+状态栏会同时显示“采样 N 帧”，颜色和文案随错误/警告/通过状态变化。
+
+## 项目保存与加载
+
+### 保存
+
+点击“保存项目”会下载：
+
+```text
+gait-project-<model>.json
+```
+
+内容结构：
+
+```json
+{
+  "format": "fourier-grx-gait-project",
+  "version": 1,
+  "state": {
+    "model": "m4",
+    "preset": "forward",
+    "duration": 4,
+    "loop": true,
+    "curves": {
+      "left_hip": [{ "p": 0, "v": -0.349394 }, { "p": 1, "v": -0.349394 }]
+    }
+  }
+}
+```
+
+项目文件保存曲线、型号、预设、周期时长和循环开关；**不保存导出频率**。
+
+### 加载
+
+点击“载入项目”选择项目 JSON。加载器会：
+
+- 校验 `format` 为 `fourier-grx-gait-project`、`version` 为 1。
+- 要求型号存在，且该型号的每个关节都有至少 2 个有效控制点。
+- 将相位限制到 `[0, 1]`，关节值限制到关节范围，时长限制到 `0.1–60 s`。
+- 按相位排序；相位重复的点会合并并保留后一个；合并后不足 2 点的曲线会被拒绝。
+- 非法或缺失的预设回退到 `forward`；旧项目中的 `walk` 会映射为 `forward`；缺失的 `loop` 回退为 `true`。
+- 加载成功后暂停播放、相位归零，并同步型号、预设、时长和循环开关。
+
+加载失败只显示 toast，不修改当前编辑内容。加载会覆盖当前状态，建议先保存。
+
+## 文件结构
+
+```text
+demo/gait-editor/
+├── index.html     页面结构与脚本加载顺序
+├── style.css      深色主题与响应式布局
+├── core.js        window.GaitCore：模型、预设、PCHIP、采样、CSV/JSON、校验、姿态
+├── editor.js      window.GaitEditor：SVG 轨迹泳道与可拖拽控制点
+├── animation.js   window.GaitAnimation：Canvas 侧视步态动画
+├── app.js         window.GaitApp：界面编排、播放、导出、项目保存/加载
+└── README.md
+```
+
+脚本必须按 `core.js` → `editor.js` → `animation.js` → `app.js` 的顺序加载，且不使用 ES Module，以便通过 `file://` 直接运行。核心和界面之间只通过全局对象 `GaitCore`、`GaitEditor`、`GaitAnimation` 和 `GaitApp` 协作，没有网络请求。
+
+## 如何新增模型或预设
+
+### 新增模型
+
+在 `core.js` 的 `MODELS` 中加入一项。每个关节需要 `key`、`name`（SDK 关节名）、`label`、`group`（`left` / `right`）、`kind`（`rotary` / `prismatic`）、`unit`、`min`、`max`、`color`、`defaultValue`：
+
+```js
+MODELS.my_robot = {
+  id: "my_robot",
+  name: "My Robot",
+  geometry: { thigh: 0.4, shank: 0.4, foot: 0.12, legOffset: 0.08 },
+  joints: [
+    {
+      key: "left_hip",
+      name: "left_hip_pitch_joint",
+      label: "左髋",
+      group: "left",
+      kind: "rotary",
+      unit: "rad",
+      min: -1.57,
+      max: 1.57,
+      color: "#5b8cff",
+      defaultValue: 0
+    }
+    // ...
+  ]
+};
+```
+
+- `GaitCore.modelList()` 会自动列出新模型，页面下拉框会自动填充。
+- `forward` / `mark_time` / `stand` 预设会遍历模型关节生成曲线；未被专门命名的关节使用 `defaultValue` 的平直曲线，站立预设中名称以 `knee` 结尾的关节使用 0.05 rad。
+- 若要让新关节参与侧视姿态，关节 key 需要遵循 `left_hip`、`left_knee`、`right_hip`、`right_knee` 以及直线关节 `left_thigh`、`left_shank`、`right_thigh`、`right_shank` 的约定；否则需要同步扩展 `computePose`（以及动画的绘制逻辑）。
+- `geometry.legOffset` 只参与骨盆的视觉宽度，侧视动画中左右髋关节始终共用同一个连接点。
+- 关节颜色会用于编辑器泳道和动画；亮色主题下编辑器会使用对应的深色变体。
+
+### 新增预设
+
+1. 在 `core.js` 的 `presetList()` 中加一项：`{ id: "my_preset", name: "我的预设" }`。
+2. 在 `createState(modelId, presetId)` 中为该预设生成 `curves`，返回完整的状态对象。
+3. 在 `forwardCurves` / `markTimeCurves` / `standCurves` 之外新增曲线生成函数（可复用 `curveFromValues`、`flatCurve`）。
+
+页面预设下拉框由 `GaitCore.presetList()` 自动填充，切换逻辑会自动保留当前时长和循环开关。
+
+## 限制与说明
+
+- **不连接真机**：本工具不会读取或下发机器人状态，也不调用 SDK；动画和导出数据仅用于离线设计与核对。
+- 动画是二维矢状面运动学示意，不包含动力学、接触力、平衡、碰撞、关节耦合或真实控制器行为，不能替代实机测试。
+- 曲线使用单调三次（PCHIP）插值，不能切换为线性/样条等其他插值方式；端点外按端点值保持。
+- 关节值受模型上下限约束；曲线独立编辑，不提供逆运动学或足端轨迹到关节角的自动求解。
+- 导出频率只影响采样与文件，不影响动画的 `requestAnimationFrame` 刷新率。
+- 主题偏好只保存在浏览器 `localStorage`，不写入导出的数据或工程文件。
+- 没有撤销/重做功能；型号切换、预设切换和项目加载都会直接覆盖当前曲线，请及时保存项目。
+- 项目格式版本为 1；版本不匹配、格式字段错误或曲线结构不完整的文件会被拒绝。
+- 200000 帧的校验上限在当前界面允许的 60 s × 1000 Hz 范围内通常不会触发，但核心仍会阻止超限导出。
+- 页面所有资源均为本地文件；如果移动 `index.html` 或拆分目录，请同步保留脚本和样式文件的相对路径。
