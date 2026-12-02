@@ -431,6 +431,7 @@ input:focus:not(:focus-visible) {
 .btn-primary {
   border-color: rgba(196, 181, 253, 0.42);
   background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  color: #ffffff;
   box-shadow: 0 8px 22px rgba(109, 40, 217, 0.3);
 }
 
