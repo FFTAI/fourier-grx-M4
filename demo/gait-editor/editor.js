@@ -41,16 +41,36 @@
     return Math.min(max, Math.max(min, value));
   }
 
-  function formatNumber(value) {
+  const RAD_TO_DEG = 180 / Math.PI;
+
+  function formatNumber(value, decimals) {
     if (!Number.isFinite(value)) {
       return "—";
     }
-    const normalized = Math.abs(value) < 0.0005 ? 0 : value;
-    return normalized.toFixed(3);
+    const places = Number.isInteger(decimals) ? decimals : 3;
+    const threshold = 0.5 * Math.pow(10, -places);
+    const normalized = Math.abs(value) < threshold ? 0 : value;
+    return normalized.toFixed(places);
+  }
+
+  function isRotaryJoint(joint) {
+    return !!joint && joint.kind === "rotary";
   }
 
   function formatValue(value, joint) {
-    return `${formatNumber(value)} ${joint.unit || ""}`.trim();
+    if (isRotaryJoint(joint)) {
+      const degrees = value * RAD_TO_DEG;
+      const normalized = Math.abs(degrees) < 0.05 ? 0 : degrees;
+      return `${normalized.toFixed(1)}°`;
+    }
+    return `${formatNumber(value, 4)} ${joint.unit || ""}`.trim();
+  }
+
+  function formatLimit(value, joint) {
+    if (isRotaryJoint(joint)) {
+      return `${(value * RAD_TO_DEG).toFixed(1)}°`;
+    }
+    return `${formatNumber(value, 4)} ${joint.unit || ""}`.trim();
   }
 
   function createSvgElement(name, attributes) {
@@ -254,9 +274,11 @@
       const meta = document.createElement("span");
       meta.className = "lane-meta";
       meta.textContent = joint.name || joint.key;
-      meta.title = `${joint.name || joint.key} · ${joint.unit || ""} [${formatNumber(
-        joint.min
-      )}, ${formatNumber(joint.max)}]`;
+      const displayUnit = isRotaryJoint(joint) ? "界面 ° / 导出 rad" : `单位 ${joint.unit || ""}`;
+      meta.title = `${joint.name || joint.key} · ${displayUnit} [${formatLimit(
+        joint.min,
+        joint
+      )}, ${formatLimit(joint.max, joint)}]`;
 
       const current = document.createElement("span");
       current.className = "lane-current";

@@ -492,7 +492,7 @@
       const jointText = `${joints.length} 个导出旋转关节`;
 
       note.textContent = `${this.model.name} · ${jointText} · 动画腿长 ${leg.total.toFixed(3)} m` +
-        `（大腿 ${leg.thigh.toFixed(3)} / 小腿 ${leg.shank.toFixed(3)}）· 单位 rad`;
+        `（大腿 ${leg.thigh.toFixed(3)} / 小腿 ${leg.shank.toFixed(3)}）· 界面 ° / 导出 rad`;
     },
 
     _readInitialFrequency() {
