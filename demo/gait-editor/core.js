@@ -6,10 +6,6 @@
   const DEFAULT_SHANK_LENGTH = 0.5;
   const LEG_SEGMENT_MIN = 0.2;
   const LEG_SEGMENT_MAX = 1.5;
-  // Legacy single-total constants, kept for older callers and stored projects.
-  const DEFAULT_LEG_LENGTH = 0.5;
-  const LEG_LENGTH_MIN = LEG_SEGMENT_MIN;
-  const LEG_LENGTH_MAX = LEG_SEGMENT_MAX;
 
   const MODELS = {
     m4: {
@@ -290,7 +286,7 @@
     if (presetId === "stand") {
       return "stand";
     }
-    if (presetId === "mark_time" || presetId === "mark-time" || presetId === "march") {
+    if (presetId === "mark_time") {
       return "mark_time";
     }
     return "forward";
@@ -326,28 +322,10 @@
   function getLegGeometry(model, thighLength, shankLength) {
     const resolved = resolveModel(model) || MODELS.m4;
     const geometry = resolved.geometry || MODELS.m4.geometry;
-    const nominalTotal = geometry.thigh + geometry.shank;
-    let thigh;
-    let shank;
-
-    if (shankLength !== undefined && shankLength !== null) {
-      const requestedThigh = clampLegSegment(thighLength);
-      const requestedShank = clampLegSegment(shankLength);
-      thigh = requestedThigh === null ? DEFAULT_THIGH_LENGTH : requestedThigh;
-      shank = requestedShank === null ? DEFAULT_SHANK_LENGTH : requestedShank;
-    } else {
-      // Legacy single-total API/project field: split by the model's nominal ratio.
-      const requestedTotal = Number(thighLength);
-      if (Number.isFinite(requestedTotal)) {
-        const total = Math.min(LEG_LENGTH_MAX, Math.max(LEG_LENGTH_MIN, requestedTotal));
-        const scale = total / nominalTotal;
-        thigh = geometry.thigh * scale;
-        shank = geometry.shank * scale;
-      } else {
-        thigh = geometry.thigh;
-        shank = geometry.shank;
-      }
-    }
+    const requestedThigh = clampLegSegment(thighLength);
+    const requestedShank = clampLegSegment(shankLength);
+    const thigh = requestedThigh === null ? DEFAULT_THIGH_LENGTH : requestedThigh;
+    const shank = requestedShank === null ? DEFAULT_SHANK_LENGTH : requestedShank;
 
     return {
       thigh: thigh,
@@ -356,7 +334,7 @@
       total: thigh + shank,
       nominalThigh: geometry.thigh,
       nominalShank: geometry.shank,
-      nominalTotal: nominalTotal
+      nominalTotal: geometry.thigh + geometry.shank
     };
   }
 
@@ -716,19 +694,9 @@
     return lines.join("\n");
   }
 
-  function legGeometryFromState(state, model) {
-    if (!state) {
-      return getLegGeometry(model);
-    }
-    if (state.thighLength !== undefined || state.shankLength !== undefined) {
-      return getLegGeometry(model, state.thighLength, state.shankLength);
-    }
-    return getLegGeometry(model, state.legLength);
-  }
-
   function buildJSON(state, model, frequency, options) {
     const resolved = effectiveModel(state, model);
-    const legGeometry = legGeometryFromState(state, resolved);
+    const legGeometry = getLegGeometry(resolved, state && state.thighLength, state && state.shankLength);
     const data = resample(state, resolved, frequency, options);
     const payload = {
       format: "fourier-grx-gait",
@@ -813,25 +781,18 @@
 
     const hasThigh = state.thighLength !== undefined && state.thighLength !== null;
     const hasShank = state.shankLength !== undefined && state.shankLength !== null;
-    if (hasThigh || hasShank) {
-      if (!hasThigh || !hasShank) {
-        errors.push("大腿/小腿长度需同时设置");
-      } else {
-        const thigh = Number(state.thighLength);
-        const shank = Number(state.shankLength);
-        if (
-          !Number.isFinite(thigh) ||
-          !Number.isFinite(shank) ||
-          thigh < LEG_SEGMENT_MIN || thigh > LEG_SEGMENT_MAX ||
-          shank < LEG_SEGMENT_MIN || shank > LEG_SEGMENT_MAX
-        ) {
-          errors.push(`大腿/小腿长度无效: ${LEG_SEGMENT_MIN}–${LEG_SEGMENT_MAX} m`);
-        }
-      }
-    } else if (state.legLength !== undefined) {
-      const legLength = Number(state.legLength);
-      if (!Number.isFinite(legLength) || legLength < LEG_LENGTH_MIN || legLength > LEG_LENGTH_MAX) {
-        errors.push(`腿长无效: ${LEG_LENGTH_MIN}–${LEG_LENGTH_MAX} m`);
+    if (!hasThigh || !hasShank) {
+      errors.push("缺少大腿/小腿长度");
+    } else {
+      const thigh = Number(state.thighLength);
+      const shank = Number(state.shankLength);
+      if (
+        !Number.isFinite(thigh) ||
+        !Number.isFinite(shank) ||
+        thigh < LEG_SEGMENT_MIN || thigh > LEG_SEGMENT_MAX ||
+        shank < LEG_SEGMENT_MIN || shank > LEG_SEGMENT_MAX
+      ) {
+        errors.push(`大腿/小腿长度无效: ${LEG_SEGMENT_MIN}–${LEG_SEGMENT_MAX} m`);
       }
     }
 
@@ -945,7 +906,7 @@
       left: leg("left"),
       right: leg("right"),
       groundZ: -legGeometry.total,
-      legLength: legGeometry.total,
+      totalLegLength: legGeometry.total,
       thighLength: legGeometry.thigh,
       shankLength: legGeometry.shank,
       footLength: legGeometry.foot
@@ -958,9 +919,6 @@
     DEFAULT_SHANK_LENGTH,
     LEG_SEGMENT_MIN,
     LEG_SEGMENT_MAX,
-    DEFAULT_LEG_LENGTH,
-    LEG_LENGTH_MIN,
-    LEG_LENGTH_MAX,
     MODELS,
     modelList,
     getModel,

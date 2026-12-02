@@ -318,7 +318,7 @@
       const width = this.width;
       const height = this.height;
       const nominalLegLength = geometry.thigh + geometry.shank;
-      const legLength = Number.isFinite(pose.legLength) ? pose.legLength : nominalLegLength;
+      const totalLegLength = Number.isFinite(pose.totalLegLength) ? pose.totalLegLength : nominalLegLength;
       const footLength = Number.isFinite(pose.footLength)
         ? Math.max(0, pose.footLength)
         : Math.max(0, geometry.foot);
@@ -332,9 +332,9 @@
       const padX = clamp(width * 0.05, 14, 42);
       const padTop = clamp(height * 0.1, 26, 52);
       const padBottom = clamp(height * 0.1, 20, 42);
-      const groundZ = Number.isFinite(pose.groundZ) ? pose.groundZ : -legLength;
+      const groundZ = Number.isFinite(pose.groundZ) ? pose.groundZ : -totalLegLength;
       const worldTop = pelvisHeight + torsoHeight + headRadius * 2;
-      const halfWidth = legLength * 1.12 + footLength + 0.08;
+      const halfWidth = totalLegLength * 1.12 + footLength + 0.08;
       const usableWidth = Math.max(1, width - padX * 2);
       const usableHeight = Math.max(1, height - padTop - padBottom);
       const scale = Math.min(
@@ -354,7 +354,7 @@
         groundZ: groundZ,
         worldTop: worldTop,
         halfWidth: halfWidth,
-        legLength: legLength,
+        totalLegLength: totalLegLength,
         footLength: footLength,
         pelvisWidth: pelvisWidth,
         pelvisHeight: pelvisHeight,

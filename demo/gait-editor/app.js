@@ -153,29 +153,8 @@
       if (!state) {
         return state;
       }
-      const hasThigh = state.thighLength !== undefined && state.thighLength !== null;
-      const hasShank = state.shankLength !== undefined && state.shankLength !== null;
-
-      if (hasThigh && hasShank) {
-        state.thighLength = this._normalizeLegSegment(state.thighLength);
-        state.shankLength = this._normalizeLegSegment(state.shankLength);
-      } else if (state.legLength !== undefined && state.legLength !== null) {
-        const model = (this.Core && this.Core.getModel(state.model)) || this.model;
-        const legacy = this.Core && typeof this.Core.getLegGeometry === "function"
-          ? this.Core.getLegGeometry(model, state.legLength)
-          : null;
-        state.thighLength = this._normalizeLegSegment(legacy ? legacy.thigh : DEFAULT_THIGH_LENGTH);
-        state.shankLength = this._normalizeLegSegment(legacy ? legacy.shank : DEFAULT_SHANK_LENGTH);
-      } else {
-        state.thighLength = hasThigh
-          ? this._normalizeLegSegment(state.thighLength)
-          : DEFAULT_THIGH_LENGTH;
-        state.shankLength = hasShank
-          ? this._normalizeLegSegment(state.shankLength)
-          : DEFAULT_SHANK_LENGTH;
-      }
-
-      delete state.legLength;
+      state.thighLength = this._normalizeLegSegment(state.thighLength);
+      state.shankLength = this._normalizeLegSegment(state.shankLength);
       return state;
     },
 
@@ -895,7 +874,6 @@
       }
       this.state.thighLength = this._normalizeLegSegment(thigh);
       this.state.shankLength = this._normalizeLegSegment(shank);
-      delete this.state.legLength;
       this._updateModelNote();
       if (this.animation && typeof this.animation.render === "function") {
         this.animation.render(this.state, this.phase);
@@ -1158,28 +1136,14 @@
       }
 
       const presetIds = this.Core.presetList().map((item) => item.id);
-      const requestedPreset = raw.preset === "walk" ? "forward" : raw.preset;
-      const preset = presetIds.indexOf(requestedPreset) >= 0 ? requestedPreset : "forward";
+      const preset = presetIds.indexOf(raw.preset) >= 0 ? raw.preset : "forward";
       const rawDuration = Number(raw.duration);
       const duration = Number.isFinite(rawDuration)
         ? clamp(rawDuration, MIN_DURATION, MAX_DURATION)
         : 4.0;
       const loop = typeof raw.loop === "boolean" ? raw.loop : true;
-      const hasThigh = raw.thighLength !== undefined && raw.thighLength !== null;
-      const hasShank = raw.shankLength !== undefined && raw.shankLength !== null;
-      let thighLength;
-      let shankLength;
-      if (hasThigh || hasShank) {
-        thighLength = this._normalizeLegSegment(hasThigh ? raw.thighLength : DEFAULT_THIGH_LENGTH);
-        shankLength = this._normalizeLegSegment(hasShank ? raw.shankLength : DEFAULT_SHANK_LENGTH);
-      } else if (raw.legLength !== undefined && raw.legLength !== null) {
-        const legacy = this.Core.getLegGeometry(model, raw.legLength);
-        thighLength = this._normalizeLegSegment(legacy.thigh);
-        shankLength = this._normalizeLegSegment(legacy.shank);
-      } else {
-        thighLength = DEFAULT_THIGH_LENGTH;
-        shankLength = DEFAULT_SHANK_LENGTH;
-      }
+      const thighLength = this._normalizeLegSegment(raw.thighLength);
+      const shankLength = this._normalizeLegSegment(raw.shankLength);
 
       if (!raw.curves || typeof raw.curves !== "object" || Array.isArray(raw.curves)) {
         throw new Error("项目缺少曲线数据");
