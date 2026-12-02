@@ -2,9 +2,14 @@
   "use strict";
 
   const VERSION = 1;
+  const DEFAULT_THIGH_LENGTH = 0.5;
+  const DEFAULT_SHANK_LENGTH = 0.5;
+  const LEG_SEGMENT_MIN = 0.2;
+  const LEG_SEGMENT_MAX = 1.5;
+  // Legacy single-total constants, kept for older callers and stored projects.
   const DEFAULT_LEG_LENGTH = 0.5;
-  const LEG_LENGTH_MIN = 0.2;
-  const LEG_LENGTH_MAX = 1.5;
+  const LEG_LENGTH_MIN = LEG_SEGMENT_MIN;
+  const LEG_LENGTH_MAX = LEG_SEGMENT_MAX;
 
   const MODELS = {
     m4: {
@@ -311,23 +316,47 @@
     return resolveModel(model) || getModel(state && state.model) || MODELS.m4;
   }
 
-  function getLegGeometry(model, legLength) {
+  function clampLegSegment(value) {
+    const number = Number(value);
+    return Number.isFinite(number)
+      ? Math.min(LEG_SEGMENT_MAX, Math.max(LEG_SEGMENT_MIN, number))
+      : null;
+  }
+
+  function getLegGeometry(model, thighLength, shankLength) {
     const resolved = resolveModel(model) || MODELS.m4;
     const geometry = resolved.geometry || MODELS.m4.geometry;
     const nominalTotal = geometry.thigh + geometry.shank;
-    const requested = Number(legLength);
-    const total = Number.isFinite(requested)
-      ? Math.min(LEG_LENGTH_MAX, Math.max(LEG_LENGTH_MIN, requested))
-      : nominalTotal;
-    const scale = total / nominalTotal;
+    let thigh;
+    let shank;
+
+    if (shankLength !== undefined && shankLength !== null) {
+      const requestedThigh = clampLegSegment(thighLength);
+      const requestedShank = clampLegSegment(shankLength);
+      thigh = requestedThigh === null ? DEFAULT_THIGH_LENGTH : requestedThigh;
+      shank = requestedShank === null ? DEFAULT_SHANK_LENGTH : requestedShank;
+    } else {
+      // Legacy single-total API/project field: split by the model's nominal ratio.
+      const requestedTotal = Number(thighLength);
+      if (Number.isFinite(requestedTotal)) {
+        const total = Math.min(LEG_LENGTH_MAX, Math.max(LEG_LENGTH_MIN, requestedTotal));
+        const scale = total / nominalTotal;
+        thigh = geometry.thigh * scale;
+        shank = geometry.shank * scale;
+      } else {
+        thigh = geometry.thigh;
+        shank = geometry.shank;
+      }
+    }
 
     return {
-      thigh: geometry.thigh * scale,
-      shank: geometry.shank * scale,
-      foot: geometry.foot * scale,
-      total: total,
-      nominalTotal: nominalTotal,
-      scale: scale
+      thigh: thigh,
+      shank: shank,
+      foot: geometry.foot,
+      total: thigh + shank,
+      nominalThigh: geometry.thigh,
+      nominalShank: geometry.shank,
+      nominalTotal: nominalTotal
     };
   }
 
@@ -418,7 +447,8 @@
       preset,
       duration: 4.0,
       loop: true,
-      legLength: DEFAULT_LEG_LENGTH,
+      thighLength: DEFAULT_THIGH_LENGTH,
+      shankLength: DEFAULT_SHANK_LENGTH,
       curves: (curveSets[preset] || forwardCurves)(model)
     };
   }
@@ -686,9 +716,19 @@
     return lines.join("\n");
   }
 
+  function legGeometryFromState(state, model) {
+    if (!state) {
+      return getLegGeometry(model);
+    }
+    if (state.thighLength !== undefined || state.shankLength !== undefined) {
+      return getLegGeometry(model, state.thighLength, state.shankLength);
+    }
+    return getLegGeometry(model, state.legLength);
+  }
+
   function buildJSON(state, model, frequency, options) {
     const resolved = effectiveModel(state, model);
-    const legGeometry = getLegGeometry(resolved, state && state.legLength);
+    const legGeometry = legGeometryFromState(state, resolved);
     const data = resample(state, resolved, frequency, options);
     const payload = {
       format: "fourier-grx-gait",
@@ -771,7 +811,24 @@
       errors.push("频率无效");
     }
 
-    if (state.legLength !== undefined) {
+    const hasThigh = state.thighLength !== undefined && state.thighLength !== null;
+    const hasShank = state.shankLength !== undefined && state.shankLength !== null;
+    if (hasThigh || hasShank) {
+      if (!hasThigh || !hasShank) {
+        errors.push("大腿/小腿长度需同时设置");
+      } else {
+        const thigh = Number(state.thighLength);
+        const shank = Number(state.shankLength);
+        if (
+          !Number.isFinite(thigh) ||
+          !Number.isFinite(shank) ||
+          thigh < LEG_SEGMENT_MIN || thigh > LEG_SEGMENT_MAX ||
+          shank < LEG_SEGMENT_MIN || shank > LEG_SEGMENT_MAX
+        ) {
+          errors.push(`大腿/小腿长度无效: ${LEG_SEGMENT_MIN}–${LEG_SEGMENT_MAX} m`);
+        }
+      }
+    } else if (state.legLength !== undefined) {
       const legLength = Number(state.legLength);
       if (!Number.isFinite(legLength) || legLength < LEG_LENGTH_MIN || legLength > LEG_LENGTH_MAX) {
         errors.push(`腿长无效: ${LEG_LENGTH_MIN}–${LEG_LENGTH_MAX} m`);
@@ -848,9 +905,9 @@
     return { errors, warnings, sampleCount };
   }
 
-  function computePose(model, values, legLength) {
+  function computePose(model, values, thighLength, shankLength) {
     const resolved = resolveModel(model) || MODELS.m4;
-    const legGeometry = getLegGeometry(resolved, legLength);
+    const legGeometry = getLegGeometry(resolved, thighLength, shankLength);
     const input = values && typeof values === "object" ? values : {};
 
     function readValue(key) {
@@ -861,20 +918,20 @@
     function leg(side) {
       const hipValue = readValue(`${side}_hip`);
       const kneeValue = readValue(`${side}_knee`);
-      const thighLength = Math.max(0.05, legGeometry.thigh + readValue(`${side}_thigh`));
-      const shankLength = Math.max(0.05, legGeometry.shank + readValue(`${side}_shank`));
+      const actualThighLength = Math.max(0.05, legGeometry.thigh + readValue(`${side}_thigh`));
+      const actualShankLength = Math.max(0.05, legGeometry.shank + readValue(`${side}_shank`));
       // Positive SDK hip moves the leg backward, positive knee bends the shank backward.
       const thighAngle = -hipValue;
       const shankAngle = -(hipValue + kneeValue);
       // Both legs share one side-view hip pivot, matching the exoskeleton linkage.
       const hip = { x: 0, z: 0 };
       const knee = {
-        x: hip.x + thighLength * Math.sin(thighAngle),
-        z: hip.z - thighLength * Math.cos(thighAngle)
+        x: hip.x + actualThighLength * Math.sin(thighAngle),
+        z: hip.z - actualThighLength * Math.cos(thighAngle)
       };
       const ankle = {
-        x: knee.x + shankLength * Math.sin(shankAngle),
-        z: knee.z - shankLength * Math.cos(shankAngle)
+        x: knee.x + actualShankLength * Math.sin(shankAngle),
+        z: knee.z - actualShankLength * Math.cos(shankAngle)
       };
       const foot = {
         x: ankle.x + legGeometry.foot,
@@ -897,6 +954,10 @@
 
   global.GaitCore = {
     VERSION,
+    DEFAULT_THIGH_LENGTH,
+    DEFAULT_SHANK_LENGTH,
+    LEG_SEGMENT_MIN,
+    LEG_SEGMENT_MAX,
     DEFAULT_LEG_LENGTH,
     LEG_LENGTH_MIN,
     LEG_LENGTH_MAX,

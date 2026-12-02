@@ -2,9 +2,10 @@
   "use strict";
 
   const DEFAULT_FREQUENCY = 200;
-  const DEFAULT_LEG_LENGTH = 0.5;
-  const MIN_LEG_LENGTH = 0.2;
-  const MAX_LEG_LENGTH = 1.5;
+  const DEFAULT_THIGH_LENGTH = 0.5;
+  const DEFAULT_SHANK_LENGTH = 0.5;
+  const MIN_LEG_SEGMENT = 0.2;
+  const MAX_LEG_SEGMENT = 1.5;
   const MIN_DURATION = 0.1;
   const MAX_DURATION = 60;
   const MIN_FREQUENCY = 1;
@@ -27,7 +28,8 @@
     "theme-toggle",
     "model-select",
     "preset-select",
-    "leg-length-input",
+    "thigh-length-input",
+    "shank-length-input",
     "model-note",
     "play-btn",
     "reset-btn",
@@ -60,11 +62,11 @@
     return String(Number(number.toFixed(6)));
   }
 
-  function normalizeLegLength(value) {
+  function normalizeLegSegment(value) {
     const number = Number(value);
     return Number.isFinite(number)
-      ? clamp(number, MIN_LEG_LENGTH, MAX_LEG_LENGTH)
-      : DEFAULT_LEG_LENGTH;
+      ? clamp(number, MIN_LEG_SEGMENT, MAX_LEG_SEGMENT)
+      : DEFAULT_THIGH_LENGTH;
   }
 
   const GaitApp = {
@@ -77,7 +79,6 @@
     playing: false,
     speed: 1,
     frequency: DEFAULT_FREQUENCY,
-    legLength: DEFAULT_LEG_LENGTH,
     selection: null,
     theme: "dark",
     els: {},
@@ -118,8 +119,6 @@
 
       this.model = defaultModel;
       this.state = Core.createState(defaultModel.id, "forward");
-      this.legLength = this._normalizeLegLength(this.state.legLength);
-      this.state.legLength = this.legLength;
       this.phase = 0;
       this.playing = false;
       this.speed = 1;
@@ -146,8 +145,38 @@
       return this.theme;
     },
 
-    _normalizeLegLength(value) {
-      return normalizeLegLength(value);
+    _normalizeLegSegment(value) {
+      return normalizeLegSegment(value);
+    },
+
+    _normalizeLegState(state) {
+      if (!state) {
+        return state;
+      }
+      const hasThigh = state.thighLength !== undefined && state.thighLength !== null;
+      const hasShank = state.shankLength !== undefined && state.shankLength !== null;
+
+      if (hasThigh && hasShank) {
+        state.thighLength = this._normalizeLegSegment(state.thighLength);
+        state.shankLength = this._normalizeLegSegment(state.shankLength);
+      } else if (state.legLength !== undefined && state.legLength !== null) {
+        const model = (this.Core && this.Core.getModel(state.model)) || this.model;
+        const legacy = this.Core && typeof this.Core.getLegGeometry === "function"
+          ? this.Core.getLegGeometry(model, state.legLength)
+          : null;
+        state.thighLength = this._normalizeLegSegment(legacy ? legacy.thigh : DEFAULT_THIGH_LENGTH);
+        state.shankLength = this._normalizeLegSegment(legacy ? legacy.shank : DEFAULT_SHANK_LENGTH);
+      } else {
+        state.thighLength = hasThigh
+          ? this._normalizeLegSegment(state.thighLength)
+          : DEFAULT_THIGH_LENGTH;
+        state.shankLength = hasShank
+          ? this._normalizeLegSegment(state.shankLength)
+          : DEFAULT_SHANK_LENGTH;
+      }
+
+      delete state.legLength;
+      return state;
     },
 
     _initTheme() {
@@ -240,9 +269,8 @@
 
       this.pause();
       state.model = model.id;
-      state.legLength = this._normalizeLegLength(state.legLength);
-      this.legLength = state.legLength;
       this.model = model;
+      this._normalizeLegState(state);
       this.state = state;
       this.phase = 0;
       this.selection = null;
@@ -431,11 +459,14 @@
         presetSelect.value = state.preset;
       }
 
-      state.legLength = this._normalizeLegLength(state.legLength);
-      this.legLength = state.legLength;
-      const legLengthInput = this.els["leg-length-input"];
-      if (legLengthInput) {
-        legLengthInput.value = formatNumber(state.legLength);
+      this._normalizeLegState(state);
+      const thighInput = this.els["thigh-length-input"];
+      if (thighInput) {
+        thighInput.value = formatNumber(state.thighLength);
+      }
+      const shankInput = this.els["shank-length-input"];
+      if (shankInput) {
+        shankInput.value = formatNumber(state.shankLength);
       }
 
       const durationInput = this.els["duration-input"];
@@ -469,13 +500,14 @@
       }
 
       const geometry = this.model.geometry;
-      const legLength = this._normalizeLegLength(this.state && this.state.legLength);
+      const thighLength = this._normalizeLegSegment(this.state && this.state.thighLength);
+      const shankLength = this._normalizeLegSegment(this.state && this.state.shankLength);
       const leg = this.Core && typeof this.Core.getLegGeometry === "function"
-        ? this.Core.getLegGeometry(this.model, legLength)
+        ? this.Core.getLegGeometry(this.model, thighLength, shankLength)
         : {
-          total: legLength,
-          thigh: geometry.thigh,
-          shank: geometry.shank
+          total: thighLength + shankLength,
+          thigh: thighLength,
+          shank: shankLength
         };
       const joints = this.model.joints || [];
       const rotaryCount = joints.filter((joint) => joint.kind === "rotary").length;
@@ -584,8 +616,10 @@
 
       on("model-select", "change", () => this._handleModelChange());
       on("preset-select", "change", () => this._handlePresetChange());
-      on("leg-length-input", "input", () => this._handleLegLengthInput());
-      on("leg-length-input", "change", () => this._handleLegLengthChange());
+      on("thigh-length-input", "input", () => this._handleLegSegmentInput("thigh"));
+      on("thigh-length-input", "change", () => this._handleLegSegmentChange("thigh"));
+      on("shank-length-input", "input", () => this._handleLegSegmentInput("shank"));
+      on("shank-length-input", "change", () => this._handleLegSegmentChange("shank"));
       on("play-btn", "click", () => this.togglePlay());
       on("reset-btn", "click", () => this.resetPlayback());
       on("speed-select", "change", () => this._handleSpeedChange());
@@ -623,12 +657,14 @@
         return;
       }
 
-      const legLength = this._normalizeLegLength(this.state && this.state.legLength);
+      this._normalizeLegState(this.state);
+      const thighLength = this.state ? this.state.thighLength : DEFAULT_THIGH_LENGTH;
+      const shankLength = this.state ? this.state.shankLength : DEFAULT_SHANK_LENGTH;
       this.pause();
       this.model = model;
       this.state = this.Core.createState(model.id, presetId);
-      this.state.legLength = legLength;
-      this.legLength = legLength;
+      this.state.thighLength = thighLength;
+      this.state.shankLength = shankLength;
       this.phase = 0;
       this.selection = null;
 
@@ -648,7 +684,9 @@
         ? clamp(rawDuration, MIN_DURATION, MAX_DURATION)
         : 4.0;
       const loop = typeof current.loop === "boolean" ? current.loop : true;
-      const legLength = this._normalizeLegLength(current.legLength);
+      this._normalizeLegState(current);
+      const thighLength = current.thighLength;
+      const shankLength = current.shankLength;
       const fresh = this.Core.createState(this.model.id, presetId);
 
       this.pause();
@@ -657,10 +695,10 @@
         preset: fresh.preset,
         duration,
         loop,
-        legLength,
+        thighLength,
+        shankLength,
         curves: fresh.curves
       };
-      this.legLength = legLength;
       this.phase = 0;
       this.selection = null;
 
@@ -686,8 +724,7 @@
       }
 
       this.state = state;
-      state.legLength = this._normalizeLegLength(state.legLength);
-      this.legLength = state.legLength;
+      this._normalizeLegState(state);
       const model = this.Core.getModel(state.model);
       if (model) {
         this.model = model;
@@ -812,8 +849,8 @@
       this._updateStatus();
     },
 
-    _handleLegLengthInput() {
-      const input = this.els["leg-length-input"];
+    _handleLegSegmentInput(kind) {
+      const input = this.els[kind === "thigh" ? "thigh-length-input" : "shank-length-input"];
       if (!input || !this.state) {
         return;
       }
@@ -825,33 +862,40 @@
       if (!Number.isFinite(value)) {
         return;
       }
-      this._setLegLength(value);
+      const thigh = kind === "thigh" ? value : this.state.thighLength;
+      const shank = kind === "shank" ? value : this.state.shankLength;
+      this._setLegSegments(thigh, shank);
     },
 
-    _handleLegLengthChange() {
-      const input = this.els["leg-length-input"];
+    _handleLegSegmentChange(kind) {
+      const input = this.els[kind === "thigh" ? "thigh-length-input" : "shank-length-input"];
       if (!this.state) {
         return;
       }
       const raw = input ? input.value.trim() : "";
       const parsed = raw === "" ? NaN : Number(raw);
-      const fallback = this._normalizeLegLength(this.state.legLength);
-      this._setLegLength(Number.isFinite(parsed) ? parsed : fallback);
-      if (input) {
-        input.value = formatNumber(this.state.legLength);
+      const current = kind === "thigh" ? this.state.thighLength : this.state.shankLength;
+      const value = Number.isFinite(parsed) ? parsed : current;
+      const thigh = kind === "thigh" ? value : this.state.thighLength;
+      const shank = kind === "shank" ? value : this.state.shankLength;
+      this._setLegSegments(thigh, shank);
+      const thighInput = this.els["thigh-length-input"];
+      const shankInput = this.els["shank-length-input"];
+      if (thighInput) {
+        thighInput.value = formatNumber(this.state.thighLength);
+      }
+      if (shankInput) {
+        shankInput.value = formatNumber(this.state.shankLength);
       }
     },
 
-    _setLegLength(value) {
+    _setLegSegments(thigh, shank) {
       if (!this.state) {
         return;
       }
-      const number = Number(value);
-      if (!Number.isFinite(number)) {
-        return;
-      }
-      this.state.legLength = this._normalizeLegLength(number);
-      this.legLength = this.state.legLength;
+      this.state.thighLength = this._normalizeLegSegment(thigh);
+      this.state.shankLength = this._normalizeLegSegment(shank);
+      delete this.state.legLength;
       this._updateModelNote();
       if (this.animation && typeof this.animation.render === "function") {
         this.animation.render(this.state, this.phase);
@@ -1121,10 +1165,21 @@
         ? clamp(rawDuration, MIN_DURATION, MAX_DURATION)
         : 4.0;
       const loop = typeof raw.loop === "boolean" ? raw.loop : true;
-      const rawLegLength = Number(raw.legLength);
-      const legLength = Number.isFinite(rawLegLength)
-        ? clamp(rawLegLength, MIN_LEG_LENGTH, MAX_LEG_LENGTH)
-        : DEFAULT_LEG_LENGTH;
+      const hasThigh = raw.thighLength !== undefined && raw.thighLength !== null;
+      const hasShank = raw.shankLength !== undefined && raw.shankLength !== null;
+      let thighLength;
+      let shankLength;
+      if (hasThigh || hasShank) {
+        thighLength = this._normalizeLegSegment(hasThigh ? raw.thighLength : DEFAULT_THIGH_LENGTH);
+        shankLength = this._normalizeLegSegment(hasShank ? raw.shankLength : DEFAULT_SHANK_LENGTH);
+      } else if (raw.legLength !== undefined && raw.legLength !== null) {
+        const legacy = this.Core.getLegGeometry(model, raw.legLength);
+        thighLength = this._normalizeLegSegment(legacy.thigh);
+        shankLength = this._normalizeLegSegment(legacy.shank);
+      } else {
+        thighLength = DEFAULT_THIGH_LENGTH;
+        shankLength = DEFAULT_SHANK_LENGTH;
+      }
 
       if (!raw.curves || typeof raw.curves !== "object" || Array.isArray(raw.curves)) {
         throw new Error("项目缺少曲线数据");
@@ -1177,7 +1232,8 @@
         preset,
         duration,
         loop,
-        legLength,
+        thighLength,
+        shankLength,
         curves
       };
     },

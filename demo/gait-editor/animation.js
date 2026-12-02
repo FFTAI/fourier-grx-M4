@@ -242,7 +242,7 @@
       let pose;
       try {
         const values = core.evaluateState(state, model, normalizedPhase);
-        pose = core.computePose(model, values, state.legLength);
+        pose = core.computePose(model, values, state.thighLength, state.shankLength);
       } catch (error) {
         if (window.console && typeof window.console.error === "function") {
           window.console.error("GaitAnimation: pose computation failed", error);
