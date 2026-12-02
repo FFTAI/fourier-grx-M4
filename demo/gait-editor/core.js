@@ -2,6 +2,9 @@
   "use strict";
 
   const VERSION = 1;
+  const DEFAULT_LEG_LENGTH = 0.5;
+  const LEG_LENGTH_MIN = 0.2;
+  const LEG_LENGTH_MAX = 1.5;
 
   const MODELS = {
     m4: {
@@ -308,6 +311,26 @@
     return resolveModel(model) || getModel(state && state.model) || MODELS.m4;
   }
 
+  function getLegGeometry(model, legLength) {
+    const resolved = resolveModel(model) || MODELS.m4;
+    const geometry = resolved.geometry || MODELS.m4.geometry;
+    const nominalTotal = geometry.thigh + geometry.shank;
+    const requested = Number(legLength);
+    const total = Number.isFinite(requested)
+      ? Math.min(LEG_LENGTH_MAX, Math.max(LEG_LENGTH_MIN, requested))
+      : nominalTotal;
+    const scale = total / nominalTotal;
+
+    return {
+      thigh: geometry.thigh * scale,
+      shank: geometry.shank * scale,
+      foot: geometry.foot * scale,
+      total: total,
+      nominalTotal: nominalTotal,
+      scale: scale
+    };
+  }
+
   function getJoint(model, key) {
     const resolved = resolveModel(model);
     if (!resolved) {
@@ -395,6 +418,7 @@
       preset,
       duration: 4.0,
       loop: true,
+      legLength: DEFAULT_LEG_LENGTH,
       curves: (curveSets[preset] || forwardCurves)(model)
     };
   }
@@ -664,6 +688,7 @@
 
   function buildJSON(state, model, frequency, options) {
     const resolved = effectiveModel(state, model);
+    const legGeometry = getLegGeometry(resolved, state && state.legLength);
     const data = resample(state, resolved, frequency, options);
     const payload = {
       format: "fourier-grx-gait",
@@ -677,6 +702,12 @@
       actual_duration_s: data.actualDuration,
       loop: data.loop,
       sample_count: data.sampleCount,
+      leg_length_m: legGeometry.total,
+      leg_segments_m: {
+        thigh: legGeometry.thigh,
+        shank: legGeometry.shank,
+        foot: legGeometry.foot
+      },
       units: {
         rotary: "rad",
         prismatic: "m"
@@ -738,6 +769,13 @@
     const frequencyValid = Number.isFinite(freq) && freq > 0;
     if (!frequencyValid) {
       errors.push("频率无效");
+    }
+
+    if (state.legLength !== undefined) {
+      const legLength = Number(state.legLength);
+      if (!Number.isFinite(legLength) || legLength < LEG_LENGTH_MIN || legLength > LEG_LENGTH_MAX) {
+        errors.push(`腿长无效: ${LEG_LENGTH_MIN}–${LEG_LENGTH_MAX} m`);
+      }
     }
 
     if (durationValid && frequencyValid) {
@@ -810,9 +848,9 @@
     return { errors, warnings, sampleCount };
   }
 
-  function computePose(model, values) {
+  function computePose(model, values, legLength) {
     const resolved = resolveModel(model) || MODELS.m4;
-    const geometry = resolved.geometry || MODELS.m4.geometry;
+    const legGeometry = getLegGeometry(resolved, legLength);
     const input = values && typeof values === "object" ? values : {};
 
     function readValue(key) {
@@ -823,8 +861,8 @@
     function leg(side) {
       const hipValue = readValue(`${side}_hip`);
       const kneeValue = readValue(`${side}_knee`);
-      const thighLength = Math.max(0.05, geometry.thigh + readValue(`${side}_thigh`));
-      const shankLength = Math.max(0.05, geometry.shank + readValue(`${side}_shank`));
+      const thighLength = Math.max(0.05, legGeometry.thigh + readValue(`${side}_thigh`));
+      const shankLength = Math.max(0.05, legGeometry.shank + readValue(`${side}_shank`));
       // Positive SDK hip moves the leg backward, positive knee bends the shank backward.
       const thighAngle = -hipValue;
       const shankAngle = -(hipValue + kneeValue);
@@ -839,7 +877,7 @@
         z: knee.z - shankLength * Math.cos(shankAngle)
       };
       const foot = {
-        x: ankle.x + geometry.foot,
+        x: ankle.x + legGeometry.foot,
         z: ankle.z
       };
 
@@ -849,15 +887,23 @@
     return {
       left: leg("left"),
       right: leg("right"),
-      groundZ: -(geometry.thigh + geometry.shank)
+      groundZ: -legGeometry.total,
+      legLength: legGeometry.total,
+      thighLength: legGeometry.thigh,
+      shankLength: legGeometry.shank,
+      footLength: legGeometry.foot
     };
   }
 
   global.GaitCore = {
     VERSION,
+    DEFAULT_LEG_LENGTH,
+    LEG_LENGTH_MIN,
+    LEG_LENGTH_MAX,
     MODELS,
     modelList,
     getModel,
+    getLegGeometry,
     presetList,
     createState,
     cloneState,

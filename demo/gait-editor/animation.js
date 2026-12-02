@@ -242,7 +242,7 @@
       let pose;
       try {
         const values = core.evaluateState(state, model, normalizedPhase);
-        pose = core.computePose(model, values);
+        pose = core.computePose(model, values, state.legLength);
       } catch (error) {
         if (window.console && typeof window.console.error === "function") {
           window.console.error("GaitAnimation: pose computation failed", error);
@@ -317,12 +317,17 @@
       const geometry = this.model.geometry;
       const width = this.width;
       const height = this.height;
-      const legLength = geometry.thigh + geometry.shank;
-      const footLength = Math.max(0, geometry.foot);
-      const pelvisWidth = Math.max(0.14, legLength * 0.2, (geometry.legOffset || 0) * 1.6);
-      const pelvisHeight = Math.max(0.1, legLength * 0.14);
-      const torsoHeight = Math.max(0.22, legLength * 0.42);
-      const headRadius = Math.max(0.032, legLength * 0.052);
+      const nominalLegLength = geometry.thigh + geometry.shank;
+      const legLength = Number.isFinite(pose.legLength) ? pose.legLength : nominalLegLength;
+      const footLength = Number.isFinite(pose.footLength)
+        ? Math.max(0, pose.footLength)
+        : Math.max(0, geometry.foot);
+      // Keep the torso/head proportions fixed to the model; changing leg length
+      // should change the leg-to-body ratio rather than scaling the whole figure.
+      const pelvisWidth = Math.max(0.14, nominalLegLength * 0.2, (geometry.legOffset || 0) * 1.6);
+      const pelvisHeight = Math.max(0.1, nominalLegLength * 0.14);
+      const torsoHeight = Math.max(0.22, nominalLegLength * 0.42);
+      const headRadius = Math.max(0.032, nominalLegLength * 0.052);
 
       const padX = clamp(width * 0.05, 14, 42);
       const padTop = clamp(height * 0.1, 26, 52);

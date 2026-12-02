@@ -321,6 +321,12 @@ body::before {
   letter-spacing: 0.02em;
 }
 
+.field-hint {
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
 select,
 input[type="number"] {
   width: 100%;

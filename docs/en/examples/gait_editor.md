@@ -18,10 +18,11 @@ A standalone offline tool for dragging joint trajectories, previewing an exoskel
 - M4 (four rotary joints) and M4L (four rotary + four prismatic joints).
 - Drag control points to edit each joint curve; double-click empty space to add a point and a point to delete it.
 - 2D side-view gait animation with a shared hip pivot for both legs.
+- Adjustable total animation leg length (0.5 m by default, 0.2–1.5 m), split into thigh/shank by the model ratio; affects animation and JSON metadata only.
 - Play/pause, looping, playback speed, and phase scrubbing.
 - Presets: forward walk (harmonic trajectory), mark time, and stand; forward walk and mark time default to 15 control points per joint, while stand uses 2.
 - Export CSV or JSON at 1–1000 Hz (200 Hz by default); rotary joints use `rad`, prismatic joints use `m`.
-- Save/load editor projects and switch between light and dark themes.
+- Save/load editor projects (including animation leg length) and switch between light and dark themes.
 
 ## Usage
 

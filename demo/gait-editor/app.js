@@ -2,6 +2,9 @@
   "use strict";
 
   const DEFAULT_FREQUENCY = 200;
+  const DEFAULT_LEG_LENGTH = 0.5;
+  const MIN_LEG_LENGTH = 0.2;
+  const MAX_LEG_LENGTH = 1.5;
   const MIN_DURATION = 0.1;
   const MAX_DURATION = 60;
   const MIN_FREQUENCY = 1;
@@ -24,6 +27,7 @@
     "theme-toggle",
     "model-select",
     "preset-select",
+    "leg-length-input",
     "model-note",
     "play-btn",
     "reset-btn",
@@ -56,6 +60,13 @@
     return String(Number(number.toFixed(6)));
   }
 
+  function normalizeLegLength(value) {
+    const number = Number(value);
+    return Number.isFinite(number)
+      ? clamp(number, MIN_LEG_LENGTH, MAX_LEG_LENGTH)
+      : DEFAULT_LEG_LENGTH;
+  }
+
   const GaitApp = {
     initialized: false,
     state: null,
@@ -66,6 +77,7 @@
     playing: false,
     speed: 1,
     frequency: DEFAULT_FREQUENCY,
+    legLength: DEFAULT_LEG_LENGTH,
     selection: null,
     theme: "dark",
     els: {},
@@ -106,6 +118,8 @@
 
       this.model = defaultModel;
       this.state = Core.createState(defaultModel.id, "forward");
+      this.legLength = this._normalizeLegLength(this.state.legLength);
+      this.state.legLength = this.legLength;
       this.phase = 0;
       this.playing = false;
       this.speed = 1;
@@ -130,6 +144,10 @@
 
     getTheme() {
       return this.theme;
+    },
+
+    _normalizeLegLength(value) {
+      return normalizeLegLength(value);
     },
 
     _initTheme() {
@@ -222,6 +240,8 @@
 
       this.pause();
       state.model = model.id;
+      state.legLength = this._normalizeLegLength(state.legLength);
+      this.legLength = state.legLength;
       this.model = model;
       this.state = state;
       this.phase = 0;
@@ -411,6 +431,13 @@
         presetSelect.value = state.preset;
       }
 
+      state.legLength = this._normalizeLegLength(state.legLength);
+      this.legLength = state.legLength;
+      const legLengthInput = this.els["leg-length-input"];
+      if (legLengthInput) {
+        legLengthInput.value = formatNumber(state.legLength);
+      }
+
       const durationInput = this.els["duration-input"];
       if (durationInput) {
         durationInput.value = formatNumber(state.duration);
@@ -442,6 +469,14 @@
       }
 
       const geometry = this.model.geometry;
+      const legLength = this._normalizeLegLength(this.state && this.state.legLength);
+      const leg = this.Core && typeof this.Core.getLegGeometry === "function"
+        ? this.Core.getLegGeometry(this.model, legLength)
+        : {
+          total: legLength,
+          thigh: geometry.thigh,
+          shank: geometry.shank
+        };
       const joints = this.model.joints || [];
       const rotaryCount = joints.filter((joint) => joint.kind === "rotary").length;
       const prismaticCount = joints.filter((joint) => joint.kind === "prismatic").length;
@@ -450,8 +485,8 @@
         : `${joints.length} 个关节（旋转）`;
       const unitText = prismaticCount > 0 ? "rad / m" : "rad";
 
-      note.textContent = `${this.model.name} · ${jointText} · 大腿 ${geometry.thigh.toFixed(3)} m / ` +
-        `小腿 ${geometry.shank.toFixed(3)} m · 单位 ${unitText}`;
+      note.textContent = `${this.model.name} · ${jointText} · 动画腿长 ${leg.total.toFixed(3)} m` +
+        `（大腿 ${leg.thigh.toFixed(3)} / 小腿 ${leg.shank.toFixed(3)}）· 单位 ${unitText}`;
     },
 
     _readInitialFrequency() {
@@ -549,6 +584,8 @@
 
       on("model-select", "change", () => this._handleModelChange());
       on("preset-select", "change", () => this._handlePresetChange());
+      on("leg-length-input", "input", () => this._handleLegLengthInput());
+      on("leg-length-input", "change", () => this._handleLegLengthChange());
       on("play-btn", "click", () => this.togglePlay());
       on("reset-btn", "click", () => this.resetPlayback());
       on("speed-select", "change", () => this._handleSpeedChange());
@@ -586,9 +623,12 @@
         return;
       }
 
+      const legLength = this._normalizeLegLength(this.state && this.state.legLength);
       this.pause();
       this.model = model;
       this.state = this.Core.createState(model.id, presetId);
+      this.state.legLength = legLength;
+      this.legLength = legLength;
       this.phase = 0;
       this.selection = null;
 
@@ -608,6 +648,7 @@
         ? clamp(rawDuration, MIN_DURATION, MAX_DURATION)
         : 4.0;
       const loop = typeof current.loop === "boolean" ? current.loop : true;
+      const legLength = this._normalizeLegLength(current.legLength);
       const fresh = this.Core.createState(this.model.id, presetId);
 
       this.pause();
@@ -616,8 +657,10 @@
         preset: fresh.preset,
         duration,
         loop,
+        legLength,
         curves: fresh.curves
       };
+      this.legLength = legLength;
       this.phase = 0;
       this.selection = null;
 
@@ -643,6 +686,8 @@
       }
 
       this.state = state;
+      state.legLength = this._normalizeLegLength(state.legLength);
+      this.legLength = state.legLength;
       const model = this.Core.getModel(state.model);
       if (model) {
         this.model = model;
@@ -763,6 +808,53 @@
         : this._activeFrequency();
       if (input) {
         input.value = formatNumber(this.frequency);
+      }
+      this._updateStatus();
+    },
+
+    _handleLegLengthInput() {
+      const input = this.els["leg-length-input"];
+      if (!input || !this.state) {
+        return;
+      }
+      const raw = input.value.trim();
+      if (raw === "") {
+        return;
+      }
+      const value = Number(raw);
+      if (!Number.isFinite(value)) {
+        return;
+      }
+      this._setLegLength(value);
+    },
+
+    _handleLegLengthChange() {
+      const input = this.els["leg-length-input"];
+      if (!this.state) {
+        return;
+      }
+      const raw = input ? input.value.trim() : "";
+      const parsed = raw === "" ? NaN : Number(raw);
+      const fallback = this._normalizeLegLength(this.state.legLength);
+      this._setLegLength(Number.isFinite(parsed) ? parsed : fallback);
+      if (input) {
+        input.value = formatNumber(this.state.legLength);
+      }
+    },
+
+    _setLegLength(value) {
+      if (!this.state) {
+        return;
+      }
+      const number = Number(value);
+      if (!Number.isFinite(number)) {
+        return;
+      }
+      this.state.legLength = this._normalizeLegLength(number);
+      this.legLength = this.state.legLength;
+      this._updateModelNote();
+      if (this.animation && typeof this.animation.render === "function") {
+        this.animation.render(this.state, this.phase);
       }
       this._updateStatus();
     },
@@ -1029,6 +1121,10 @@
         ? clamp(rawDuration, MIN_DURATION, MAX_DURATION)
         : 4.0;
       const loop = typeof raw.loop === "boolean" ? raw.loop : true;
+      const rawLegLength = Number(raw.legLength);
+      const legLength = Number.isFinite(rawLegLength)
+        ? clamp(rawLegLength, MIN_LEG_LENGTH, MAX_LEG_LENGTH)
+        : DEFAULT_LEG_LENGTH;
 
       if (!raw.curves || typeof raw.curves !== "object" || Array.isArray(raw.curves)) {
         throw new Error("项目缺少曲线数据");
@@ -1081,6 +1177,7 @@
         preset,
         duration,
         loop,
+        legLength,
         curves
       };
     },

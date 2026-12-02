@@ -66,6 +66,11 @@
             <label for="preset-select">步态预设</label>
             <select id="preset-select" name="preset"></select>
           </div>
+          <div class="field">
+            <label for="leg-length-input">腿长（m）</label>
+            <input id="leg-length-input" name="leg_length" type="number" min="0.2" max="1.5" step="0.01" value="0.5" inputmode="decimal" autocomplete="off">
+            <span class="field-hint">动画总长；按机型比例分配到大腿/小腿，不改变导出关节角。</span>
+          </div>
           <p id="model-note" class="panel-note">M4 为 4 个旋转关节；M4L 为 4 个旋转关节 + 4 个直线关节。</p>
         </section>
 
