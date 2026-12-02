@@ -1675,6 +1675,14 @@ html.search-active .grx-topbar {
   color: #fff;
 }
 
+/* just-the-docs 的 .btn-purple 颜色会被 .main-content a 覆盖，确保按钮文字始终为白色 */
+.main-content .btn.btn-purple,
+.main-content .btn.btn-purple:hover,
+.main-content .btn.btn-purple:focus,
+.main-content .btn.btn-purple:visited {
+  color: #fff;
+}
+
 .main-content .grx-btn--ghost {
   color: var(--grx-ink-900);
 }
