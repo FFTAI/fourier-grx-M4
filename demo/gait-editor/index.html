@@ -184,9 +184,13 @@
           <div class="card-head">
             <div>
               <h2 id="editor-title">关节轨迹</h2>
-              <p class="card-hint">拖动控制点调整轨迹 · 拖动虚线游标切换相位 · 双击空白处添加 / 双击控制点删除</p>
+              <p class="card-hint">拖动控制点调整轨迹 · 拖动虚线游标切换相位 · 双击空白处添加 / 双击控制点删除 · 浅紫带为正常步态参考（均值 ±1 SD）</p>
             </div>
-            <span class="chip">相位 0–100%</span>
+            <div class="card-tools">
+              <button id="reference-toggle" class="chip chip-button" type="button" aria-pressed="true" title="显示 / 隐藏正常步态参考带">参考带 ±1 SD</button>
+              <button id="axis-auto-toggle" class="chip chip-button" type="button" aria-pressed="true" title="纵轴自适应到参考带与曲线范围；关闭后显示完整关节行程">纵轴自适应</button>
+              <span class="chip">相位 0–100%</span>
+            </div>
           </div>
           <div id="editor" class="editor" role="group" aria-label="关节轨迹编辑器"></div>
         </section>

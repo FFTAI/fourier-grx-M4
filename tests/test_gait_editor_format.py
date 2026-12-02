@@ -13,7 +13,7 @@ CORE_JS = ROOT / "demo" / "gait-editor" / "core.js"
 GJS = shutil.which("gjs")
 
 MODELS = ("m4", "m4l")
-PRESETS = ("stand", "forward", "mark_time")
+PRESETS = ("stand", "forward", "harmonic", "mark_time")
 FREQUENCY = 200
 LOOP_SAMPLE_COUNT = 800
 NON_LOOP_SAMPLE_COUNT = 801
@@ -80,6 +80,41 @@ class GaitEditorFormatCompatibilityTest(unittest.TestCase):
                     validation = build_report(model, preset)["validation"]
                     self.assertEqual(validation["errors"], [])
                     self.assertEqual(validation["sampleCount"], LOOP_SAMPLE_COUNT)
+
+    def test_forward_preset_tracks_reference_mean_inside_band(self):
+        body = """
+const state = core.createState("m4", "forward");
+const report = {};
+for (const key of ["left_hip", "left_knee", "right_hip", "right_knee"]) {
+  const curve = state.curves[key];
+  const band = core.referenceBand(key);
+  let centerError = 0;
+  let outside = 0;
+  for (let i = 0; i <= 100; i += 1) {
+    const p = i / 100;
+    const value = core.evaluateCurve(curve, p);
+    let j = 0;
+    while (j < band.length - 2 && p > band[j + 1].p) {
+      j += 1;
+    }
+    const ratio = (p - band[j].p) / (band[j + 1].p - band[j].p);
+    const lo = band[j].lo + (band[j + 1].lo - band[j].lo) * ratio;
+    const hi = band[j].hi + (band[j + 1].hi - band[j].hi) * ratio;
+    const mid = (lo + hi) / 2;
+    centerError = Math.max(centerError, Math.abs(value - mid) * 180 / Math.PI);
+    const gap = value < lo ? lo - value : value > hi ? value - hi : 0;
+    outside = Math.max(outside, gap * 180 / Math.PI);
+  }
+  report[key] = { centerError: centerError, outside: outside, points: curve.length };
+}
+print(JSON.stringify(report));
+"""
+        report = json.loads(run_core(body))
+        for key, entry in report.items():
+            with self.subTest(joint=key):
+                self.assertEqual(entry["points"], 15)
+                self.assertLess(entry["centerError"], 2.0)
+                self.assertLess(entry["outside"], 0.1)
 
     def test_json_exports_load_at_loader_level_for_both_models(self):
         from fourier_grx.tool.fi_trajectory import (

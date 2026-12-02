@@ -48,6 +48,8 @@
     "gait-canvas",
     "gait-canvas-grounded",
     "editor",
+    "reference-toggle",
+    "axis-auto-toggle",
     "toast"
   ];
 
@@ -125,6 +127,8 @@
       this.playing = false;
       this.speed = 1;
       this.frequency = this._readInitialFrequency();
+      this.referenceVisible = true;
+      this.axisAuto = true;
 
       this._syncControls();
       this._buildEditor();
@@ -223,6 +227,30 @@
 
     toggleTheme() {
       return this.setTheme(this.theme === "dark" ? "light" : "dark");
+    },
+
+    toggleReference() {
+      this.referenceVisible = !(this.referenceVisible !== false);
+      if (this.editor && typeof this.editor.setReferenceVisible === "function") {
+        this.editor.setReferenceVisible(this.referenceVisible);
+      }
+      const button = this.els["reference-toggle"];
+      if (button) {
+        button.setAttribute("aria-pressed", this.referenceVisible ? "true" : "false");
+      }
+      return this;
+    },
+
+    toggleAutoView() {
+      this.axisAuto = !(this.axisAuto !== false);
+      if (this.editor && typeof this.editor.setAutoView === "function") {
+        this.editor.setAutoView(this.axisAuto);
+      }
+      const button = this.els["axis-auto-toggle"];
+      if (button) {
+        button.setAttribute("aria-pressed", this.axisAuto ? "true" : "false");
+      }
+      return this;
     },
 
     getState() {
@@ -528,10 +556,27 @@
         model: this.model,
         state: this.state,
         theme: this.theme,
+        showReference: this.referenceVisible !== false,
+        autoView: this.axisAuto !== false,
         onChange: (state) => this._handleEditorChange(state),
         onSelect: (selection) => this._handleSelect(selection),
         onPhaseChange: (phase) => this._handlePhaseChange(phase)
       });
+
+      const referenceButton = this.els["reference-toggle"];
+      if (referenceButton) {
+        referenceButton.setAttribute(
+          "aria-pressed",
+          this.referenceVisible !== false ? "true" : "false"
+        );
+      }
+      const axisButton = this.els["axis-auto-toggle"];
+      if (axisButton) {
+        axisButton.setAttribute(
+          "aria-pressed",
+          this.axisAuto !== false ? "true" : "false"
+        );
+      }
 
       if (this.editor && typeof this.editor.setPhase === "function") {
         this.editor.setPhase(this.phase);
@@ -633,6 +678,8 @@
         }
       });
       on("project-file", "change", (event) => this._handleProjectFile(event));
+      on("reference-toggle", "click", () => this.toggleReference());
+      on("axis-auto-toggle", "click", () => this.toggleAutoView());
 
       this._keydownHandler = (event) => this._handleKeydown(event);
       this._resizeHandler = () => this._handleResize();

@@ -10,6 +10,7 @@
   const POINT_HIT_RADIUS = 10;
   const POINT_RADIUS = 4;
   const SELECTED_POINT_RADIUS = 5;
+  const PLAYHEAD_RADIUS = 4.5;
   const EDITOR_PALETTES = {
     dark: {
       grid: "rgba(148, 163, 184, 0.15)",
@@ -18,7 +19,8 @@
       playhead: "#f8fafc",
       pointStroke: "rgba(11, 15, 26, 0.92)",
       selectedStroke: "#f8fafc",
-      curveFallback: "#8b5cf6"
+      curveFallback: "#8b5cf6",
+      referenceFill: "rgba(167, 139, 250, 0.16)"
     },
     light: {
       grid: "rgba(15, 23, 42, 0.1)",
@@ -27,7 +29,8 @@
       playhead: "#6d28d9",
       pointStroke: "#ffffff",
       selectedStroke: "#6d28d9",
-      curveFallback: "#6d28d9"
+      curveFallback: "#6d28d9",
+      referenceFill: "rgba(109, 40, 217, 0.12)"
     }
   };
   const LIGHT_JOINT_COLORS = {
@@ -147,6 +150,8 @@
 
       this.phase = 0;
       this.selection = null;
+      this.showReference = config.showReference !== false;
+      this.autoView = config.autoView !== false;
       this.lanes = [];
       this.laneByKey = Object.create(null);
       this._drag = null;
@@ -178,6 +183,27 @@
       this._endDrag();
       this.theme = next;
       this.palette = EDITOR_PALETTES[next];
+      this.render();
+    }
+
+    setReferenceVisible(visible) {
+      const next = visible !== false;
+      if (next === this.showReference) {
+        return;
+      }
+      this.showReference = next;
+      for (const lane of this.lanes) {
+        this._redrawReference(lane);
+      }
+    }
+
+    setAutoView(visible) {
+      const next = visible !== false;
+      if (next === this.autoView) {
+        return;
+      }
+      this._endDrag();
+      this.autoView = next;
       this.render();
     }
 
@@ -233,6 +259,7 @@
         this.lanes.push(record);
         this.laneByKey[record.key] = record;
         this.container.appendChild(record.el);
+        record.scale = this._svgScale(record);
         this._redrawLane(record);
       }
 
@@ -291,6 +318,8 @@
       const plot = document.createElement("div");
       plot.className = "lane-plot";
 
+      const view = this._viewRange(joint);
+
       const svg = createSvgElement("svg", {
         viewBox: `0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`,
         preserveAspectRatio: "none",
@@ -306,7 +335,7 @@
       const gridFractions = [0.25, 0.5, 0.75];
       for (const fraction of gridFractions) {
         const x = VIEW_WIDTH * fraction;
-        const y = this._valueToY(joint, joint.min + (joint.max - joint.min) * fraction);
+        const y = this._valueToY(view, view.min + (view.max - view.min) * fraction);
         grid.appendChild(
           createSvgElement("line", {
             class: "grid-line",
@@ -334,6 +363,15 @@
       }
       svg.appendChild(grid);
 
+      const referenceEl = createSvgElement("path", {
+        class: "reference-band",
+        d: "",
+        fill: this.palette.referenceFill,
+        stroke: "none",
+        "pointer-events": "none",
+      });
+      svg.appendChild(referenceEl);
+
       const limits = createSvgElement("g", {
         class: "svg-limits",
         "pointer-events": "none",
@@ -347,23 +385,23 @@
         "stroke-dasharray": "4 4",
         "vector-effect": "non-scaling-stroke",
       };
-      limits.appendChild(
-        createSvgElement("line", Object.assign({}, limitStyle, { y1: 0.5, y2: 0.5 }))
-      );
-      limits.appendChild(
-        createSvgElement(
-          "line",
-          Object.assign({}, limitStyle, { y1: VIEW_HEIGHT - 0.5, y2: VIEW_HEIGHT - 0.5 })
-        )
-      );
+      for (const limit of [joint.min, joint.max]) {
+        if (limit < view.min - 1e-9 || limit > view.max + 1e-9) {
+          continue;
+        }
+        const y = clamp(this._valueToY(view, limit), 0.5, VIEW_HEIGHT - 0.5);
+        limits.appendChild(
+          createSvgElement("line", Object.assign({}, limitStyle, { y1: y, y2: y }))
+        );
+      }
       svg.appendChild(limits);
 
       const zero = createSvgElement("g", {
         class: "svg-zero",
         "pointer-events": "none",
       });
-      if (joint.min <= 0 && joint.max >= 0) {
-        const zeroY = this._valueToY(joint, 0);
+      if (joint.min <= 0 && joint.max >= 0 && view.min <= 0 && view.max >= 0) {
+        const zeroY = this._valueToY(view, 0);
         zero.appendChild(
           createSvgElement("line", {
             class: "zero-line",
@@ -427,11 +465,12 @@
       });
       svg.appendChild(playhead);
 
-      const playheadHandle = createSvgElement("circle", {
+      const playheadHandle = createSvgElement("ellipse", {
         class: "playhead-handle",
         cx: 0,
         cy: 3,
-        r: 4.5,
+        rx: PLAYHEAD_RADIUS,
+        ry: PLAYHEAD_RADIUS,
         fill: this.palette.playhead,
         stroke: "none",
         "pointer-events": "all",
@@ -460,6 +499,8 @@
         playheadEl: playhead,
         playheadHitEl: playheadHit,
         playheadHandleEl: playheadHandle,
+        referenceEl,
+        view,
       };
 
       svg.addEventListener("pointerdown", (event) => this._handlePointerDown(event, record));
@@ -480,27 +521,74 @@
       return Number.isFinite(joint.defaultValue) ? joint.defaultValue : 0;
     }
 
-    _valueToY(joint, value) {
-      const span = joint.max - joint.min;
+    _viewRange(joint) {
+      if (!this.autoView) {
+        return { min: joint.min, max: joint.max };
+      }
+
+      const core = window.GaitCore;
+      let lo = this._defaultValue(joint);
+      let hi = lo;
+      if (joint.min <= 0 && joint.max >= 0) {
+        lo = Math.min(lo, 0);
+        hi = Math.max(hi, 0);
+      }
+
+      const band = core && typeof core.referenceBand === "function"
+        ? core.referenceBand(joint.key)
+        : null;
+      if (!band || band.length < 2) {
+        return { min: joint.min, max: joint.max };
+      }
+      for (const point of band) {
+        lo = Math.min(lo, point.lo);
+        hi = Math.max(hi, point.hi);
+      }
+
+      const points = this._getPoints(joint.key);
+      if (points) {
+        for (const point of points) {
+          if (Number.isFinite(point.v)) {
+            lo = Math.min(lo, point.v);
+            hi = Math.max(hi, point.v);
+          }
+        }
+      }
+
+      let span = hi - lo;
+      if (!(span > 0)) {
+        span = joint.max - joint.min;
+      }
+      const padding = span * 0.4;
+      const min = Math.max(joint.min, lo - padding);
+      const max = Math.min(joint.max, hi + padding);
+      if (!(max > min)) {
+        return { min: joint.min, max: joint.max };
+      }
+      return { min, max };
+    }
+
+    _valueToY(view, value) {
+      const span = view.max - view.min;
       if (!Number.isFinite(span) || span === 0) {
         return VIEW_HEIGHT;
       }
-      return VIEW_HEIGHT - ((value - joint.min) / span) * VIEW_HEIGHT;
+      return VIEW_HEIGHT - ((value - view.min) / span) * VIEW_HEIGHT;
     }
 
-    _pointerData(event, svg, joint) {
+    _pointerData(event, svg, view) {
       const rect = svg.getBoundingClientRect();
       if (!rect.width || !rect.height) {
-        return { p: 0, value: this._defaultValue(joint) };
+        return { p: 0, value: (view.min + view.max) / 2 };
       }
       const relativeX = (event.clientX - rect.left) / rect.width;
       const relativeY = (event.clientY - rect.top) / rect.height;
       const p = clamp(relativeX, 0, 1);
-      const value = joint.max - clamp(relativeY, 0, 1) * (joint.max - joint.min);
+      const value = view.max - clamp(relativeY, 0, 1) * (view.max - view.min);
       return { p, value };
     }
 
-    _buildCurvePath(joint, points) {
+    _buildCurvePath(record, points) {
       const core = window.GaitCore;
       if (!points || points.length < 2 || !core || typeof core.evaluateCurve !== "function") {
         return "";
@@ -514,15 +602,48 @@
           continue;
         }
         const x = p * VIEW_WIDTH;
-        const y = this._valueToY(joint, value);
+        const y = this._valueToY(record.view, value);
         commands.push(`${commands.length === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`);
       }
       return commands.join(" ");
     }
 
+    _buildReferencePath(record) {
+      const core = window.GaitCore;
+      if (!this.showReference || !core || typeof core.referenceBand !== "function") {
+        return "";
+      }
+      const band = core.referenceBand(record.joint.key);
+      if (!band || band.length < 2) {
+        return "";
+      }
+
+      const top = [];
+      const bottom = [];
+      for (const point of band) {
+        const x = (point.p * VIEW_WIDTH).toFixed(2);
+        top.push(
+          `${x} ${clamp(this._valueToY(record.view, point.hi), 0, VIEW_HEIGHT).toFixed(2)}`
+        );
+        bottom.unshift(
+          `${x} ${clamp(this._valueToY(record.view, point.lo), 0, VIEW_HEIGHT).toFixed(2)}`
+        );
+      }
+
+      return `M${top.join(" L")} L${bottom.join(" L")} Z`;
+    }
+
+    _redrawReference(record) {
+      if (!record.referenceEl) {
+        return;
+      }
+      record.referenceEl.setAttribute("d", this._buildReferencePath(record));
+    }
+
     _redrawLane(record) {
       const points = this._getPoints(record.key);
-      record.curveEl.setAttribute("d", this._buildCurvePath(record.joint, points));
+      this._redrawReference(record);
+      record.curveEl.setAttribute("d", this._buildCurvePath(record, points));
       this._renderPoints(record, points);
       this._updatePlayhead(record);
       this._updateCurrent(record);
@@ -538,6 +659,7 @@
       }
 
       const joint = record.joint;
+      const scale = record.scale || { x: 1, y: 1 };
       for (let index = 0; index < points.length; index += 1) {
         const point = points[index];
         if (!point || !Number.isFinite(point.p) || !Number.isFinite(point.v)) {
@@ -548,7 +670,7 @@
           this.selection.key === record.key &&
           this.selection.index === index;
         const x = point.p * VIEW_WIDTH;
-        const y = this._valueToY(joint, point.v);
+        const y = this._valueToY(record.view, point.v);
         const pointEl = createSvgElement("g", {
           class: selected ? "control-point is-selected" : "control-point",
           "data-key": record.key,
@@ -557,22 +679,25 @@
         const title = createSvgElement("title");
         title.textContent = `相位 ${point.p.toFixed(3)} · ${formatValue(point.v, joint)}`;
 
-        const dot = createSvgElement("circle", {
+        const radius = selected ? SELECTED_POINT_RADIUS : POINT_RADIUS;
+        const dot = createSvgElement("ellipse", {
           class: "point-dot",
           cx: x,
           cy: y,
-          r: selected ? SELECTED_POINT_RADIUS : POINT_RADIUS,
+          rx: radius * scale.x,
+          ry: radius * scale.y,
           fill: this._jointColor(joint),
           stroke: selected ? this.palette.selectedStroke : this.palette.pointStroke,
           "stroke-width": selected ? 2 : 1.2,
           "vector-effect": "non-scaling-stroke",
           "pointer-events": "none",
         });
-        const hit = createSvgElement("circle", {
+        const hit = createSvgElement("ellipse", {
           class: "point-hit",
           cx: x,
           cy: y,
-          r: POINT_HIT_RADIUS,
+          rx: POINT_HIT_RADIUS * scale.x,
+          ry: POINT_HIT_RADIUS * scale.y,
           fill: "transparent",
           stroke: "none",
           "pointer-events": "all",
@@ -585,6 +710,14 @@
       }
     }
 
+    _svgScale(record) {
+      const rect = record.svg.getBoundingClientRect();
+      return {
+        x: rect.width > 0 ? VIEW_WIDTH / rect.width : 1,
+        y: rect.height > 0 ? VIEW_HEIGHT / rect.height : 1
+      };
+    }
+
     _updatePlayhead(record) {
       const x = (this.phase * VIEW_WIDTH).toFixed(2);
       record.playheadEl.setAttribute("x1", x);
@@ -594,7 +727,10 @@
         record.playheadHitEl.setAttribute("x2", x);
       }
       if (record.playheadHandleEl) {
+        const scale = record.scale || { x: 1, y: 1 };
         record.playheadHandleEl.setAttribute("cx", x);
+        record.playheadHandleEl.setAttribute("rx", (PLAYHEAD_RADIUS * scale.x).toFixed(2));
+        record.playheadHandleEl.setAttribute("ry", (PLAYHEAD_RADIUS * scale.y).toFixed(2));
       }
     }
 
@@ -777,7 +913,7 @@
     }
 
     _applyPhaseFromPointer(event, record) {
-      const { p } = this._pointerData(event, record.svg, record.joint);
+      const { p } = this._pointerData(event, record.svg, record.view);
       const next = clamp(p, 0, 1);
       if (Math.abs(next - this.phase) < 1e-6) {
         return;
@@ -838,7 +974,7 @@
         event.preventDefault();
       }
 
-      const { p, value } = this._pointerData(event, record.svg, record.joint);
+      const { p, value } = this._pointerData(event, record.svg, record.view);
       const point = points[drag.index];
       const lower = drag.index > 0 ? points[drag.index - 1].p + MIN_GAP : 0;
       const upper =
@@ -948,7 +1084,7 @@
         return;
       }
       const joint = record.joint;
-      const { p, value } = this._pointerData(event, record.svg, joint);
+      const { p, value } = this._pointerData(event, record.svg, record.view);
       const phase = clamp(p, 0, 1);
       let points = this._getPoints(key);
       const needsFallback = !points;

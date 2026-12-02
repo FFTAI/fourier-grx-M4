@@ -20,8 +20,10 @@ A standalone offline tool for dragging joint trajectories, previewing an exoskel
 - Two 2D side-view animations: floating walk (fixed root height) on the left and grounded walk (root height adapts to the lowest foot) on the right; both legs share one hip pivot.
 - Independently adjustable animation thigh and shank lengths (0.5 m each by default, 0.2–1.5 m each); affects animation and JSON metadata only.
 - Play/pause, looping, playback speed, and phase scrubbing.
-- Presets: forward walk (harmonic trajectory), mark time, and stand; forward walk and mark time default to 15 control points per joint, while stand uses 2.
+- Presets: forward walk (normal-gait mean curve), robot harmonic gait (M4 harmonic trajectory), mark time, and stand; the first three default to 15 control points per joint, while stand uses 2.
 - Joint values, control-point tooltips, and limit hints in the editor use degrees (°); curves and CSV / JSON exports still use radians (`rad`).
+- Each joint lane shows a light-purple normal-gait mean ± 1 SD reference band behind the curve; the chip in the card header toggles it.
+- The vertical axis auto-fits the reference band and current curve by default, so the band fills most of the lane; switch it back to the full joint travel to see the limit lines. Lanes are 190 px tall on desktop and 150 px on mobile.
 - Export CSV or JSON at 1–1000 Hz (200 Hz by default); all joints are rotary and export in `rad`.
 - Save/load editor projects (including thigh/shank lengths) and switch between light and dark themes.
 
@@ -44,6 +46,8 @@ The gait editor controls four rotary joints: left/right hip and left/right knee.
 ![Normal knee sagittal-plane motion (mean ± 1 SD)](/fourier-grx-M4/assets/images/gait-editor/normal-knee-sagittal.png)
 
 *Figure 2: Sagittal-plane knee motion. The knee is flexed about 5° at initial contact, shows a ~17° loading-response flexion wave, returns to ~10° in midstance, reaches ~60° in initial swing, and returns to ~5° at terminal swing.*
+
+The editor also draws these two bands as a light-purple fill behind each joint curve: the left side uses the current phase and the right side is offset by half a cycle, so one reference band covers the alternating gait. The band is sampled every 2.5% of the gait cycle. In the export frame hip flexion is negative and knee flexion is positive, so the hip band is flipped below the zero line and the knee band keeps its sign. The default forward preset is generated from these two mean curves (the dark purple lines) at 15 phases, with phase 0 at initial contact as in the reference plots, so the mean curve sits in the middle of its band. The band is a shape reference only: it does not change curves or exported data, and the `参考带 ±1 SD` chip in the card header only shows or hides it.
 
 > **Source**: Redrawn from the normal-gait data in Perry, J., & Burnfield, J. M. (2010). *Gait Analysis: Normal and Pathological Function* (2nd ed.). Slack Incorporated: Figure 5-2 for the knee, and the “Sagittal plane hip motion (thigh relative to pelvis)” figure in Chapter 6 for the hip. Mean ± 1 SD; data digitized from Appendix Figures 3–4 (pp. 272–273) of Fernando, M. E. (2017). *The gait features & plantar pressures of people with diabetic peripheral neuropathy & plantar foot ulcers* (PhD thesis, James Cook University), DOI: [10.4225/28/5afa67f2b90fa](https://doi.org/10.4225/28/5afa67f2b90fa). These are redrawn reference plots, not scans of the original figures.
 >

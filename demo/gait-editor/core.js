@@ -209,6 +209,47 @@
     0.785224, 0.785224, 0.626399, 0.347844, 0.030369
   ];
 
+  // Normal adult free walking, sagittal plane, mean +/- 1 SD, in degrees with
+  // flexion positive. Sampled every 2.5% of the gait cycle; 0% is initial contact.
+  // Redrawn from Perry & Burnfield (2010), digitized from Fernando (2017) appendix
+  // figures (see docs/examples/gait_editor.md). The export frame uses the opposite
+  // hip sign (flexion negative) and the same knee sign, applied when building
+  // the forward preset and the guide band.
+  const NORMAL_GAIT_REFERENCE = {
+    hip: {
+      mean: [
+        29.2, 28.0, 26.0, 23.9, 22.0, 20.0, 18.0, 16.0, 13.9, 12.2,
+        10.4, 8.7, 6.9, 5.1, 3.3, 1.8, 0.4, -1.0, -2.1, -2.9,
+        -3.3, -3.3, -3.1, -2.2, -0.6, 1.0, 3.0, 5.8, 9.0, 12.9,
+        17.2, 21.3, 25.0, 28.0, 30.0, 31.0, 31.5, 31.1, 30.4, 29.6,
+        29.2
+      ],
+      sd: [
+        6.4, 6.2, 6.1, 6.0, 6.0, 5.9, 5.9, 5.9, 5.9, 5.9,
+        6.0, 6.1, 6.2, 6.4, 6.5, 6.8, 6.9, 7.2, 7.4, 7.6,
+        7.8, 7.9, 7.8, 7.5, 7.2, 6.8, 6.4, 6.1, 5.9, 5.7,
+        5.5, 5.5, 5.4, 5.4, 5.4, 5.4, 5.5, 5.7, 5.9, 6.1,
+        6.4
+      ]
+    },
+    knee: {
+      mean: [
+        4.6, 6.5, 8.4, 10.6, 12.9, 15.4, 16.9, 16.5, 15.9, 14.9,
+        13.8, 12.9, 11.9, 11.0, 10.4, 10.0, 9.8, 10.0, 10.4, 11.3,
+        13.2, 15.8, 19.9, 25.0, 31.0, 38.5, 46.2, 52.4, 57.0, 59.9,
+        57.8, 53.6, 47.8, 40.4, 31.8, 21.8, 13.7, 8.6, 5.9, 4.7,
+        4.6
+      ],
+      sd: [
+        3.4, 3.8, 4.4, 4.9, 5.4, 6.0, 6.7, 6.9, 6.7, 6.4,
+        5.9, 5.7, 5.4, 5.3, 5.2, 5.0, 5.0, 4.9, 4.9, 5.0,
+        4.9, 5.3, 5.5, 5.7, 5.8, 6.0, 6.1, 6.2, 6.3, 6.4,
+        5.8, 6.0, 5.6, 5.2, 4.8, 4.5, 4.2, 4.0, 3.8, 3.6,
+        3.4
+      ]
+    }
+  };
+
   function modelList() {
     return Object.keys(MODELS).map((id) => ({
       id,
@@ -229,6 +270,7 @@
   function presetList() {
     return [
       { id: "forward", name: "前向行走" },
+      { id: "harmonic", name: "机器人谐波步态" },
       { id: "mark_time", name: "原地踏步" },
       { id: "stand", name: "站立" }
     ];
@@ -240,6 +282,9 @@
     }
     if (presetId === "mark_time") {
       return "mark_time";
+    }
+    if (presetId === "harmonic") {
+      return "harmonic";
     }
     return "forward";
   }
@@ -326,13 +371,41 @@
     return curves;
   }
 
-  function forwardCurves(model) {
+  function harmonicCurves(model) {
     return gaitCurves(model, {
       left_hip: FORWARD_LEFT_HIP,
       left_knee: FORWARD_LEFT_KNEE,
       right_hip: FORWARD_RIGHT_HIP,
       right_knee: FORWARD_RIGHT_KNEE
     });
+  }
+
+  // Default forward walk: the mean curve from the normal-gait reference, sampled
+  // at the same 15 phases as the other presets and converted to export signs.
+  function referenceCurves(model) {
+    const curves = {};
+    const count = GAIT_PRESET_POINTS;
+    const toRad = Math.PI / 180;
+
+    model.joints.forEach((joint) => {
+      const kind = referenceKind(joint.key);
+      if (!kind) {
+        curves[joint.key] = flatCurve(joint.defaultValue, count);
+        return;
+      }
+
+      const sign = kind === "hip" ? -1 : 1;
+      const sideShift = joint.key.indexOf("right") === 0 ? 0.5 : 0;
+      const points = [];
+      for (let i = 0; i < count; i += 1) {
+        const p = i / (count - 1);
+        const reference = sampleReference(kind, p + sideShift);
+        points.push({ p, v: sign * reference.mean * toRad });
+      }
+      curves[joint.key] = points;
+    });
+
+    return curves;
   }
 
   function markTimeCurves(model) {
@@ -363,11 +436,69 @@
     return curves;
   }
 
+  function referenceKind(jointKey) {
+    if (typeof jointKey !== "string") {
+      return null;
+    }
+    if (jointKey.endsWith("_hip")) {
+      return "hip";
+    }
+    if (jointKey.endsWith("_knee")) {
+      return "knee";
+    }
+    return null;
+  }
+
+  function sampleReference(kind, phase) {
+    const series = NORMAL_GAIT_REFERENCE[kind];
+    const count = series.mean.length;
+    const wrapped = ((phase % 1) + 1) % 1;
+    const position = wrapped * (count - 1);
+    const index = Math.floor(position);
+    const next = Math.min(count - 1, index + 1);
+    const ratio = position - index;
+    return {
+      mean: series.mean[index] + (series.mean[next] - series.mean[index]) * ratio,
+      sd: series.sd[index] + (series.sd[next] - series.sd[index]) * ratio
+    };
+  }
+
+  // Reference band (mean +/- 1 SD) for one joint, in export radians. Hips are
+  // negated because the export frame treats hip flexion as negative; knees keep
+  // the flexion-positive reference sign. Right-side joints are shifted half a
+  // cycle, matching the alternating left/right curves.
+  function referenceBand(jointKey, points) {
+    const kind = referenceKind(jointKey);
+    if (!kind) {
+      return null;
+    }
+    const sign = kind === "hip" ? -1 : 1;
+    const sideShift = jointKey.indexOf("right") === 0 ? 0.5 : 0;
+    const count = Number.isInteger(points) && points >= 2 ? points : 41;
+    const band = [];
+    const toRad = Math.PI / 180;
+
+    for (let i = 0; i < count; i += 1) {
+      const p = i / (count - 1);
+      const reference = sampleReference(kind, p + sideShift);
+      const mean = sign * reference.mean * toRad;
+      const deviation = reference.sd * toRad;
+      band.push({
+        p,
+        lo: mean - deviation,
+        hi: mean + deviation
+      });
+    }
+
+    return band;
+  }
+
   function createState(modelId, presetId) {
     const model = getModel(modelId) || MODELS.m4;
     const preset = normalizePreset(presetId);
     const curveSets = {
-      forward: forwardCurves,
+      forward: referenceCurves,
+      harmonic: harmonicCurves,
       mark_time: markTimeCurves,
       stand: standCurves
     };
@@ -379,7 +510,7 @@
       loop: true,
       thighLength: DEFAULT_THIGH_LENGTH,
       shankLength: DEFAULT_SHANK_LENGTH,
-      curves: (curveSets[preset] || forwardCurves)(model)
+      curves: (curveSets[preset] || referenceCurves)(model)
     };
   }
 
@@ -884,6 +1015,7 @@
     buildCSV,
     buildJSON,
     validateState,
-    computePose
+    computePose,
+    referenceBand
   };
 })(typeof window !== "undefined" ? window : globalThis);
