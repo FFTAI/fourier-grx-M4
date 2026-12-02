@@ -63,7 +63,7 @@ key 说明列表：
 | key                        | 说明        | 数据类型        | 具体描述              |
 |----------------------------|-----------|-------------|-------------------|
 | `flag_actuator_installed`  | 执行器安装状态   | array(bool) | 各执行器是否已安装         |
-| `flag_actuator_accessible` | 执行器可访问状态  | array(bool) | 各执行器是否可通信访问       |
+| `flag_actuator_accessible` | 执行器可访问状态  | array(bool) | 各执行器是否可通信访问；执行器离线或 `comm_enable=false` 时为 false |
 | `flag_actuator_enables`    | 执行器使能状态   | array(bool) | 各执行器是否已使能         |
 | `flag_actuator_error`      | 执行器错误状态   | array(bool) | 各执行器是否存在错误        |
 | `flag_actuator_timeout`    | 执行器通信超时状态 | array(bool) | 各执行器当前是否通信超时      |
@@ -180,6 +180,8 @@ key 说明列表：
 | `flag_task_pause`      | 任务暂停标志     | bool | 0: 任务未暂停，1: 任务已暂停                                                                                                         |
 | `robot_task_state`     | 机器人任务状态    | int  | 当前机器人任务状态 (TID 值)，如果设置了 task/client 中的 `flag_task_command_update` 为 True，会更新此值，更新值为 task/client 接口中的 `robot_task_command` |
 | `robot_task_state_data` | 机器人任务状态数据 | dict | 当前任务的附加状态数据，内容因任务不同而异                                                                                                     |
+
+> 轨迹回放任务（4700–4704）在 `robot_task_state_data` 中额外发布 `trajectory_playlist`、`trajectory_playlist_count`、`trajectory_playlist_revision`、`trajectory_requested_index`、`trajectory_active_index`、`trajectory_active_file` 和 `trajectory_playback_error`，字段含义见[关节轨迹回放](/fourier-grx-M4/docs/tasks/trajectory_playback)。
 
 #### 模块状态信息
 

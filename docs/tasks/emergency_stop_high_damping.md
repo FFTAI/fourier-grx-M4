@@ -39,12 +39,13 @@ has_toc: true
 
 ## 触发条件
 
-该任务由以下三种条件之一触发：
+该任务由以下四种条件之一触发：
 
 | 触发源 | 触发条件 | 说明 |
 |--------|---------|------|
 | ioboard 急停开关 | `ioboard.emergency_state == True`（置位 `flag_emergent_stop`） | 用户按下机器人背包上的硬件急停按钮 |
 | 全执行器通信超时 | 所有执行器连续超时 ≥ 1.0 s（拍数按控制周期折算；置位 `flag_emergent_stop`） | 通信异常导致的保护性触发 |
+| 部分执行器通信超时 | 任一执行器连续超时 ≥ 0.2 s（拍数按控制周期折算；置位 `flag_emergent_stop`，并锁存 `flag_robot_actuator_timeout`） | 单个或部分执行器掉线（v4.4.95 起）；全部执行器同时超时仍按上一行处理 |
 | 上位机心跳超时 | `flag_host_heartbeat_timeout` 置位 | 上位机与机器人通信中断时的保护性触发 |
 
 ## 模块信息
@@ -99,3 +100,4 @@ has_toc: true
 - `fourier-grx` v4.4.43 版本起，上位机心跳超时也会切换到本任务（此前仅硬件急停与全执行器超时触发）。
 - `fourier-grx` v4.4.71 版本：本任务的日志改为**区分触发成因**——原先无论何因都打印 "Emergency stop detected"，现在按 `flag_emergent_stop` 与 `flag_host_heartbeat_timeout` 分别报告（同时成立时以 " and " 连接，均不成立时报告为手动进入）。因 `flag_emergent_stop` 由 ioboard 急停按钮与全执行器通信超时共用，故再借 `flag_all_actuator_timeout` 区分：成立时报 "Emergency stop or all-actuator communication timeout"，否则报 "Emergency stop (ioboard button)"。同版修正本页「连续超时 ≥ 50 个控制周期」的陈旧表述（实为 1.0 s，拍数按控制周期折算，T2 200 Hz 下为 200 拍）。
 - `fourier-grx` v4.4.73 版本：高阻尼任务在 component 与 standalone 两条控制路径下都会将速度 / 力矩目标清零，避免任务切换后继承上一任务的前馈指令。
+- `fourier-grx` v4.4.95 版本：新增逐执行器通信超时保护。任一执行器连续 0.2 s 超时即置位 `flag_emergent_stop` 并切换到本任务；部分执行器掉线会锁存 `flag_robot_actuator_timeout`，执行器恢复后需写入 `clear_flag_robot_actuator_timeout` 或执行清错任务（TID 34）才能解除。全部执行器同时超时 ≥ 1.0 s 仍按原「全执行器超时」通道处理。本任务的激活日志同时改为先检查 `flag_actuator_timeout`：逐执行器超时成立时报 "Actuator communication timeout"，不再与全执行器超时 / 急停按钮混用同一句描述。

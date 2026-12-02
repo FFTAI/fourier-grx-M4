@@ -66,6 +66,11 @@ M4L 机器人常见任务指令示例：
 | [TASK_ROTARY_JOINT_PLANNER_KNEE_RESTRICTION_FORWARD_WALK_HIGH_LIFT_ASSIST_ADJUST_DT](/fourier-grx-M4/docs/tasks/planner) | 4509 | M4L | 膝受限高抬腿 dt 助力规划器（只上报参考，不驱动关节） |
 | [TASK_ROTARY_JOINT_PLANNER_KNEE_RESTRICTION_FORWARD_WALK_HARMONIC_ASSIST_ADJUST_PD](/fourier-grx-M4/docs/tasks/planner) | 4510 | M4L | 膝受限谐波 PD 助力规划器（只上报参考，不驱动关节） |
 | [TASK_ROTARY_JOINT_PLANNER_KNEE_RESTRICTION_FORWARD_WALK_HARMONIC_ASSIST_ADJUST_DT](/fourier-grx-M4/docs/tasks/planner) | 4511 | M4L | 膝受限谐波 dt 助力规划器（只上报参考，不驱动关节） |
+| [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_PD](/fourier-grx-M4/docs/tasks/trajectory_playback) | 4700 | M4L | 关节轨迹回放（PD；播放列表，v4.4.96 新增） |
+| [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_PD_FF](/fourier-grx-M4/docs/tasks/trajectory_playback) | 4701 | M4L | 关节轨迹回放 + 速度前馈（仅 M4LT2 的 FSA v3 生效） |
+| [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_ASSIST_PD](/fourier-grx-M4/docs/tasks/trajectory_playback) | 4702 | M4L | 关节轨迹回放 助力（PD 模式，`param_3` 插值 PD 增益） |
+| [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_ASSIST_DT](/fourier-grx-M4/docs/tasks/trajectory_playback) | 4703 | M4L | 关节轨迹回放 助力（dt 模式，`param_3` 缩放回放速度） |
+| [TASK_ROTARY_JOINT_PLANNER_TRAJECTORY_PLAYBACK](/fourier-grx-M4/docs/tasks/trajectory_playback) | 4704 | M4L | 轨迹回放规划器（只上报参考轨迹，不驱动关节） |
 | TASK_ROTARY_JOINT_MARK_TIME                    | 4130      | M4L  | 被动原地踏步（v4.4.69 前为 4112）        |
 | TASK_ROTARY_JOINT_MARK_TIME_ASSIST_ADJUST_PD   | 4117      | M4L  | 助力原地踏步（PD 模式）              |
 | TASK_ROTARY_JOINT_MARK_TIME_ASSIST_ADJUST_DT   | 4119      | M4L  | 助力原地踏步（dt 模式）              |
@@ -175,6 +180,10 @@ M4L 机器人常见任务指令示例：
 ### 规划器
 
 - [规划器](/fourier-grx-M4/docs/tasks/planner)
+
+### 轨迹回放
+
+- [关节轨迹回放（4700–4704）](/fourier-grx-M4/docs/tasks/trajectory_playback)
 
 ### 急停保护任务
 

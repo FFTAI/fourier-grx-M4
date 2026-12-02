@@ -40,12 +40,13 @@ This task has no configurable parameters. The `kd` value must be tuned by a hard
 
 ## Trigger Conditions
 
-This task is triggered by any of the following three conditions:
+This task is triggered by any of the following four conditions:
 
 | Trigger Source | Trigger Condition | Description |
 |----------------|-------------------|-------------|
 | ioboard emergency switch | `ioboard.emergency_state == True` (sets `flag_emergent_stop`) | User presses the hardware emergency stop button on the robot backpack |
 | All-actuator communication timeout | All actuators time out for ≥ 1.0 s (cycle count derived from the control period; sets `flag_emergent_stop`) | Protective trigger due to communication anomaly |
+| Partial actuator communication timeout | Any actuator times out for ≥ 0.2 s (cycle count derived from the control period; sets `flag_emergent_stop` and latches `flag_robot_actuator_timeout`) | A single or several actuators lost (since v4.4.95); a simultaneous loss of all actuators still follows the row above |
 | Host heartbeat timeout | `flag_host_heartbeat_timeout` is set | Protective trigger when the host loses communication with the robot |
 
 ## Module Info
@@ -100,3 +101,4 @@ High-damping protection turns the normal PD controller into a **velocity-energy 
 - Since `fourier-grx` v4.4.43, a host heartbeat timeout also switches to this task (previously only the hardware emergency stop and the all-actuator timeout triggered it).
 - `fourier-grx` v4.4.71: this task's log now **distinguishes the trigger**. Previously every cause logged "Emergency stop detected"; reasons are now derived from `flag_emergent_stop` and `flag_host_heartbeat_timeout` (joined with " and " when both hold, reported as a manual activation when neither does). Since `flag_emergent_stop` is shared by the ioboard stop button and the all-actuator communication timeout, `flag_all_actuator_timeout` is consulted too: when set it reports "Emergency stop or all-actuator communication timeout", otherwise "Emergency stop (ioboard button)". The same release fixes this page's stale "≥ 50 consecutive control cycles" wording — it is 1.0 s, with the cycle count derived from the control period (200 cycles at T2's 200 Hz).
 - `fourier-grx` v4.4.73: the high-damping task clears velocity and effort targets on both the component and standalone control paths, preventing stale feedforward commands from surviving a task switch.
+- `fourier-grx` v4.4.95: adds per-actuator communication timeout protection. Any actuator timing out for 0.2 s sets `flag_emergent_stop` and switches to this task; a partial loss latches `flag_robot_actuator_timeout`, which must be released with `clear_flag_robot_actuator_timeout` or the clear-fault task (TID 34) after the actuators recover. A simultaneous loss of all actuators for ≥ 1.0 s still follows the original all-actuator path. The activation log now checks `flag_actuator_timeout` first and reports "Actuator communication timeout" instead of sharing the all-actuator / e-stop-button wording.

@@ -141,7 +141,7 @@ has_toc: true
 
 🦿 **M4L 关节轨迹回放（TID 4700–4704）**
 
-- 新增轨迹回放任务：4700 PD、4701 PD + 速度前馈、4702 助力 PD、4703 助力 DT、4704 规划器（只预览参考轨迹、不驱动关节）。
+- 新增轨迹回放任务（详见[关节轨迹回放](/fourier-grx-M4/docs/tasks/trajectory_playback)）：4700 PD、4701 PD + 速度前馈、4702 助力 PD、4703 助力 DT、4704 规划器（只预览参考轨迹、不驱动关节）。
 - 支持 `fourier-grx-gait` v1 JSON、CSV、NPZ；轨迹目录按 JSON → NPZ → CSV、文件名排序生成播放列表，运行中通过 `virtual_panel_command_picker_1` 切换。
 - 4702 用 `param_3` 在 buttery→soft PD 档之间插值；4703 用同一参数缩放回放速度（0.5–1.0×），`switch_2` 开启基于髋力矩/重力的自动助力。
 - 4704 规划器复用 4700 的文件/播放列表/暂停停止语义，只通过 `rehab.reference_joint_position/velocity`、`reference_joint_position_max/min` 和 `motion_ratio` 上报参考轨迹与包络，不使能执行器、不写关节目标。

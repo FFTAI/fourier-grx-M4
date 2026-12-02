@@ -67,6 +67,11 @@ Common task command examples for M4L robots:
 | [TASK_ROTARY_JOINT_PLANNER_KNEE_RESTRICTION_FORWARD_WALK_HIGH_LIFT_ASSIST_ADJUST_DT](/fourier-grx-M4/docs/en/tasks/planner) | 4509 | M4L | Knee-restricted high-lift dt assist Planner (reference only, no joint output) |
 | [TASK_ROTARY_JOINT_PLANNER_KNEE_RESTRICTION_FORWARD_WALK_HARMONIC_ASSIST_ADJUST_PD](/fourier-grx-M4/docs/en/tasks/planner) | 4510 | M4L | Knee-restricted harmonic PD assist Planner (reference only, no joint output) |
 | [TASK_ROTARY_JOINT_PLANNER_KNEE_RESTRICTION_FORWARD_WALK_HARMONIC_ASSIST_ADJUST_DT](/fourier-grx-M4/docs/en/tasks/planner) | 4511 | M4L | Knee-restricted harmonic dt assist Planner (reference only, no joint output) |
+| [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_PD](/fourier-grx-M4/docs/en/tasks/trajectory_playback) | 4700 | M4L | Joint trajectory playback (PD; playlist, added in v4.4.96) |
+| [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_PD_FF](/fourier-grx-M4/docs/en/tasks/trajectory_playback) | 4701 | M4L | Joint trajectory playback + velocity feedforward (effective only on M4LT2 FSA v3) |
+| [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_ASSIST_PD](/fourier-grx-M4/docs/en/tasks/trajectory_playback) | 4702 | M4L | Joint trajectory playback, assist (PD mode; `param_3` interpolates PD gains) |
+| [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_ASSIST_DT](/fourier-grx-M4/docs/en/tasks/trajectory_playback) | 4703 | M4L | Joint trajectory playback, assist (dt mode; `param_3` scales playback speed) |
+| [TASK_ROTARY_JOINT_PLANNER_TRAJECTORY_PLAYBACK](/fourier-grx-M4/docs/en/tasks/trajectory_playback) | 4704 | M4L | Trajectory playback Planner (reference only, no joint output) |
 | TASK_ROTARY_JOINT_MARK_TIME                       | 4130             | M4L               | Passive marching in place (4112 before v4.4.69)                           |
 | TASK_ROTARY_JOINT_MARK_TIME_ASSIST_ADJUST_PD      | 4117             | M4L               | Assisted marching in place (adjust PD parameters)                         |
 | TASK_ROTARY_JOINT_MARK_TIME_ASSIST_ADJUST_DT      | 4119             | M4L               | Assisted marching in place (adjust dt parameters)                         |
@@ -176,6 +181,10 @@ The pages below are the primary task descriptions organized in this repository a
 ### Planner
 
 - [Planner](/fourier-grx-M4/docs/en/tasks/planner)
+
+### Trajectory Playback
+
+- [Joint Trajectory Playback (4700–4704)](/fourier-grx-M4/docs/en/tasks/trajectory_playback)
 
 ### Emergency Protection Tasks
 

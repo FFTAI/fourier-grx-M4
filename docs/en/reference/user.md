@@ -64,7 +64,7 @@ Key description list:
 | Key                        | Description                        | Type        | Details                                      |
 |----------------------------|------------------------------------|-------------|----------------------------------------------|
 | `flag_actuator_installed`  | Actuator installation status       | array(bool) | Whether each actuator is installed           |
-| `flag_actuator_accessible` | Actuator accessibility status      | array(bool) | Whether each actuator is accessible via communication |
+| `flag_actuator_accessible` | Actuator accessibility status      | array(bool) | Whether each actuator is accessible via communication; false when the actuator is offline or `comm_enable=false` |
 | `flag_actuator_enables`    | Actuator enable status             | array(bool) | Whether each actuator is enabled             |
 | `flag_actuator_error`      | Actuator error status              | array(bool) | Whether each actuator has an error           |
 | `flag_actuator_timeout`    | Actuator communication timeout     | array(bool) | Whether each actuator is currently timing out |
@@ -181,6 +181,8 @@ Key description list:
 | `flag_task_pause`        | Task pause flag            | bool | 0: task not paused, 1: task paused                                                                                                                          |
 | `robot_task_state`       | Robot task state           | int  | Current robot task state (TID value). If `flag_task_command_update` in task/client is set to True, this value is updated to `robot_task_command` from task/client |
 | `robot_task_state_data`  | Robot task state data      | dict | Additional state data for the current task; content varies by task                                                                                          |
+
+> The trajectory playback tasks (4700–4704) additionally publish `trajectory_playlist`, `trajectory_playlist_count`, `trajectory_playlist_revision`, `trajectory_requested_index`, `trajectory_active_index`, `trajectory_active_file` and `trajectory_playback_error` in `robot_task_state_data`; see [Joint Trajectory Playback](/fourier-grx-M4/docs/en/tasks/trajectory_playback).
 
 #### Module State Information
 

@@ -142,7 +142,7 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 
 🦿 **M4L joint trajectory playback (TID 4700–4704)**
 
-- Adds trajectory playback tasks: 4700 PD, 4701 PD + velocity feedforward, 4702 assist PD, 4703 assist DT, and 4704 planner (previews the reference trajectory without driving the joints).
+- Adds trajectory playback tasks (see [Joint Trajectory Playback](/fourier-grx-M4/docs/en/tasks/trajectory_playback)): 4700 PD, 4701 PD + velocity feedforward, 4702 assist PD, 4703 assist DT, and 4704 planner (previews the reference trajectory without driving the joints).
 - Supports `fourier-grx-gait` v1 JSON, CSV and NPZ; the trajectory directory becomes a playlist sorted by format (JSON → NPZ → CSV) then file name, switchable at runtime with `virtual_panel_command_picker_1`.
 - 4702 interpolates PD gains between buttery and soft with `param_3`; 4703 scales playback speed (0.5–1.0×) with the same parameter, and `switch_2` enables automatic assistance based on hip torque/gravity.
 - 4704 reuses the 4700 file/playlist/pause-stop semantics and only reports the reference trajectory and envelope through `rehab.reference_joint_position/velocity`, `reference_joint_position_max/min` and `motion_ratio`; it does not enable actuators or write joint targets.

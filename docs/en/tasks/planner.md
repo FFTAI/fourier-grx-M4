@@ -12,7 +12,7 @@ nav_exclude: true
 * TOC
 {:toc}
 
-The Planner is an auxiliary task for trajectory-tracking tasks. It generates joint motion trajectory sequences for display on the host computer along with possible trajectory generation results. Planner tasks use a lightweight activation/deactivation path rather than the executing task's full motion activation flow, so the robot itself does not execute trajectory-tracking motion. Planner 4704 reuses executing task 4700's trajectory loading and playlist flow but likewise skips actuator enabling and robot joint writes on activation.
+The Planner is an auxiliary task for trajectory-tracking tasks. It generates joint motion trajectory sequences for display on the host computer along with possible trajectory generation results. Planner tasks use a lightweight activation/deactivation path rather than the executing task's full motion activation flow, so the robot itself does not execute trajectory-tracking motion. Planner 4704 reuses executing task 4700's trajectory loading and playlist flow (see [Joint Trajectory Playback](/fourier-grx-M4/docs/en/tasks/trajectory_playback)) but likewise skips actuator enabling and robot joint writes on activation.
 
 > ⚠️ **Note**: before using the Planner, run Servo Off (TID=36) to make sure the device is de-energized, to avoid accidental injury.
 >

@@ -12,6 +12,16 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.83 (2026-12-02)
+
+**Documentation Update**
+
+- 🆕 **New task page**: adds the Chinese/English [Joint Trajectory Playback](/fourier-grx-M4/docs/en/tasks/trajectory_playback) page covering 4700–4704 task info, JSON / CSV / NPZ formats, playlist switching and state fields, assist modes, the 4704 Planner and safety behavior; the task table and task index are updated accordingly
+- 🛡 **Protection docs**: [Velocity & Position Protection](/fourier-grx-M4/docs/en/reference/protection) now documents per-actuator 0.2 s communication timeout protection, latching and clearing, telemetry fields, and the Planner / trajectory-playback protection envelope; [High-Damping Protection](/fourier-grx-M4/docs/en/tasks/emergency_stop_high_damping) adds the partial actuator-loss trigger and activation-log wording
+- 🗂️ **Resources and API**: [Resource Files](/fourier-grx-M4/docs/en/reference/resource_file) documents the `trajectory/` directory; the [User API](/fourier-grx-M4/docs/en/reference/user) documents the offline semantics of `flag_actuator_accessible` and the trajectory playback state fields
+- 📝 **Calibration update logs**: the prismatic and rotary auto-calibration pages note the v4.4.94 protection-window change to "hardware limits ∪ current measured position ± margin"
+- ✅ All **11** documentation/example safe tests and the release-table consistency check pass
+
 ### v1.2.82 (2026-12-02)
 
 **Release**
