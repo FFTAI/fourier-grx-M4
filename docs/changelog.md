@@ -15,7 +15,7 @@ has_toc: true
 
 **文档更新**
 
-- 🆕 **新增任务页**：中英文[关节轨迹回放](/fourier-grx-M4/docs/tasks/trajectory_playback)，覆盖 4700–4704 的任务信息、JSON / CSV / NPZ 轨迹格式、播放列表切换与状态字段、助力模式、4704 规划器和安全行为；任务总表与任务文档索引同步登记
+- 🆕 **新增任务页**：中英文[关节轨迹回放](/fourier-grx-M4/docs/tasks/trajectory_playback)，覆盖 4700–4704 的任务信息、JSON / CSV / NPZ 轨迹格式、播放列表切换与状态字段、助力模式、4704 规划器和安全行为；任务总表、任务文档索引和侧边栏「轨迹回放」分组同步登记
 - 🛡 **保护文档补齐**：[速度保护与位置保护](/fourier-grx-M4/docs/reference/protection)新增逐执行器 0.2 s 通信超时保护、锁存与清错流程、遥测字段，并补充规划器 / 轨迹回放的保护包络；[高阻尼保护](/fourier-grx-M4/docs/tasks/emergency_stop_high_damping)增加部分执行器掉线触发条件与激活日志说明
 - 🗂️ **资源与接口**：[资源文件](/fourier-grx-M4/docs/reference/resource_file)补充 `trajectory/` 目录约定；[User 接口](/fourier-grx-M4/docs/reference/user)补充 `flag_actuator_accessible` 离线语义和轨迹回放状态字段
 - 📝 **标定更新日志**：直线与旋转关节自动校准页补充 v4.4.94 保护窗口改为「硬件限位 ∪ 当前实测位置 ± 裕量」的说明
