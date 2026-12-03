@@ -137,7 +137,7 @@ fourier-grx update 4.4.53-prerelease
 
 - **Network requirements**: the update process requires access to the Fourier package server; make sure the network connection is working.
 
-- **Permission requirements**: the installation step requires `sudo` privileges; the system will prompt for a password.
+- **Permission requirements**: only system-level steps such as installing the `dpkg` package need `sudo`, and `fourier-grx update` prompts for the password itself when it runs `dpkg`. Do not put `sudo` in front of the whole `fourier-grx` management command: run `install`, `config`, `list`, and the rest as the logged-in user — see [Avoid Running fourier-grx Management Commands with sudo](/fourier-grx-M4/docs/en/faq/install#avoid-running-fourier-grx-management-commands-with-sudo) for why.
 
 ---
 

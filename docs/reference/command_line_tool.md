@@ -136,7 +136,7 @@ fourier-grx update 4.4.53-prerelease
 
 - **网络要求**：更新过程需要访问 Fourier 软件包服务器，请确保网络连接正常。
 
-- **权限要求**：安装步骤需要 `sudo` 权限，系统会提示输入密码。
+- **权限要求**：只有系统层面的步骤（安装 `dpkg` 包、`apt`、`nmcli` 等）需要 `sudo`，`fourier-grx update` 在执行 `dpkg` 时自行提示输入密码；不要对 `fourier-grx` 整个管理命令加 `sudo`，`install`、`config`、`list` 等都以登录用户运行，原因见[避免使用 sudo 运行 fourier-grx 管理命令](/fourier-grx-M4/docs/faq/install#避免使用-sudo-运行-fourier-grx-管理命令)。
 
 ---
 

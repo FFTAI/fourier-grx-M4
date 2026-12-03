@@ -12,6 +12,14 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.86 (2026-12-03)
+
+**Documentation Update**
+
+- 🛠 **Installation and update troubleshooting**: the Chinese/English [Installation Issues](/fourier-grx-M4/docs/en/faq/install) pages add three entries — SSH disconnecting during installation or update, the update reporting success while the robot still runs the old version, and avoiding `sudo` for `fourier-grx` management commands — and the FAQ category navigation is updated to match; the English page now also covers the Chinese-only "cannot resolve the domain name when downloading firmware" entry
+- 🚀 **Startup error quick reference**: the Chinese/English [Initialization Issues](/fourier-grx-M4/docs/en/faq/initialize) pages add a "Startup error quick reference" section and register it in the FAQ category navigation
+- ⏱ **4210 duration correction**: the [usage guide](/fourier-grx-M4/docs/en/usage/calibrate) now states that the movement phase of prismatic-joint auto calibration (TID 4210) lasts up to approximately 120 s instead of about 20 s, finishing earlier once all joints meet the arrival criteria, matching the 120 s motion period in the task implementation
+
 ### v1.2.85 (2026-12-03)
 
 **Documentation Update**

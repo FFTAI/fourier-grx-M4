@@ -36,7 +36,7 @@ nav_exclude: true
 
 | Step | Task Name | TID | Description |
 |------|-----------|-----|-------------|
-| 1 | Auto Calibrate (Prismatic Joints) | 4210 | Leg length contracts to minimum then resets to zero; takes ~20 s |
+| 1 | Auto Calibrate (Prismatic Joints) | 4210 | Leg length contracts to minimum then resets to zero; the movement phase lasts up to approximately 120 s and can finish earlier once all joints meet the arrival criteria |
 | 2 | Auto Calibrate (Rotary Joints) | 4120 | Boundary detection → power-off drop → zero-point write; takes ~60 s |
 
 ## Calibration Task Reference
