@@ -34,7 +34,7 @@ Task Parameters:
 | `param_3` | Final actual ground-clearance target | 10 cm | Unit: cm, accepted range 5–25 cm; ≤0 or unsent keeps the current value. The generator solves the raw target so the smoothed actual peak lands within ±5 mm of the goal |
 | `param_6` | Base height | — | No effect on this task; base height is computed from the knee restriction angle and leg lengths |
 | `param_7` | Original DSP foot-lift height | 0.10 m | Applies before compensation and differs from the final ground-clearance target on `param_3` |
-| `param_8` | Double-support ratio | 0.2 | DSP generation parameter |
+| `param_8` | Double-support ratio | 0.2 | Valid range [0.0, 0.3]: an explicit 0.0 produces a trajectory with zero double support (single support only); values above 0.3 are clipped to 0.3; negative values (including -1) restore the default 0.2; if the field has never been sent since controller startup, the default 0.2 also applies; omitting it afterwards does not reset an already-latched value; DSP generation parameter |
 | `param_9` | Torque-protection limit | Disabled | Requires `switch_1` to enable protection |
 | Left knee restriction angle | `grx.virtual_user_knee_restriction_left` | 0.0 rad | The larger of the left/right inputs becomes the common minimum flexion reference for both knees; 0.0 means no restriction |
 | Right knee restriction angle | `grx.virtual_user_knee_restriction_right` | 0.0 rad | The larger of the left/right inputs becomes the common minimum flexion reference for both knees; 0.0 means no restriction |

@@ -34,7 +34,7 @@ Task Parameters:
 | `param_4` | Assist ratio | 0 | Range [0.0, 1.0]; 0 = buttery, 1 = soft; latched during startup |
 | `param_6` | Base height | — | No effect; computed from the restriction and leg lengths |
 | `param_7` | Original DSP foot-lift height | 0.10 m | Applies before high-lift compensation |
-| `param_8` | Double-support ratio | 0.2 | DSP generation parameter |
+| `param_8` | Double-support ratio | 0.2 | Valid range [0.0, 0.3]: an explicit 0.0 produces a trajectory with zero double support (single support only); values above 0.3 are clipped to 0.3; negative values (including -1) restore the default 0.2; if the field has never been sent since controller startup, the default 0.2 also applies; omitting it afterwards does not reset an already-latched value; DSP generation parameter |
 | Left knee restriction angle | `grx.virtual_user_knee_restriction_left` | 0.0 rad | The larger left/right value is used; 0.0 means no restriction |
 | Right knee restriction angle | `grx.virtual_user_knee_restriction_right` | 0.0 rad | The larger left/right value is used; 0.0 means no restriction |
 

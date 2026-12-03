@@ -36,7 +36,7 @@ Panel parameters reuse the passive version's step length / velocity / lift targe
 | `param_4` | Assist ratio | 0 | Range [0.0, 1.0]; unsent is treated as 0. 0 = 0.5× slowest playback, 1 = 1.0× |
 | `param_6` | Base height | Automatic | Same as normal forward walk |
 | `param_7` | Original DSP foot-lift height | 0.10 m | Applies before compensation and differs from the final ground-clearance target on `param_3` |
-| `param_8` | Double-support ratio | 0.2 | DSP generation parameter |
+| `param_8` | Double-support ratio | 0.2 | Valid range [0.0, 0.3]: an explicit 0.0 produces a trajectory with zero double support (single support only); values above 0.3 are clipped to 0.3; negative values (including -1) restore the default 0.2; if the field has never been sent since controller startup, the default 0.2 also applies; omitting it afterwards does not reset an already-latched value; DSP generation parameter |
 | `switch_1` | Automatic assist | Disabled | Adjusts the assist ratio from measured hip torque; `param_4` no longer applies when enabled (same as 4118) |
 
 `lift_peak_phase` and `lift_smooth_time` are algorithm-development parameters controlling the peak phase within swing and final hip / knee smoothing time; they are not exposed through the panel.
