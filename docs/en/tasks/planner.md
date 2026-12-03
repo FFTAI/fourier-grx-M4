@@ -83,7 +83,7 @@ The three panel levels (`param_1` hip swing amplitude, `param_2` knee extension 
 | :--- | :--- |
 | `rehab.reference_joint_position_max`<br>`rehab.reference_joint_position_min` | Trajectory extremes per joint over the cyclic segment (start/end transitions excluded), in rad, URDF frame (hip flexion is negative).<br>**Order: [hip_L, knee_L, hip_R, knee_R]**, per joint; the two legs are in opposite phase, so take the union of both legs yourself to show the full hip range |
 | `rehab.reference_joint_position`<br>`rehab.reference_joint_velocity` | Reference position / velocity at the current tick (the Planner does not drive the joints, but this value still advances with time) |
-| `rehab.gait_name` | Current coefficient-table key (e.g. `m4_5x4_land_3`), traceable back to the m4 source table; empty string after deactivation |
+| `rehab.gait_name` | Coefficient-table key for the current panel levels (e.g. `m4_5x4_land_3`); original provenance is recorded in the entry's `source.table`; empty string after deactivation |
 | `rehab.gait_amplitude_level` | Current `param_1` value (1–4) |
 | `rehab.gait_knee_restriction_deg` | Current `param_2` value (0 / 5 / 10 / 15°) |
 | `rehab.gait_speed_level` | Current `param_3` value (1–6) |
@@ -94,12 +94,12 @@ Hip and knee envelopes per level (union of both legs, degrees; each cell is "hip
 
 | Knee restriction | Amplitude 1 | Amplitude 2 | Amplitude 3 | Amplitude 4 | Knee swing peak |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 (0°) | −20.1 … +10.0 | −23.0 … +13.1 | −25.0 … +15.1 | −30.0 … +15.1 | 53.0 / 55.0 |
-| 2 (5°) | −25.0 … +5.0 | −26.5 … +8.1 | −27.5 … +10.1 | −30.0 … +10.1 | 53.0 / 55.0 |
-| 3 (10°) | −30.0 … 0.0 | −30.0 … +3.1 | −30.0 … +5.1 | −30.0 … +5.1 | 53.0 / 55.0 |
-| 4 (15°) | −30.0 … 0.0 | −30.0 … 0.0 | −30.0 … +0.1 | −30.0 … +0.1 | 53.0 / 55.0 |
+| 1 (0°) | −23.0 … +13.1 | −25.0 … +15.1 | −27.5 … +15.1 | −30.0 … +15.1 | 55.0 |
+| 2 (5°) | −26.5 … +8.1 | −27.5 … +10.1 | −28.7 … +10.1 | −30.0 … +10.1 | 55.0 |
+| 3 (10°) | −30.0 … +3.1 | −30.0 … +5.1 | −30.0 … +5.1 | −30.0 … +5.1 | 55.0 |
+| 4 (15°) | −30.0 … −1.9 | −30.0 … +0.1 | −30.0 … +0.1 | −30.0 … +0.1 | 55.0 |
 
-The knee **extension floor** equals the restriction level of that row (0 / 5 / 10 / 15°); the knee swing peak is 53.0 for amplitude level 1 and 55.0 for levels 2–4.
+The knee **extension floor** equals the restriction level of that row (0 / 5 / 10 / 15°); the knee swing peak is approximately 55.0° at every hip amplitude level.
 
 > 📌 The hip forward-swing peak is capped at 30° (−30° in the URDF frame) in the source data tables: the larger the knee restriction, the further forward the whole hip curve sits, and at levels 3 and 4 the top of the curve is clipped flat, so **the angular range of the amplitude levels converges**. What remains distinguishable is the curve shape (swing timing and peak position). If the host needs the amplitude levels to be visually obvious, pair them with knee restriction levels 1 or 2.
 
