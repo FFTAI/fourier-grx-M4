@@ -254,6 +254,9 @@ Key description list:
 | `clear_flag_robot_velocity_protection` | Clear velocity protection flag     | bool | 0: do not clear, 1: clear  |
 | `clear_flag_robot_position_protection` | Clear position protection flag     | bool | 0: do not clear, 1: clear  |
 | `clear_flag_robot_actuator_timeout` | Clear actuator communication timeout flag | bool | 0: do not clear, 1: clear  |
+| `clear_flag_robot_calibration` | Debug only: clear the robot calibration flag | bool | 0: do not clear, 1: clear; effective only with `debug.allow_clear_flag_calibration=true`, otherwise ignored |
+
+> ⚠️ `clear_flag_robot_calibration` is only for debugging the uncalibrated state. **It clears only `flag_robot_calibration`; it does not change `Joint.home_position` or the per-leg calibration flags.** It neither recalibrates nor restores a zero point and must not be used as a normal fault-clearing operation.
 
 ### task/client Interface Protocol (Command Information)
 

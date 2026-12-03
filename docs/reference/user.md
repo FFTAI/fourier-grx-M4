@@ -253,6 +253,9 @@ key 说明列表：
 | `clear_flag_robot_velocity_protection` | 清除速度保护标志 | bool | 0: 不清除，1: 清除 |
 | `clear_flag_robot_position_protection` | 清除位置保护标志 | bool | 0: 不清除，1: 清除 |
 | `clear_flag_robot_actuator_timeout` | 清除执行器通信超时标志 | bool | 0: 不清除，1: 清除 |
+| `clear_flag_robot_calibration` | 调试用：清除机器人校准标志 | bool | 0: 不清除，1: 清除；仅在 `debug.allow_clear_flag_calibration=true` 时生效，默认忽略 |
+
+> ⚠️ `clear_flag_robot_calibration` 仅用于调试未校准状态，**只清除 `flag_robot_calibration`，不修改 `Joint.home_position`，也不清除左右腿单独校准标志**。它不会重新校准或恢复零点，不能作为正常清错流程使用。
 
 ### task/client 接口协议 (指令信息)
 

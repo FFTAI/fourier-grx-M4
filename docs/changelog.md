@@ -11,6 +11,19 @@ has_toc: true
 
 ## 2026 年 12 月
 
+### v1.2.84 (2026-12-03)
+
+**发布**
+
+- `fourier-grx` **v4.4.97 内测构建（非正式发布）**：`fourier-grx-4.4.97-linux-arm64-cpu-m4l-blaze.deb`（2026-12-03 构建，分支 `m4-lfs`，包内 `X-Commit` 为 `877e38584f4b-clean`、`X-Release-Class` 为 `beta`、`X-Variant` 为 `linux-arm64-cpu-m4l-blaze`），安装方式 `fourier-grx update`（读发布索引）或 `fourier-grx update 4.4.97`，sha256 `f9966b3de2862d54f093a82d6d1363c35ead904ab257b167232abc5145ca837b`
+- Harmonic 髋幅度档重映射：新 1 / 2 / 4 档使用原 2 / 3 / 4 档，新 3 档为原 3 / 4 档 Fourier 系数等权平均；`gait_name` 的 `land_N` 表示当前面板档，实际来源见 `source.table`
+- DSP 前向行走的 `param_8` 支持显式 `0.0` 零双支撑；未设置哨兵改为 `-1`，负值与 NaN / ±Inf 恢复默认 `0.2`；Web 调试页同步参数提示
+- 4203 直线关节 SetHome 在执行器仍使能时拒绝写入并切回 IDLE，不自动下电，4210 组合流程不变；新增默认关闭的校准标志调试清除入口与未校准限幅开关
+- 修复不支持机器人类型时任务基类错误日志可能抛 `TypeError` 的问题
+- 主仓 **289 项**、文档 / 示例 **11 项**安全测试全部通过；Ubuntu 22.04 Docker 构建，包内 `libstdc++` 最高依赖 `GLIBC_2.34`、`libgcc_s` 最高 `GLIBC_2.35`
+- [固件版本表](/fourier-grx-M4/docs/release/fourier-grx)新增 4.4.97 行与更新内容小节（内测构建 · 支持中），当前正式版本仍为 **4.4.78**
+- ⚠️ 本版未做真机运动或校准写入验证；新 Harmonic 档位、零双支撑和校准保护仍需真机验证
+
 ### v1.2.83 (2026-12-02)
 
 **文档更新**

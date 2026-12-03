@@ -65,6 +65,7 @@ run_type="custom"
 | debug: print_joint_urdf_position_state        | 是否打印 关节 对应 URDF 文件位姿位置状态信息 | boolean | false | true, false | 是     |
 | debug: print_peripheral_virtual_joystick      | 是否打印 外设 虚拟摇杆状态信息           | boolean | false | true, false | 是     |
 | debug: print_peripheral_virtual_teleoperation | 是否打印 外设 虚拟遥操作状态信息          | boolean | false | true, false | 是     |
+| debug: allow_clear_flag_calibration           | 是否允许 `clear_flag_robot_calibration` 清除机器人校准标志 | boolean | false | true, false | 仅调试 |
 
 ### 子功能模块相关
 

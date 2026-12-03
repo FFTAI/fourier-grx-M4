@@ -26,6 +26,7 @@ nav_exclude: true
 
 | Release Date | Version | Download | Release Notes | Release Type | Support |
 |--------------|---------|----------|---------------|--------------|---------|
+| 2026-12-03 | 4.4.97 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.97-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4497) | Internal build | ✅ Active |
 | 2026-12-02 | 4.4.96 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.96-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4496) | Internal build | ✅ Active |
 | 2026-12-02 | 4.4.95 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.95-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4495) | Internal build | ✅ Active |
 | 2026-12-01 | 4.4.94 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.94-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4494) | Internal build | ✅ Active |
@@ -133,6 +134,43 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 ---
 
 ## Release Notes
+
+### 4.4.97
+
+> ⚠️ Release class: **internal build (blaze channel), not an official release** &nbsp;·&nbsp; Support: **Active**. The latest official release at publication time remains 4.4.78, still under long-term support.
+
+> 📅 2026-12-03 &nbsp;·&nbsp; Platform: `linux/arm64`
+
+🎛 **Harmonic hip-amplitude level remapping**
+
+- The hip-amplitude levels of 4131 and its feedforward / assist / knee-restricted / planner variants are remapped: new levels **1 / 2 / 4** use old levels **2 / 3 / 4**, and new level **3** is the equal-weight average of the old level 3 / 4 Fourier coefficients; old level 1 is no longer used.
+- With 0° knee restriction, the four levels have hip spans of approximately **36.1° / 40.1° / 42.6° / 45.1°**, resolving the nearly identical hip ranges of the old levels 3 and 4.
+- `land_N` in `gait_name` now denotes the current panel amplitude level; the actual source table is recorded in the coefficient entry's `source.table`, with the blended level recorded as `mean(ys_gait_land_3, ys_gait_land_4)`.
+
+🦿 **DSP double-support ratio can be explicitly zero**
+
+- The valid `param_8` range is now **[0.0, 0.3]**; an explicit `0.0` generates a zero-double-support (single-support-only) trajectory instead of being treated as unset.
+- The unset sentinel is now **-1**; negative values restore the default **0.2**, and NaN / ±Inf are likewise treated as unset and restore the default.
+- The robot still latches the last valid value: omitting the field or switching tasks does not reset it; restarting the controller restores the initial sentinel. The Web debug page now includes matching parameter guidance.
+
+🛠 **Calibration safety and debug interfaces**
+
+- Prismatic SetHome (4203) refuses activation while any actuator is still enabled: it logs an error and returns to IDLE without backing up or writing `Joint.home_position`. It does not automatically run ServoOff, so the caller must power off first. The 4210 auto-calibration sequence is unaffected.
+- Adds the debug-only `robot/client.clear_flag_robot_calibration`, effective only with `debug.allow_clear_flag_calibration=true` (default false). It clears only the robot-wide calibration flag, leaving `Joint.home_position` and the per-leg calibration flags unchanged.
+- `TaskM4LBase` adds an optional uncalibrated target-limit clamp bypass, disabled by default. Tasks that do not explicitly opt in keep the previous clamping behavior, and an unknown calibration state cannot bypass the limits.
+
+🐞 **Other fixes**
+
+- Fixes a possible `TypeError` in the task-base error-log call for unsupported robot types.
+
+✅ **Validation**
+
+- All **289** main-repository safe tests and **11** documentation/example tests pass (offline configuration, mocked network, no hardware communication).
+- New regression tests cover Harmonic level mapping, zero / non-finite DSP ratios, the calibration-flag debug entry, the 4203 enable guard and task-base logging.
+- The release package is built in an Ubuntu 22.04 container, preventing dependencies on glibc newer than 2.35 from entering the package.
+- These changes have **not been validated with real motion or calibration writes on hardware**; the new Harmonic levels, zero double support and calibration guards still require hardware validation with mechanical support and an emergency stop ready.
+
+---
 
 ### 4.4.96
 

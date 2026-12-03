@@ -12,6 +12,19 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.84 (2026-12-03)
+
+**Release**
+
+- `fourier-grx` **v4.4.97 internal build (not an official release)**: `fourier-grx-4.4.97-linux-arm64-cpu-m4l-blaze.deb` (built 2026-12-03 CST, branch `m4-lfs`, package `X-Commit` = `877e38584f4b-clean`, `X-Release-Class` = `beta`, `X-Variant` = `linux-arm64-cpu-m4l-blaze`); install with `fourier-grx update` (reads the release index) or `fourier-grx update 4.4.97`, sha256 `f9966b3de2862d54f093a82d6d1363c35ead904ab257b167232abc5145ca837b`
+- Harmonic hip-amplitude levels are remapped: new levels 1 / 2 / 4 use old levels 2 / 3 / 4, and new level 3 averages the old level 3 / 4 Fourier coefficients; `land_N` in `gait_name` denotes the current panel level, with the actual source in `source.table`
+- DSP forward-walk `param_8` accepts an explicit `0.0` for zero double support; the unset sentinel is now `-1`, and negative or NaN / ±Inf values restore the default `0.2`; the Web debug page includes matching parameter guidance
+- Prismatic SetHome (4203) refuses to write and returns to IDLE while any actuator is enabled, without automatically powering off; the 4210 sequence is unchanged. Adds a default-disabled calibration-flag debug clear entry and an uncalibrated target-limit bypass
+- Fixes a possible `TypeError` in the task-base error-log call for unsupported robot types
+- All **289** main-repository and **11** documentation/example safe tests pass; built in Ubuntu 22.04 Docker, with `libstdc++` requiring at most `GLIBC_2.34` and `libgcc_s` at most `GLIBC_2.35`
+- The [firmware release table](/fourier-grx-M4/docs/en/release/fourier-grx) gains a 4.4.97 row and notes section (internal build · Active); the current official release remains **4.4.78**
+- ⚠️ No real motion or calibration writes were validated on hardware; the new Harmonic levels, zero double support and calibration guards still require hardware validation
+
 ### v1.2.83 (2026-12-02)
 
 **Documentation Update**
