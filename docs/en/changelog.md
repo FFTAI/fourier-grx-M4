@@ -12,6 +12,12 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.85 (2026-12-03)
+
+**Documentation Update**
+
+- 🛠 **Installation troubleshooting**: the Chinese/English [Installation Issues](/fourier-grx-M4/docs/en/faq/install) page now covers `fourier-grx update` failing after download and verification because another process holds the `dpkg frontend lock`: restart the system and rerun the update. The FAQ category navigation is updated, with an explicit warning not to delete dpkg lock files manually
+
 ### v1.2.84 (2026-12-03)
 
 **Release**
