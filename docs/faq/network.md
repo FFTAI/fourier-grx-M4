@@ -33,6 +33,27 @@ sudo systemctl stop rocs-wifi      # 临时关闭
 sudo systemctl disable rocs-wifi   # 永久关闭（重启后生效）
 ```
 
+## M4 上位机提示 Device Disconnected
+
+**问题**：M4 上位机提示 **Device Disconnected**，无法连接 `fourier-grx`。
+
+**排查步骤**：
+
+1. 确认机器人已开机，并在确保设备和人员安全的前提下松开红色急停按钮。
+2. 检查上位机与机器人主控电脑之间的通信线缆，确认两端插接牢固；如有松动，重新插拔。
+3. 在机器人主控电脑上确认 `fourier-grx` 控制程序已启动。未启动时执行：
+
+   ```bash
+   fourier-grx start
+   ```
+
+4. 返回 M4 上位机，点击弹窗右侧的蓝色刷新按钮重新连接。
+5. 如果仍无法连接，查看 `~/fourier-grx/log/` 下的运行日志，并将日志、机器人型号和 `fourier-grx` 版本提供给技术支持。
+
+![M4 上位机提示 Device Disconnected](/fourier-grx-M4/assets/images/m4_host_device_disconnected.png)
+
+*图 1：M4 上位机的 Device Disconnected 提示。*
+
 ## 关闭 Windows 上位机有线网 IPv6
 
 **问题**：Windows 上位机与机器人通过有线网直连并共享网络时，出现域名解析失败、通信超时或机器人运行过程中偶发卡顿。

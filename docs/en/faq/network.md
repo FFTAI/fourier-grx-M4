@@ -34,6 +34,27 @@ sudo systemctl stop rocs-wifi      # Temporarily disable
 sudo systemctl disable rocs-wifi   # Permanently disable (takes effect after reboot)
 ```
 
+## M4 Host Displays Device Disconnected
+
+**Question**: The M4 host application displays **Device Disconnected** and cannot connect to `fourier-grx`.
+
+**Troubleshooting**:
+
+1. Confirm that the robot is powered on and, when it is safe for both the equipment and nearby personnel, release the red emergency stop button.
+2. Check the communication cable between the host and the robot's main controller. Make sure both ends are secure; reconnect the cable if it is loose.
+3. On the robot's main controller, confirm that the `fourier-grx` control program is running. If it is not running, execute:
+
+   ```bash
+   fourier-grx start
+   ```
+
+4. Return to the M4 host application and click the blue refresh button on the right side of the dialog to reconnect.
+5. If the connection still fails, check the runtime logs under `~/fourier-grx/log/` and provide the logs, robot model, and `fourier-grx` version to technical support.
+
+![The M4 host application displaying Device Disconnected](/fourier-grx-M4/assets/images/m4_host_device_disconnected.png)
+
+*Figure 1: The Device Disconnected message in the M4 host application.*
+
 ## Disable IPv6 on the Windows Host's Wired Adapter
 
 **Question**: The Windows host is directly connected to the robot over Ethernet and shares its network, and domain name resolution fails, communication times out, or the robot stutters occasionally during operation.
