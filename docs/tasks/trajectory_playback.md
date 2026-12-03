@@ -66,6 +66,10 @@ JSON 的 `model.id` 为 `m4` 时会被本任务拒绝；缺少 `model` 的 JSON�
 
 > 轨迹目录、JSON 字段与 CSV / NPZ 示例的完整说明见[步态轨迹编辑器](/fourier-grx-M4/docs/examples/gait_editor)。目录内自带三条 M4L 参考轨迹（站立、40% 前向、标准前向），真机建议按 `01` → `02`（0.3–0.5×）→ `03`（0.2–0.3×）的顺序低倍速验证。
 
+文件部署推荐使用 SFTP：先上传为 `*.part`，再在同一目录 `rename` 为正式文件名；
+任务在下一次激活或 picker 变化时重新扫描。完整上传、4704 预检和执行流程见
+[通过 SFTP 部署到 M4L 控制器](/fourier-grx-M4/docs/examples/gait_editor#通过-sftp-部署到-m4l-控制器)。
+
 ## 播放列表与切换
 
 任务激活和每次 picker 切换时重新扫描目录，按 JSON → NPZ → CSV、再按文件名排序生成播放列表：

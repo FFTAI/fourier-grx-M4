@@ -67,6 +67,11 @@ A JSON with `model.id` equal to `m4` is rejected by this task; JSON without `mod
 
 > See [Gait Trajectory Editor](/fourier-grx-M4/docs/en/examples/gait_editor) for the full directory, JSON field and CSV / NPZ examples. The directory ships three M4L reference trajectories (stand, 40% forward, standard forward); on hardware, validate them at low speed in the order `01` → `02` (0.3–0.5×) → `03` (0.2–0.3×).
 
+SFTP is the recommended deployment path: upload as `*.part`, then `rename` to the final file
+name in the same directory. The task rescans on the next activation or picker change. See
+[Deploying to an M4L Controller over SFTP](/fourier-grx-M4/docs/en/examples/gait_editor#deploying-to-an-m4l-controller-over-sftp)
+for the upload, 4704 preview and execution procedure.
+
 ## Playlist and Switching
 
 The task rescans the directory on activation and on every picker change, then builds a playlist sorted by JSON → NPZ → CSV and by file name:

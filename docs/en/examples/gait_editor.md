@@ -64,6 +64,43 @@ Exported JSON uses the canonical `fourier-grx-gait` v1 format; CSV is a simplifi
 
 > ⚠️ The trajectory playback tasks live on the fourier-grx `m4-lfs` branch: M4L TIDs 4700 (PD), 4701 (PD + velocity feedforward), 4702 (assist PD), 4703 (assist DT) and 4704 (planner; reports the reference trajectory without driving the joints); there is no M4 playback task. Prefer JSON with `model.id` set to `m4l` (`model.id` `m4` is rejected; JSON without `model`, CSV, and NPZ are accepted but log a missing-model warning). M4L files can be copied to `~/fourier-grx/resource/m4l/trajectory/`. Multiple files may live in that directory; they are sorted first by format priority (JSON → NPZ → CSV) and then by file name. Changing `virtual_panel_command_picker_1` (0-based) while the task is running switches the active gait without leaving the task. The host can read `trajectory_playlist` (each entry has `index` / `file` / `suffix`), `trajectory_playlist_count`, `trajectory_playlist_revision`, `trajectory_requested_index`, `trajectory_active_index`, `trajectory_active_file`, and `trajectory_playback_error` from `robot_task_state_data` on `task/server`. See [Joint Trajectory Playback](/fourier-grx-M4/docs/en/tasks/trajectory_playback) for the full task documentation.
 
+### Deploying to an M4L Controller over SFTP
+
+SFTP is the recommended way to pre-stage exported files; the controller does not need an
+upload API. The target directory is `~/fourier-grx/resource/m4l/trajectory/`. SSH/SFTP must
+be enabled on the controller, with write permission for the uploading account and read
+permission for the control process:
+
+```text
+sftp <user>@<controller>
+cd fourier-grx/resource/m4l/trajectory
+put gait-m4l-200hz.json 04-new-gait.json.part
+rename 04-new-gait.json.part 04-new-gait.json
+```
+
+Uploading as `.part` first prevents the task from reading a partially written file: `.part`
+files are excluded from the playlist, and `rename` atomically replaces the directory entry.
+Use unique ASCII file names; a numeric prefix is recommended to control playlist ordering.
+
+After uploading:
+
+1. If the task is inactive, the next activation of 4700–4704 rescans the directory. While the
+   task is active, changing to another valid picker index triggers the rescan. Rewriting the
+   same index, re-sending the same TID, or changing the picker after stop does not rescan.
+2. To replace an existing file, leave the trajectory task (for example, switch to IDLE),
+   replace it, and re-enter. Do not overwrite the file reported as `trajectory_active_file`.
+3. Preview with planner 4704 first, with actuators disabled and the device supported. Read
+   `trajectory_playlist` to find the new index and set the picker; confirm that
+   `trajectory_active_file` is correct, `trajectory_playback_error` is absent, and
+   `rehab.reference_joint_position_max/min` match the intended range.
+4. Only then switch to 4700 (or 4701–4703), starting at low speed with no patient load. Use
+   `stop` for abnormal behavior and `TASK_SERVO_OFF` for an emergency stop.
+
+Adding or removing files changes later indices. Treat the file name as the stable trajectory
+ID and re-read the playlist after every rescan. See
+[Joint Trajectory Playback](/fourier-grx-M4/docs/en/tasks/trajectory_playback) for the full
+directory rules.
+
 - M4 JSON can be read by the generic loader `fourier_grx.tool.fi_trajectory.load_trajectory` (which allows `model.id` `m4`), but the current M4L playback task does not accept it.
 - CSV carries no `model`, `loop`, or `kind` metadata. M4 and M4L CSV files have identical column names, so the task cannot tell them apart and will play M4 CSV as an M4L trajectory using M4L limits. Use JSON when the model or loop setting matters, and do not put M4 CSV files in the M4L trajectory directory.
 - Assist modes: 4702 interpolates the PD gain set from `virtual_panel_command_param_3` (0 = buttery, 1 = soft) on activation, same-TID restart, and gait switch. 4703 scales playback speed to 0.5–1.0× with the same parameter; `virtual_panel_command_switch_2` enables automatic assistance based on hip effort versus the Pinocchio gravity term (while enabled, `param_3` no longer overrides the automatic ratio). 4703 uses the medium PD gain set.
