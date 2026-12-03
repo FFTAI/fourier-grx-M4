@@ -1640,6 +1640,42 @@ html.search-active .grx-topbar {
   gap: 16px;
 }
 
+/* Two-column normal-gait reference figures (docs/examples/gait_editor) */
+.grx-gait-ref-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+  align-items: start;
+  margin: 22px 0 18px;
+}
+
+.grx-gait-ref {
+  min-width: 0;
+  margin: 0;
+}
+
+.grx-gait-ref img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+  border: 1px solid var(--grx-border);
+  border-radius: 8px;
+}
+
+.grx-gait-ref figcaption {
+  margin-top: 8px;
+  color: var(--grx-ink-600);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 45rem) {
+  .grx-gait-ref-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .main-content .grx-card {
   display: flex;
   flex-direction: column;

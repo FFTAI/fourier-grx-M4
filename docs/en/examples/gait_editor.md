@@ -39,13 +39,16 @@ The page runs entirely in the browser. It does not require the `fourier_grx` SDK
 
 The gait editor controls four rotary joints: left/right hip and left/right knee. The two plots below show sagittal-plane joint angles during normal adult free walking (mean ± 1 SD) as a reference for shaping control points and checking trajectory shape. The horizontal axis is 0–100% of the gait cycle; stance is approximately 0–62% and swing 62–100%. Positive values indicate flexion. The thin vertical lines mark Perry's gait-phase boundaries (2%, 12%, 31%, 50%, 62%, 75%, and 87%).
 
-![Normal hip sagittal-plane motion (mean ± 1 SD)](/fourier-grx-M4/assets/images/gait-editor/normal-hip-sagittal.png)
-
-*Figure 1: Sagittal-plane hip motion (thigh relative to pelvis). The hip is flexed about 30° at initial contact, near neutral at terminal stance, and reaches about 31° of flexion in mid-to-late swing.*
-
-![Normal knee sagittal-plane motion (mean ± 1 SD)](/fourier-grx-M4/assets/images/gait-editor/normal-knee-sagittal.png)
-
-*Figure 2: Sagittal-plane knee motion. The knee is flexed about 5° at initial contact, shows a ~17° loading-response flexion wave, returns to ~10° in midstance, reaches ~60° in initial swing, and returns to ~5° at terminal swing.*
+<div class="grx-gait-ref-grid">
+  <figure class="grx-gait-ref">
+    <img src="/fourier-grx-M4/assets/images/gait-editor/normal-hip-sagittal.png" alt="Normal hip sagittal-plane motion (mean ± 1 SD)" loading="lazy" decoding="async">
+    <figcaption><em>Figure 1: Sagittal-plane hip motion (thigh relative to pelvis). The hip is flexed about 30° at initial contact, near neutral at terminal stance, and reaches about 31° of flexion in mid-to-late swing.</em></figcaption>
+  </figure>
+  <figure class="grx-gait-ref">
+    <img src="/fourier-grx-M4/assets/images/gait-editor/normal-knee-sagittal.png" alt="Normal knee sagittal-plane motion (mean ± 1 SD)" loading="lazy" decoding="async">
+    <figcaption><em>Figure 2: Sagittal-plane knee motion. The knee is flexed about 5° at initial contact, shows a ~17° loading-response flexion wave, returns to ~10° in midstance, reaches ~60° in initial swing, and returns to ~5° at terminal swing.</em></figcaption>
+  </figure>
+</div>
 
 The editor also draws these two bands as a light-purple fill behind each joint curve: the left side uses the current phase and the right side is offset by half a cycle, so one reference band covers the alternating gait. The band is sampled every 2.5% of the gait cycle. In the export frame hip flexion is negative and knee flexion is positive, so the hip band is flipped below the zero line and the knee band keeps its sign. The default forward preset is generated from these two mean curves (the dark purple lines) at 15 phases, with phase 0 at initial contact as in the reference plots, so the mean curve sits in the middle of its band. The band is a shape reference only: it does not change curves or exported data, and the `参考带 ±1 SD` chip in the card header only shows or hides it.
 

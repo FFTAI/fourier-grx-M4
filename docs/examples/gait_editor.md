@@ -38,13 +38,16 @@ has_toc: false
 
 步态编辑器控制左右髋、左右膝四个旋转关节。下面两张图给出正常成人自由行走时，髋、膝关节在矢状面内的角度变化（均值 ± 1 标准差），可作为拖动控制点、检查轨迹形状时的参考。横轴为 0–100% 步态周期，约 0–62% 为站立相（Stance），62–100% 为摆动相（Swing）；纵轴正值表示屈曲。图中细竖线为 Perry 步态分期的边界（2%、12%、31%、50%、62%、75%、87%）。
 
-![正常步态髋关节矢状面运动曲线（均值 ± 1 标准差）](/fourier-grx-M4/assets/images/gait-editor/normal-hip-sagittal.png)
-
-*图 1：髋关节矢状面运动（大腿相对骨盆）。着地时约屈曲 30°，站立末期接近中立位，摆动中后期达到约 31° 屈曲。*
-
-![正常步态膝关节矢状面运动曲线（均值 ± 1 标准差）](/fourier-grx-M4/assets/images/gait-editor/normal-knee-sagittal.png)
-
-*图 2：膝关节矢状面运动。着地时约屈曲 5°，承重反应期出现约 17° 的屈曲波，站立中期回落到约 10°，摆动初期达到约 60° 屈曲，终末摆动回到约 5°。*
+<div class="grx-gait-ref-grid">
+  <figure class="grx-gait-ref">
+    <img src="/fourier-grx-M4/assets/images/gait-editor/normal-hip-sagittal.png" alt="正常步态髋关节矢状面运动曲线（均值 ± 1 标准差）" loading="lazy" decoding="async">
+    <figcaption><em>图 1：髋关节矢状面运动（大腿相对骨盆）。着地时约屈曲 30°，站立末期接近中立位，摆动中后期达到约 31° 屈曲。</em></figcaption>
+  </figure>
+  <figure class="grx-gait-ref">
+    <img src="/fourier-grx-M4/assets/images/gait-editor/normal-knee-sagittal.png" alt="正常步态膝关节矢状面运动曲线（均值 ± 1 标准差）" loading="lazy" decoding="async">
+    <figcaption><em>图 2：膝关节矢状面运动。着地时约屈曲 5°，承重反应期出现约 17° 的屈曲波，站立中期回落到约 10°，摆动初期达到约 60° 屈曲，终末摆动回到约 5°。</em></figcaption>
+  </figure>
+</div>
 
 编辑器的每条轨迹泳道也内置了这两条参考带的浅紫色填充，直接叠加在当前编辑曲线背后：左腿取当前相位，右腿相位偏移 50%，因此同一条参考带会自动对应左右腿的交替步态。参考带按 2.5% 步态周期采样；导出帧中髋屈曲为负、膝屈曲为正，髋带已取反到零线下方，膝带保持屈曲为正。默认的“前向行走”预设就是由这两条均值曲线（深紫线）在 15 个相位上采样生成的，相位 0 对应参考图的着地时刻，因此均值曲线位于参考带中央。参考带只是形状参考，不会改变曲线或导出数据；卡片右上角的 `参考带 ±1 SD` 按钮只控制显示，不影响导出。
 
