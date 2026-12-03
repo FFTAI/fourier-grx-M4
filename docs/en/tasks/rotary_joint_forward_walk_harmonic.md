@@ -31,7 +31,7 @@ Task Description:
 - This task **commands joint angles only, not translation**: the forward travel of the base (pelvis) is not produced by the algorithm, so the actual distance covered depends on the user plus the exoskeleton as a whole. No step length is promised.
 - When the "stop motion flag" is set to true, the robot stops gradually (it finishes the current loop window, then runs a 1 s ending transition) rather than halting immediately.
 - If torque protection is triggered, the robot immediately leaves this task and switches to the idle task (`TASK_IDLE`) and sets the torque-protection flag; the task must be re-issued to continue walking.
-- 4113 shares the trajectory and panel parameters of 4131 and only adds reference velocity feedforward during execution; FSA v2 frames on P1/T1 have no velocity field, so PD feedforward is effective only on M4LT2.
+- 4113 shares the trajectory and panel parameters of 4131 and only adds reference velocity feedforward during execution; FSA v2 fast PD frames on P1/T1 have no velocity field, so the feedforward is dropped at the protocol layer. T2's FSA v3 PD frame can carry `v_radps`, but the firmware semantics and actual effect remain to be confirmed.
 
 Task Parameters:
 

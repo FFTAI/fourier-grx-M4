@@ -23,11 +23,13 @@ Applicable Models: **M4LT2**
 Task Description:
 
 - When the robot detects that the **hardware emergency stop switch** (ioboard emergency button) has been triggered, the control program automatically switches to this task.
-- Unlike direct power-off (`TASK_SERVO_OFF`), this task keeps the joints powered and controls the rotary joints in a **high-damping, zero-spring** PD mode:
-  - `kp ≈ 0` (0.001 in the implementation, which the firmware does not allow to be exactly 0): no restoring spring force; joints can be passively moved by external force.
-  - `kd = 20 (default)`: Velocity damping braking force is applied to dissipate kinetic energy and prevent limbs from dropping or swinging rapidly.
+- Unlike the disable flow (`TASK_SERVO_OFF`), while the **38 V bus remains powered and actuator commands are reachable**, this task keeps the rotary joints enabled and controls them in a **high-damping, zero-spring** PD mode:
+  - `kp ≈ 0` (0.001 in the implementation; the source comment says it cannot be exactly 0 in fourier-grx): no restoring spring force; joints can be passively moved by external force.
+  - `kd = 20 (default)`: applies velocity-damping torque to dissipate kinetic energy and helps reduce rapid limb drops or swings, without guaranteeing that dropping or movement will stop.
   - Target position tracks the current measured position every frame in real time — no snap-back effect.
-- This mode significantly reduces the risk of uncontrolled limb movement after an emergency stop, providing operators with a safer intervention window.
+- This mode reduces the risk of uncontrolled limb movement after an emergency stop and buys intervention time, but external support and an independent power-disconnect method are still required.
+
+> ⚠️ **Protection prerequisites**: task selection does not prove that an actuator received the command. A timed-out or unreachable actuator may retain its last mode and targets, and its own watchdog behavior must be confirmed separately. Non-rotary joints receive no high-damping command; their actual state depends on the previous mode and targets. If all actuators are unreachable, do not assume that any of them received a high-damping command.
 
 > ⚠️ **Note**:
 >
@@ -69,10 +71,10 @@ This task requires no additional command parameters and is triggered automatical
 
 | Feature | High-Damping Protection (4600) | Servo Off (36) |
 |---------|-------------------------------|----------------|
-| Trigger method | Hardware emergency switch, auto-triggered (M4LT2) | Gamepad logo key / User API, manual |
-| Joint power state | Remains powered, outputs damping torque | Powered off, no torque output |
-| Safety characteristic | Soft braking — limbs do not drop instantly | Robot goes limp immediately |
-| Recovery method | Manually switch to another task | Requires re-powering and task switch |
+| Trigger method | Automatically selected by M4LT2 protection paths; manual activation is not recommended | Manual via gamepad logo / User API; also automatically selected by P1 / T1 protection paths |
+| Joint power state | Only while 38 V remains powered and commands are reachable, rotary joints stay enabled and produce damping torque; non-rotary joints depend on their previous mode and targets | Disable flow; reachable actuators stop producing torque, but this is not an independent physical power disconnect |
+| Safety characteristic | Soft braking; limbs can still move or slowly fall, so external support is required | Can fall rapidly, so external support is required |
+| Recovery method | Manually switch to another task | Resolve the trigger, then re-enable and switch tasks |
 
 ## Principle Explanation
 
@@ -81,7 +83,7 @@ This task requires no additional command parameters and is triggered automatical
 High-damping protection turns the normal PD controller into a **velocity-energy dissipator centered on the current position**:
 
 1. **Trigger**: a hardware emergency stop, all-actuator communication timeout, or host heartbeat timeout sets the protection flag, and the task manager automatically switches to TID 4600 without waiting for a gait-loop boundary.
-2. **Follow measured position each frame**: `q_ref[k]=q_meas[k]`, with `Kp=0.001` because zero is not accepted and `Kd=20`. PD torque can be approximated as `τ=Kp(q_ref−q_meas)+Kd(ω_ref−ω_meas)`.
+2. **Follow measured position each frame**: `q_ref[k]=q_meas[k]`, with `Kp=0.001` (the source comment says it cannot be exactly 0 in fourier-grx) and `Kd=20`. PD torque can be approximated as `τ=Kp(q_ref−q_meas)+Kd(ω_ref−ω_meas)`.
 3. **Damping torque**: position reference equals measurement, so the position term is nearly zero. With velocity reference cleared, the main output is `τ≈−20·ω_meas`, opposing current motion. Instantaneous mechanical power `P=τ·ω≈−20·ω²≤0` dissipates joint energy instead of injecting a return-to-posture spring force.
 4. **Clear inherited output**: both component and standalone paths zero velocity and effort feedforward targets so previous-task terms cannot be added to damping torque. At zero speed, damping torque is also nearly zero; no active return to standing occurs.
 5. **Remain after release**: clearing the emergency signal does not automatically leave this mode; a later task must explicitly take control. High damping can reduce rapid flailing but has no position term for continuous static support and provides neither fall prevention nor posture recognition.

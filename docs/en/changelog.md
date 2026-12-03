@@ -12,6 +12,16 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.87 (2026-12-03)
+
+**Documentation Update**
+
+- 🧩 **New Hardware System section**: adds a Chinese/English [Hardware System](/fourier-grx-M4/docs/en/hardware) entry with four page groups — [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models), [Actuators and Transmission](/fourier-grx-M4/docs/en/hardware/actuation), [Training Parameter Differences by Model](/fourier-grx-M4/docs/en/hardware/task_parameters) and [Electrical and Safety Chain](/fourier-grx-M4/docs/en/hardware/electrical_safety) — covering model and device parameters, actuator model identifiers and transmission interfaces, how the same task's parameters differ across models, and the power, emergency-stop and protection chain
+- 🗂️ **IO Board grouped under Hardware System**: [IO Board](/fourier-grx-M4/docs/en/ioboard) and its child pages now sit under Hardware System, forming a three-level sidebar (Hardware System → IO Board → child pages) while keeping the existing URLs
+- 🔗 **Site-wide entry points**: the landing page "Popular documentation" grid and the README documentation index add a Hardware System entry after Quick Start, with the sidebar and bilingual cross-links updated
+- 🔧 **Parameter corrections**: task pages now distinguish the P1 forward-load threshold (50 J) and prismatic contact threshold (5.5 Nm), describe T2 PD feedforward consistently as a velocity field available in the v3 frame with firmware semantics/effect pending, and warn that protection commands are not guaranteed to reach unreachable actuators
+- ⚠️ **Pending hardware confirmation**: mechanical specifications, component classification and design intent remain subject to hardware-team confirmation; the pages treat only what the source code and configuration can verify as fact and do not infer whole-robot or rated values from the URDF or protection thresholds
+
 ### v1.2.86 (2026-12-03)
 
 **Documentation Update**

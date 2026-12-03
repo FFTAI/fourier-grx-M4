@@ -1,6 +1,8 @@
 {%- comment -%}
   Sidebar navigation. Chinese pages use the Chinese tree; English pages use the
-  English tree. Task and reference sections use second-level groups.
+  English tree. Task and reference sections use second-level groups. A page that
+  has its own children gets a third-level list; descendants are matched by URL
+  path because page titles are not unique.
 {%- endcomment -%}
 {% assign is_en = false %}
 {% if page.lang == 'en' or page.url contains '/docs/en' %}{% assign is_en = true %}{% endif %}
@@ -37,9 +39,13 @@
       {% endif %}
       {% assign node_active = false %}
       {% if page.url == node.url or page.parent == node.title %}{% assign node_active = true %}{% endif %}
+      {% for child in children %}
+        {% assign child_url_prefix = child.url | remove: '/index.html' | remove: '.html' | append: '/' | replace: '//', '/' %}
+        {% if page.url contains child_url_prefix %}{% assign node_active = true %}{% endif %}
+      {% endfor %}
       <li class="nav-list-item{% if node_active %} active{% endif %}">
         {% if children.size > 0 %}
-          <button class="nav-list-expander btn-reset" aria-label="{{ node.title }} submenu" aria-expanded="{% if node_active %}true{% else %}false{% endif %}">
+          <button class="nav-list-expander btn-reset" aria-label="{{ node.title }} {% if is_en %}submenu{% else %}子菜单{% endif %}" aria-expanded="{% if node_active %}true{% else %}false{% endif %}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
           </button>
         {% endif %}
@@ -64,8 +70,40 @@
           {% else %}
             <ul class="nav-list">
               {% for child in children %}
-                <li class="nav-list-item{% if page.url == child.url %} active{% endif %}">
+                {% assign child_url_prefix = child.url | remove: '/index.html' | remove: '.html' | append: '/' | replace: '//', '/' %}
+                {% if is_en %}
+                  {% assign grandchildren = site.html_pages
+                    | where_exp: "item", "item.title != nil"
+                    | where: "parent", child.title
+                    | where_exp: "item", "item.url contains child_url_prefix"
+                    | where_exp: "item", "item.url contains '/docs/en/'"
+                    | sort: "nav_order" %}
+                {% else %}
+                  {% assign grandchildren = site.html_pages
+                    | where_exp: "item", "item.title != nil"
+                    | where: "parent", child.title
+                    | where_exp: "item", "item.url contains child_url_prefix"
+                    | where_exp: "item", "item.nav_exclude != true"
+                    | sort: "nav_order" %}
+                {% endif %}
+                {% assign child_active = false %}
+                {% if page.url == child.url or page.url contains child_url_prefix %}{% assign child_active = true %}{% endif %}
+                <li class="nav-list-item{% if child_active %} active{% endif %}">
+                  {% if grandchildren.size > 0 %}
+                    <button class="nav-list-expander btn-reset" aria-label="{{ child.title }} {% if is_en %}submenu{% else %}子菜单{% endif %}" aria-expanded="{% if child_active %}true{% else %}false{% endif %}">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+                    </button>
+                  {% endif %}
                   <a href="{{ child.url | relative_url }}" class="nav-list-link{% if page.url == child.url %} active{% endif %}"{% if page.url == child.url %} aria-current="page"{% endif %}>{{ child.title }}</a>
+                  {% if grandchildren.size > 0 %}
+                    <ul class="nav-list">
+                      {% for grandchild in grandchildren %}
+                        <li class="nav-list-item{% if page.url == grandchild.url %} active{% endif %}">
+                          <a href="{{ grandchild.url | relative_url }}" class="nav-list-link{% if page.url == grandchild.url %} active{% endif %}"{% if page.url == grandchild.url %} aria-current="page"{% endif %}>{{ grandchild.title }}</a>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
                 </li>
               {% endfor %}
             </ul>

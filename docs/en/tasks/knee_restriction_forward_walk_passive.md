@@ -111,7 +111,7 @@ This task adds **knee-restriction geometry preprocessing** before normal DSP for
 2. **Base-height calculation**: `α=atan2(L_s·sinθ,L_t+L_s·cosθ)`, `β=θ−α`, and `h=L_t·cosα+L_s·cosβ` produce the DSP base-height input. Larger `θ` generally lowers geometric standing height, which is why `param_6` cannot independently override base height here.
 3. **DSP generation**: `T_dsp=r·T_step` and `T_ssp=T_step−T_dsp` allocate support phases. SSP COM motion follows `ẍ=(g/h)x`; DSP holds both feet while Hermite interpolation transfers the COM, and the swing foot follows a half-cosine lift.
 4. **Restriction after IK**: foot/COM geometry is converted to URDF joint angles before `q_knee←max(q_knee,θ)`. Low-pass smoothing and final position differentiation follow, so reported envelopes include restriction and post-processing rather than the original unrestricted DSP curve.
-5. **Execution and load adjustment**: start/loop/end playback and outer EMA smoothing match normal forward walking. Positive mechanical energy above 30 J ramps PD toward hard. Torque and tracking error affect control and protection but never recompute `θ` online.
+5. **Execution and load adjustment**: start/loop/end playback and outer EMA smoothing match normal forward walking. Positive mechanical energy above the model-specific threshold (50 J on P1, 30 J on T1 / T2) ramps PD toward hard. Torque and tracking error affect control and protection but never recompute `θ` online.
 
 ### Rehabilitation and Clinical Use
 

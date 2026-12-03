@@ -111,9 +111,7 @@ run_type="custom"
 
 > ℹ️ **机器人型号说明**
 >
-> - **M4LT2**：最新机型，搭载 **2.5 代 FSA 执行器**。
-> - **M4LT1**：搭载 **2.0 代 FSA 执行器**。
-> - **M4LP1**：搭载旧版 **1.0 代 FSA 执行器**，通过软件升级适配 2.0 代接口。
+> 机器人型号必须按实机选择。执行器型号、协议、控制周期和保护行为见 [机型与设备参数](/fourier-grx-M4/docs/hardware/models)。
 
 ### 传感器相关
 
@@ -127,11 +125,13 @@ run_type="custom"
 
 | 配置项             | 说明       | 数据类型   | 默认值        | 可选项 | 用户可修改 |
 |-----------------|----------|--------|------------|-----|-------|
-| fi_fsa: version | FSA 库版本号 | string | "v2_async" |     | 否     |
+| fi_fsa: version | FSA 库版本号 | string | 按机型：P1 / T1 "v2_async"，T2 "v3_async" | "v2_async", "v3_async" | 否     |
+
+> ℹ️ `fi_fsa.version` 必须与实机执行器协议匹配，切换机型时不要沿用其他机型的值。机型与协议的对应关系见 [机型与设备参数](/fourier-grx-M4/docs/hardware/models)。
 
 ### IO 板相关
 
-IO 板（IOBoard）用于读取机器人电池状态和急停按钮信号，M4LP1 和 M4LT1 均配备 IO 板。硬件接口、UDP 指令和 Python 调用见 [IO Board 文档](/fourier-grx-M4/docs/ioboard)；本节只列出 M4 SDK 侧的 `fi_ioboard` 配置项。
+IO 板（IOBoard）用于读取机器人电池状态和急停按钮信号。SDK 通过启动配置中的 `fi_ioboard` 段加载对应驱动，当前 P1、T1、T2 的实机运行配置均声明了该段（离线与纯客户端配置除外）；实际装配、接口与急停链路以对应机型的规格书和实机为准，机型差异见 [机型与设备参数](/fourier-grx-M4/docs/hardware/models)。硬件接口、UDP 指令和 Python 调用见 [IO Board 文档](/fourier-grx-M4/docs/ioboard)；本节只列出 M4 SDK 侧的 `fi_ioboard` 配置项。
 
 | 配置项                                | 说明              | 数据类型   | 默认值        | 可选项 | 用户可修改 |
 |------------------------------------|-----------------|--------|------------|-----|-------|

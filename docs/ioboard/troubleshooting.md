@@ -51,12 +51,9 @@ has_toc: true
 
 ## 按下急停按键后 38V 没有断开
 
-v1.0.0.3 起急停按键为只读上报，固件不再直接切断 38V 继电器。需要断电时：
+按 IO Board 版本说明，v1.0.0.3 起急停按键为只读上报，固件不再直接切断 38V 继电器；版本说明中的关机方式为发送 `TURN_OFF_SYSTEM` 或按电源按键。
 
-- 发送 `TURN_OFF_SYSTEM`；
-- 或按电源按键关机。
-
-依赖“急停即断电”的系统需要在 `fourier-grx` 侧处理 `emergency_state`，或继续使用 v1.0.0.2。
+实际继电器驱动、板卡差异和最终断电路径以硬件原理图、设备规格书和实机为准。上述命令只说明固件状态切换，不是已独立验证的物理断电保证。需要“急停即断电”联动的系统必须依据实机设计独立的硬件断电与机械支撑流程，不能只依赖 `fourier-grx` 处理 `emergency_state`，也不应通过降级固件绕过这一问题。详见[电气与安全链路](/fourier-grx-M4/docs/hardware/electrical_safety)。
 
 ## 调用 `setRelay5VDuration` 返回 `NOT_FIND_CMD`
 

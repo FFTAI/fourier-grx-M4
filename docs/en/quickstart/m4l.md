@@ -62,9 +62,9 @@ After the control program starts, follow these steps to switch the robot into wa
    - **(Note: The robot will go limp. Make sure proper protective measures are in place to prevent damage.)**
 
 3. If the **hardware emergency stop button** (red emergency switch on the robot backpack) is pressed, M4LT2 will automatically switch to **High-Damping Protection mode** (`TASK_ROTARY_JOINT_HIGH_DAMPING`):
-   - Joints remain powered and output damping torque — **limbs will not drop instantly**;
+   - While the **38 V bus remains powered and commands are reachable**, the rotary joints stay enabled and produce damping torque. Limbs can still move or slowly fall, so external support is required; the actual state of non-rotary joints depends on the previous task;
    - High-damping mode persists until you manually switch to another task (e.g., `TASK_STAND_CONTROL`);
-   - This behavior differs from the gamepad `logo` key, which immediately cuts power (servo-off). See [High-Damping Protection Task](/fourier-grx-M4/docs/en/tasks/emergency_stop_high_damping) for details.
+   - This behavior differs from the gamepad `logo` key's disable flow. Disabling is not an independent physical power disconnect. See [High-Damping Protection Task](/fourier-grx-M4/docs/en/tasks/emergency_stop_high_damping) and [Electrical and Safety Chain](/fourier-grx-M4/docs/en/hardware/electrical_safety) for details.
 
 ---
 

@@ -67,7 +67,9 @@ During startup the firmware waits up to 5 seconds for an Ethernet link; if the l
 - Both the 5 V and 38 V relays are off after power-up. Press the power button or send `TURN_ON_SYSTEM` over UDP to power on.
 - On shutdown, the 38 V relay opens immediately and the 5 V relay opens after a 5-second delay, giving downstream systems time to shut down. The LEDs show purple during this delay.
 - The firmware reports both relay states as `relay_5v_state` and `relay_38v_state`.
-- Since v1.0.0.3, the emergency button only reports `emergency_state` and no longer cuts the 38 V relay directly. Use `TURN_OFF_SYSTEM` or the power button to power off.
+- According to the firmware notes, since v1.0.0.3 the emergency button only reports `emergency_state` and no longer cuts the 38 V relay directly. The documented shutdown methods are `TURN_OFF_SYSTEM` and the power button.
+
+> ⚠️ These relay behaviors come from the IO Board release notes. The actual relay driver, board revision, and final disconnect path must be confirmed against the hardware schematic, device specification, and physical robot. `TURN_OFF_SYSTEM` and the power button are not independently verified guarantees of physical power disconnection. Keep an independent physical disconnect method available; see [Electrical and Safety Chain](/fourier-grx-M4/docs/en/hardware/electrical_safety).
 
 ## Buttons
 

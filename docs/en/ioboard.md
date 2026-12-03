@@ -1,7 +1,8 @@
 ---
 layout: default
 title: IO Board
-nav_order: 5.8
+parent: Hardware System
+nav_order: 5
 has_children: true
 has_toc: true
 nav_exclude: true
@@ -11,7 +12,7 @@ nav_exclude: true
 
 The IO board (IOBoard) is the sensor and power interface board on M4L-series robots, based on the ESP32-WROOM-32D. It handles battery voltage sensing, WS2812B battery indication, braking-resistor PWM, emergency/power button input, and a UDP JSON API over Ethernet.
 
-> ℹ️ This section documents IO Board firmware **v1.0.0.4**. For firmware downloads and USB flashing, see [IO Board Firmware](/fourier-grx-M4/docs/en/release/ioboard); for version changes, see [Firmware Changelog](/fourier-grx-M4/docs/en/ioboard/changelog).
+> ℹ️ This section uses IO Board firmware **v1.0.0.4** version notes/implementation as its documentation baseline. The actual relay and 38 V drive path and board differences require confirmation from the hardware schematic and device specification. For firmware downloads and USB flashing, see [IO Board Firmware](/fourier-grx-M4/docs/en/release/ioboard); for version changes, see [Firmware Changelog](/fourier-grx-M4/docs/en/ioboard/changelog).
 
 ## Quick Links
 
@@ -52,16 +53,19 @@ The IO board (IOBoard) is the sensor and power interface board on M4L-series rob
 
 ## Role in the M4 System
 
-- M4LP1 / M4LT1 robots are equipped with an IO board. The SDK reads battery and emergency-stop state through `fi_ioboard`; see [Configuration File Reference · IO Board](/fourier-grx-M4/docs/en/reference/config_file#io-board).
+- From the SDK and configuration perspective, the M4L robot base always initializes one IOBoard (`192.168.137.131`). The shipped real-robot configurations for P1/T1 expect firmware `1.0.0.2`, and the T2 real-robot configuration also declares `fi_ioboard` with expected firmware `1.0.0.3`.
+- These expected versions are used only for the startup version check; a mismatch is a warning. Actual fitting and the installed firmware version are determined by the device specification and the robot itself. See [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models) for model differences and [Electrical and Safety Chain](/fourier-grx-M4/docs/en/hardware/electrical_safety) for power and emergency-stop paths; for configuration items, see [Configuration File Reference · IO Board](/fourier-grx-M4/docs/en/reference/config_file#io-board).
 - The emergency-stop button state feeds the `fourier-grx` emergency handling; see [Emergency Stop High-Damping Protection](/fourier-grx-M4/docs/en/tasks/emergency_stop_high_damping).
 - `fourier-grx` 4.4.5 and later print IOBoard node firmware versions at startup, and 4.4.6 adds firmware version-check flags. A mismatch is reported as a warning; see [Fourier-GRX Firmware Releases](/fourier-grx-M4/docs/en/release/fourier-grx).
 
 ## Versions and Compatibility
 
-| Version | Key differences |
+| Version | Key differences recorded in the version notes |
 |---|---|
 | v1.0.0.4 | SOC-curve battery display and calibrated ADC; fixes battery indication not reaching 100% |
 | v1.0.0.3 | Emergency button becomes read-only; adds power button, delayed 5 V shutdown, and Ethernet timeout |
-| v1.0.0.2 | Initial stable release; emergency button cuts the 38 V relay |
+| v1.0.0.2 | Initial stable release; the version notes record that the emergency button cuts the 38 V relay (actual drive requires schematic confirmation) |
 
-> ⚠️ Since v1.0.0.3, the emergency button only reports its state and no longer cuts the 38 V relay directly. Use `TURN_OFF_SYSTEM` or the power button to power off.
+> ⚠️ The table comes from the IO Board version notes and describes the behavior recorded for each version; the actual relay drive circuit, board revision, and per-unit fitting require the device specification, schematic, and on-robot checks.
+>
+> ⚠️ According to the version notes, since v1.0.0.3 the emergency button only reports its state and no longer cuts the 38 V relay directly. The actual relay drive and board differences still require schematic or specification confirmation. For power removal, prefer a physical disconnect independent of the software chain; `TURN_OFF_SYSTEM` and the power button are power controls, not an independently verified physical power-disconnect guarantee.

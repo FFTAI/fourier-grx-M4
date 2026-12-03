@@ -187,11 +187,11 @@ These functions affect execution without normally changing the selected generato
 
 | Function | Where it acts | Effect on reference trajectory | Effect on control output |
 |---|---|---|---|
-| Passive-task load detection | Positive mechanical-power integration during loops | No change to geometric or harmonic curves | 30 J forward and 70 J in-place thresholds trigger PD ramp toward hard |
+| Passive-task load detection | Positive mechanical-power integration during loops | No change to geometric or harmonic curves | Forward thresholds are 50 J on P1 and 30 J on T1 / T2, while the in-place threshold is 70 J on all three models; exceeding them ramps PD toward hard |
 | PD assist | Kp/Kd interpolation during startup | No change to curve shape | `Kp=100+100r`, `Kd=10+10r`; changes error correction and disables automatic load ramping |
 | dt assist | Trajectory clock during loops | Same angular envelope; actual period is approximately `T_base/v_play` | `v_play=0.5+0.5r`, medium PD fixed; automatic mode changes subsequent playback only |
 | Knee restriction | Common input before generation and knee clipping after IK | `θ=max(θ_left,θ_right)` applies to both knees and affects geometric base height | No direct measured-joint clamp or independent mechanical stop |
-| Velocity feedforward | Execution | No change to basic curve generation | Actual delivery depends on FSA v2/v3 protocol and robot model |
+| Velocity feedforward | Execution | No change to basic curve generation | Whether the protocol frame carries the velocity field depends on FSA v2/v3; firmware semantics and actual effect remain to be confirmed |
 
 Task comparison therefore requires more than “VHIP or DSP”: also confirm PD tier, automatic assist, torque protection, and model protocol.
 

@@ -27,7 +27,7 @@ Task description:
 - Levels 1 / 2 / 3 / 4 of `param_2` correspond to knee extension floors of **0 / 5 / 10 / 15°**. The hip curve changes as well; this is not merely a knee-angle clip.
 - Virtual-user `knee_restriction_left/right` is not read, and base height is not recomputed from leg lengths. To add a virtual-user knee floor beyond the coefficient-table restriction, use **4310 / 4311**.
 - Step length, walking speed, leg lengths, base height, foot lift and double-support ratio do not generate the curve; `param_6` has no effect.
-- The POSITION variant uses the actuator position loop with the same parameters. PD velocity feedforward is effective only through T2's FSA v3 protocol; P1/T1 FSA v2 fast frames have no velocity field.
+- The POSITION variant uses the actuator position loop with the same parameters. FSA v2 fast PD frames on P1/T1 have no velocity field, so PD velocity feedforward is dropped at the protocol layer; T2's FSA v3 PD frame can carry `v_radps`, but the firmware semantics and actual effect remain to be confirmed.
 
 Task Parameters:
 

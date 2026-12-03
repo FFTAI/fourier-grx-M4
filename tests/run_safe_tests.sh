@@ -47,4 +47,22 @@ echo "== Git whitespace check =="
 git diff --check
 git diff --cached --check
 
+# Check untracked files in project source/documentation directories only.
+# git diff --no-index exits 1 for any difference, including a clean new file,
+# so only non-empty --check output indicates a whitespace error. Do not stage
+# or otherwise touch the index here.
+untracked_whitespace_errors=0
+while IFS= read -r -d '' file; do
+    [ -f "$file" ] || continue
+    check_output="$(git diff --no-index --check -- /dev/null "$file" 2>&1 || true)"
+    if [ -n "$check_output" ]; then
+        printf '%s\n' "$check_output" >&2
+        untracked_whitespace_errors=1
+    fi
+done < <(git ls-files --others --exclude-standard -z -- docs demo tests _includes _sass assets/scripts tools README.md)
+if [ "$untracked_whitespace_errors" -ne 0 ]; then
+    echo "ERROR: whitespace errors in untracked files." >&2
+    exit 1
+fi
+
 echo "All M4 safe tests passed."

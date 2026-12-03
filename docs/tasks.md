@@ -67,7 +67,7 @@ M4L 机器人常见任务指令示例：
 | [TASK_ROTARY_JOINT_PLANNER_KNEE_RESTRICTION_FORWARD_WALK_HARMONIC_ASSIST_ADJUST_PD](/fourier-grx-M4/docs/tasks/planner) | 4510 | M4L | 膝受限谐波 PD 助力规划器（只上报参考，不驱动关节） |
 | [TASK_ROTARY_JOINT_PLANNER_KNEE_RESTRICTION_FORWARD_WALK_HARMONIC_ASSIST_ADJUST_DT](/fourier-grx-M4/docs/tasks/planner) | 4511 | M4L | 膝受限谐波 dt 助力规划器（只上报参考，不驱动关节） |
 | [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_PD](/fourier-grx-M4/docs/tasks/trajectory_playback) | 4700 | M4L | 关节轨迹回放（PD；播放列表，v4.4.96 新增） |
-| [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_PD_FF](/fourier-grx-M4/docs/tasks/trajectory_playback) | 4701 | M4L | 关节轨迹回放 + 速度前馈（仅 M4LT2 的 FSA v3 生效） |
+| [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_PD_FF](/fourier-grx-M4/docs/tasks/trajectory_playback) | 4701 | M4L | 关节轨迹回放 + 速度前馈（v3 PD 帧可携带；固件语义/效果待确认） |
 | [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_ASSIST_PD](/fourier-grx-M4/docs/tasks/trajectory_playback) | 4702 | M4L | 关节轨迹回放 助力（PD 模式，`param_3` 插值 PD 增益） |
 | [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_ASSIST_DT](/fourier-grx-M4/docs/tasks/trajectory_playback) | 4703 | M4L | 关节轨迹回放 助力（dt 模式，`param_3` 缩放回放速度） |
 | [TASK_ROTARY_JOINT_PLANNER_TRAJECTORY_PLAYBACK](/fourier-grx-M4/docs/tasks/trajectory_playback) | 4704 | M4L | 轨迹回放规划器（只上报参考轨迹，不驱动关节） |
@@ -99,7 +99,8 @@ M4L 机器人常见任务指令示例：
 
 - ⚠️ **4110–4113 是语义变更，不是新增**：升级固件后仍用 4111 调用「被动前向行走」的上位机会拿到 PD + 速度前馈变体，被动前向行走请改用 **4129**。
 - 助力（4114–4119）与校准（4120–4123）编号保持不变。
-- 前馈变体家族由 4 个扩充到 8 个；POSITION 变体走驱动器位置环，PD 变体的速度前馈仅 M4LT2（FSA v3）生效，P1 / T1 上被协议层静默丢弃。
+- 前馈变体家族由 4 个扩充到 8 个；POSITION 变体走驱动器位置环，POSITION 帧在 v2 / v3 都携带 `velocity_ff`。PD 变体的速度分量在 P1 / T1 的 v2 fast PD 帧中被协议层丢弃；T2 的 v3 PD 帧可携带 `v_radps`，但固件语义与实际效果待确认。
+- 完整的分机型差异矩阵（执行器协议、控制周期、任务与前馈支持情况）见 [训练任务的机型参数差异](/fourier-grx-M4/docs/hardware/task_parameters)。
 
 > 说明：
 >

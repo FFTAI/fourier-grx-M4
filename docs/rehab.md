@@ -19,6 +19,7 @@ has_toc: true
 - [治疗师使用指南](/fourier-grx-M4/docs/rehab/therapist_guide)：从患者评估到训练记录的完整流程。
 - [关节零位校准](/fourier-grx-M4/docs/usage/calibrate)：M4L 上电后的校准顺序。
 - [M4L 机器人](/fourier-grx-M4/docs/quickstart/m4l)：开机、登录和启动控制程序。
+- [电气与安全链路](/fourier-grx-M4/docs/hardware/electrical_safety)：分机型急停行为与安全链路；开始训练前确认本机型的急停操作。
 - [任务描述](/fourier-grx-M4/docs/tasks)：需要核对 TID、参数或保护行为时查阅。
 
 ## 治疗师与工程师的分工

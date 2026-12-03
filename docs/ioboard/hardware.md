@@ -66,7 +66,9 @@ has_toc: true
 - 上电后 5V / 38V 继电器默认关闭，需要按电源按键或通过 UDP 发送 `TURN_ON_SYSTEM` 开机。
 - 关机时 38V 继电器立即断开，5V 继电器延时 5 秒断开，给下游系统留出关机时间；延时期间 LED 显示紫色。
 - 固件通过 `relay_5v_state`、`relay_38v_state` 上报两路继电器状态。
-- v1.0.0.3 起，急停按键只上报 `emergency_state`，不再直接切断 38V 继电器；需要断电时使用 `TURN_OFF_SYSTEM` 或电源按键。
+- 按版本说明，v1.0.0.3 起急停按键只上报 `emergency_state`，不再直接切断 38V 继电器；版本说明中的关机方式为 `TURN_OFF_SYSTEM` 或电源按键。
+
+> ⚠️ 上述继电器行为来自 IO Board 版本说明。实际继电器驱动、板卡差异和最终断电路径以硬件原理图、设备规格书和实机为准；`TURN_OFF_SYSTEM` 与电源按键不是已独立验证的物理断电保证。现场仍须准备独立的物理断电方式，详见[电气与安全链路](/fourier-grx-M4/docs/hardware/electrical_safety)。
 
 ## 按键
 

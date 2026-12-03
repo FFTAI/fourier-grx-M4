@@ -68,7 +68,7 @@ Common task command examples for M4L robots:
 | [TASK_ROTARY_JOINT_PLANNER_KNEE_RESTRICTION_FORWARD_WALK_HARMONIC_ASSIST_ADJUST_PD](/fourier-grx-M4/docs/en/tasks/planner) | 4510 | M4L | Knee-restricted harmonic PD assist Planner (reference only, no joint output) |
 | [TASK_ROTARY_JOINT_PLANNER_KNEE_RESTRICTION_FORWARD_WALK_HARMONIC_ASSIST_ADJUST_DT](/fourier-grx-M4/docs/en/tasks/planner) | 4511 | M4L | Knee-restricted harmonic dt assist Planner (reference only, no joint output) |
 | [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_PD](/fourier-grx-M4/docs/en/tasks/trajectory_playback) | 4700 | M4L | Joint trajectory playback (PD; playlist, added in v4.4.96) |
-| [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_PD_FF](/fourier-grx-M4/docs/en/tasks/trajectory_playback) | 4701 | M4L | Joint trajectory playback + velocity feedforward (effective only on M4LT2 FSA v3) |
+| [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_PD_FF](/fourier-grx-M4/docs/en/tasks/trajectory_playback) | 4701 | M4L | Joint trajectory playback + velocity feedforward (v3 PD frame can carry it; firmware semantics/effect pending confirmation) |
 | [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_ASSIST_PD](/fourier-grx-M4/docs/en/tasks/trajectory_playback) | 4702 | M4L | Joint trajectory playback, assist (PD mode; `param_3` interpolates PD gains) |
 | [TASK_ROTARY_JOINT_TRAJECTORY_PLAYBACK_ASSIST_DT](/fourier-grx-M4/docs/en/tasks/trajectory_playback) | 4703 | M4L | Joint trajectory playback, assist (dt mode; `param_3` scales playback speed) |
 | [TASK_ROTARY_JOINT_PLANNER_TRAJECTORY_PLAYBACK](/fourier-grx-M4/docs/en/tasks/trajectory_playback) | 4704 | M4L | Trajectory playback Planner (reference only, no joint output) |
@@ -100,7 +100,8 @@ From `fourier-grx` v4.4.69 the rotary-joint tasks are regrouped by control mode,
 
 - ⚠️ **4110–4113 are redefinitions, not additions**: after upgrading, a host that still calls 4111 for passive forward walking will get the PD + feedforward variant instead. Use **4129**.
 - Assist tasks (4114–4119) and calibration tasks (4120–4123) keep their TIDs.
-- The feedforward family grows from 4 tasks to 8; POSITION variants run the actuator position loop, and the PD variants' velocity feedforward is effective only on M4LT2 (FSA v3) — it is silently dropped by the protocol on P1 / T1.
+- The feedforward family grows from 4 tasks to 8; POSITION variants run the actuator position loop and carry `velocity_ff` in both v2 and v3 position frames. The velocity component of PD variants is dropped at the protocol layer on P1 / T1 because the v2 fast PD frame has no velocity field; T2's v3 PD frame can carry `v_radps`, but the firmware semantics and actual effect remain to be confirmed.
+- The full per-model difference matrix (actuator protocol, control period, task and feedforward support) is in [Training Parameter Differences by Model](/fourier-grx-M4/docs/en/hardware/task_parameters).
 
 > Note:
 >

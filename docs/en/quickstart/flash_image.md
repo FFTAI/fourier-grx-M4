@@ -14,11 +14,9 @@ nav_exclude: true
 
 > ℹ️ **Note**
 >
-> This page applies to robot models whose control board is the **LubanCat-RK3588**, including M4L V3 and later variants (M4LP1, M4LT1, M4LT2, etc.):
+> This page applies to robot models whose control board is the **LubanCat-RK3588**, including M4L V3 and later variants (M4LP1, M4LT1, M4LT2, etc.).
 >
-> - **M4LT2**: The latest model, equipped with **2.5th-generation FSA actuators**.
-> - **M4LT1**: Equipped with **2.0th-generation FSA actuators**.
-> - **M4LP1**: Equipped with legacy **1.0th-generation FSA actuators**, adapted to the 2.0-generation interface via a software upgrade.
+> Select the model that matches the actual robot. For actuator models, protocols, control periods, and protection behavior, see [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models).
 >
 > The control board ships with a pre-installed system image. **Under normal circumstances, re-flashing is not required.** Only perform the steps on this page if the system is corrupted or you need to switch to a different image version.
 

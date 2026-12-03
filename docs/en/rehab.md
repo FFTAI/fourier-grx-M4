@@ -20,6 +20,7 @@ This section is written for rehabilitation therapists, clinical instructors, and
 - [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide): end-to-end workflow from screening to documentation.
 - [Joint Zero Calibration](/fourier-grx-M4/docs/en/usage/calibrate): required calibration sequence after M4L power-on.
 - [M4L Robot](/fourier-grx-M4/docs/en/quickstart/m4l): power-on, login, and starting the control program.
+- [Electrical and Safety Chain](/fourier-grx-M4/docs/en/hardware/electrical_safety): per-model emergency-stop behavior and the safety chain; confirm the stop procedure for your model before starting a session.
 - [Task Description](/fourier-grx-M4/docs/en/tasks): TIDs, parameters, and protection behavior.
 
 ## Roles

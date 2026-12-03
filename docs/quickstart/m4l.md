@@ -60,9 +60,9 @@ fourier-grx start
    - **（注意：此时机器人会瘫软下去，请确保已做好相关保护措施，防止机器人磕坏）**。
 
 3. 如果按下了机器人背包上的 **硬件急停按钮**（红色急停开关），M4LT2 机型将自动切换到 **高阻尼保护模式**（`TASK_ROTARY_JOINT_HIGH_DAMPING`）：
-   - 关节保持上电，输出阻尼力矩，**肢体不会瞬间跌落**；
+   - 在 **38V 母线仍供电且命令可达**时，旋转关节保持使能并输出阻尼力矩；肢体仍可能缓慢移动或下垂，必须做好承托，非旋转关节的实际状态取决于先前任务；
    - 高阻尼模式将持续保持，直到手动切换到其他任务（如 `TASK_STAND_CONTROL`）；
-   - 此行为与手柄 `logo` 键的直接断电（失能）不同，详见 [高阻尼保护任务说明](/fourier-grx-M4/docs/tasks/emergency_stop_high_damping)。
+   - 此行为与手柄 `logo` 键的失能流程不同；失能不等于独立物理断电，详见 [高阻尼保护任务说明](/fourier-grx-M4/docs/tasks/emergency_stop_high_damping)和[电气与安全链路](/fourier-grx-M4/docs/hardware/electrical_safety)。
 
 ## 局域网网页调试
 

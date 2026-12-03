@@ -101,9 +101,7 @@ During installation, you will be prompted to select the robot model. Choose the 
 
 > ℹ️ **Robot Model Notes**
 >
-> - **M4LT2**: Latest model, equipped with **2.5th-generation FSA actuators**.
-> - **M4LT1**: Equipped with **2.0th-generation FSA actuators**.
-> - **M4LP1**: Equipped with legacy **1.0th-generation FSA actuators**, adapted to the 2.0-generation interface through a software upgrade.
+> Select the model that matches the actual robot. For actuator models, protocols, control periods, and protection behavior, see [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models).
 
 ### Run mode notes
 

@@ -52,12 +52,9 @@ The firmware redraws the battery bar every 200 ms, so a single `WRITE_LED_STRIP`
 
 ## Emergency button does not cut 38 V
 
-Since v1.0.0.3, the emergency button is read-only and the firmware no longer cuts the 38 V relay directly. To power off:
+According to the IO Board release notes, since v1.0.0.3 the emergency button is read-only and the firmware no longer cuts the 38 V relay directly. The documented shutdown methods are sending `TURN_OFF_SYSTEM` or pressing the power button.
 
-- Send `TURN_OFF_SYSTEM`;
-- or press the power button.
-
-Systems that rely on "emergency stop cuts power" must handle `emergency_state` in `fourier-grx`, or remain on v1.0.0.2.
+The actual relay driver, board revision, and final disconnect path must be confirmed against the hardware schematic, device specification, and physical robot. These commands only describe firmware-state transitions; they are not independently verified guarantees of physical power disconnection. Systems requiring an emergency-stop power cut must implement an independent hardware disconnect and mechanical-support procedure appropriate to the actual robot. Do not rely only on `fourier-grx` handling `emergency_state`, and do not downgrade firmware to bypass this issue. See [Electrical and Safety Chain](/fourier-grx-M4/docs/en/hardware/electrical_safety).
 
 ## `setRelay5VDuration` returns `NOT_FIND_CMD`
 

@@ -27,6 +27,26 @@ DOC_PAIRS = [
         "docs/en/integrations/eeg_bci.md",
     ),
     (
+        "docs/hardware.md",
+        "docs/en/hardware.md",
+    ),
+    (
+        "docs/hardware/models.md",
+        "docs/en/hardware/models.md",
+    ),
+    (
+        "docs/hardware/actuation.md",
+        "docs/en/hardware/actuation.md",
+    ),
+    (
+        "docs/hardware/task_parameters.md",
+        "docs/en/hardware/task_parameters.md",
+    ),
+    (
+        "docs/hardware/electrical_safety.md",
+        "docs/en/hardware/electrical_safety.md",
+    ),
+    (
         "docs/ioboard.md",
         "docs/en/ioboard.md",
     ),

@@ -106,6 +106,13 @@
           <span class="grx-doc-card__desc">{% if is_en %}Step-by-step setup and first boot{% else %}分步安装与首次启动{% endif %}</span>
         </span>
       </a>
+      <a class="grx-card grx-doc-card" href="{{ base | append: '/hardware' | relative_url }}">
+        <span class="grx-card__icon"><svg class="grx-icon" aria-hidden="true"><use href="#grx-wrench"></use></svg></span>
+        <span class="grx-doc-card__body">
+          <span class="grx-doc-card__title">{% if is_en %}Hardware System{% else %}硬件系统{% endif %}</span>
+          <span class="grx-doc-card__desc">{% if is_en %}Models, actuators, and task differences{% else %}机型、执行器与任务差异{% endif %}</span>
+        </span>
+      </a>
       <a class="grx-card grx-doc-card" href="{{ base | append: '/examples' | relative_url }}">
         <span class="grx-card__icon"><svg class="grx-icon" aria-hidden="true"><use href="#grx-file-code"></use></svg></span>
         <span class="grx-doc-card__body">

@@ -112,9 +112,7 @@ The Startup Configuration File is a YAML-formatted file that contains various ro
 
 > ℹ️ **Robot Model Notes**
 >
-> - **M4LT2**: Latest model, equipped with **2.5th-generation FSA actuators**.
-> - **M4LT1**: Equipped with **2.0th-generation FSA actuators**.
-> - **M4LP1**: Equipped with older **1.0th-generation FSA actuators**, adapted to the 2.0th-generation interface via software upgrade.
+> Select the model that matches the actual robot. For actuator models, protocols, control periods, and protection behavior, see [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models).
 
 ### Sensors
 
@@ -128,11 +126,13 @@ The Startup Configuration File is a YAML-formatted file that contains various ro
 
 | Parameter        | Description      | Type   | Default      | Options | User-editable |
 |------------------|------------------|--------|--------------|---------|---------------|
-| fi_fsa: version  | FSA library version | string | "v2_async" |         | No            |
+| fi_fsa: version  | FSA library version | string | Model-dependent: P1 / T1 "v2_async", T2 "v3_async" | "v2_async", "v3_async" | No            |
+
+> ℹ️ `fi_fsa.version` must match the actuator protocol on the actual robot; do not carry over a value from another model. See [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models) for the model-to-protocol mapping.
 
 ### IO Board
 
-The IO board (IOBoard) reads the robot's battery status and emergency stop button signal. Both M4LP1 and M4LT1 are equipped with an IO board. For hardware interfaces, UDP commands, and Python usage, see [IO Board Documentation](/fourier-grx-M4/docs/en/ioboard); this section only lists the `fi_ioboard` configuration items on the M4 SDK side.
+The IO board (IOBoard) reads the robot's battery status and emergency stop button signal. The SDK loads the matching driver from the `fi_ioboard` section of the startup configuration; the real-robot configurations for P1, T1, and T2 all declare this section (offline and client-only configurations excepted). Actual assembly, interfaces, and the emergency-stop chain are determined by the specification sheet and the robot itself — see [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models). For hardware interfaces, UDP commands, and Python usage, see [IO Board Documentation](/fourier-grx-M4/docs/en/ioboard); this section only lists the `fi_ioboard` configuration items on the M4 SDK side.
 
 | Parameter                          | Description                 | Type   | Default      | Options | User-editable |
 |------------------------------------|-----------------------------|--------|--------------|---------|---------------|
