@@ -1363,6 +1363,18 @@ html.search-active .grx-topbar {
   filter: brightness(0) invert(1);
 }
 
+/* just-the-docs 的 th/td、hr 是不带容器限定的全局规则，浅色值会落进 widget：暗色下单元格被涂白、文字仍是浅色而看不见，浅色下表头灰底被盖住 */
+#docsgpt-chatbot th,
+#docsgpt-chatbot td {
+  min-width: 0;
+  background-color: transparent;
+  border: 0;
+}
+
+#docsgpt-chatbot hr {
+  background-color: transparent;
+}
+
 /* ---------- Landing page ---------- */
 
 .grx-landing-page .main,
