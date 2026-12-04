@@ -12,6 +12,8 @@ nav_exclude: true
 * TOC
 {:toc}
 
+This page describes the parameters, interfaces, and runtime behavior of passive marching in place (TID 4130) and its two velocity-feedforward variants, for developers who issue task commands through a host or the panel.
+
 ## Task Info
 
 | Task | Task ID (TID) | Control |
@@ -20,42 +22,46 @@ nav_exclude: true
 | Passive marching in place + velocity feedforward | **4112** | PD + velocity feedforward |
 | Passive marching in place · POSITION + velocity feedforward | **4126** | POSITION + velocity feedforward |
 
-> The POSITION + velocity feedforward variant runs the actuator position loop; its parameters match the PD variants.
+The task generates a marching-in-place joint trajectory online from step lift height, step cycle, base height, and related parameters, and the actuators track it. All three variants share the trajectory and panel parameters and differ only in the velocity feedforward applied during execution: 4112 injects reference velocity in the application layer, while 4126 runs the actuator position loop.
 
-Task Description:
+> ⚠️ **TID migration**: From `fourier-grx` v4.4.69, passive marching in place moved from **4112** to **4130**, and **4112** now refers to this task's PD + velocity-feedforward variant (previously 4127); the POSITION variant shifts from 4125 to **4126**. Update the host task table after a firmware upgrade; continuing to call 4112 selects the feedforward variant, not this task. See [Task Description · Version Compatibility](/fourier-grx-M4/docs/en/tasks#version-compatibility) for the full mapping.
 
-- The robot generates a joint motion trajectory sequence for mark time based on the given parameters, and drives the actuators to track that trajectory, achieving Passive Marching in Place.
-- When the "stop motion flag" is set to true, the robot will gradually slow down and stop rather than halting immediately.
-- Once torque protection is triggered, the robot immediately exits this task and switches to the idle task (`TASK_IDLE`), and the torque-protection flag is set. This task must be sent again before stepping can continue.
-- 4112 shares the trajectory and panel parameters of 4130 and only adds reference velocity feedforward during execution; FSA v2 fast PD frames on P1/T1 have no velocity field, so the feedforward is dropped at the protocol layer. T2's FSA v3 PD frame can carry `v_radps`, but the firmware semantics and actual effect remain to be confirmed.
-
-Task Parameters:
+## Task Parameters
 
 | Parameter | Type | Default | Range | Description |
 |-----------|------|---------|-------|-------------|
-| Thigh length | `float` | 0.5 | [0.3, 0.6] | The robot's thigh length, in m. |
-| Shank length | `float` | 0.5 | [0.3, 0.6] | The robot's shank length, in m. |
-| Step lift height | `float` | 0.1 | [0.1, 0.4] | The leg lift height for each step, in m. |
-| Step cycle | `float` | 1.0 | [0.5, 4.0] | The single-step cycle for mark time — the time required to complete one full stepping cycle, in s. A smaller value means a higher step frequency; a larger value means slower stepping. |
-| Base height (pelvis height) | `float` | None | [0.6, 1.2] | The height of the base (pelvis) above the ground while stepping, in m. When ≤ 0 or not sent, it is automatically set to the sum of the thigh and shank lengths. Values outside the range are clipped. Takes effect at the next start of stepping (trajectory regeneration); changes made while stepping do not affect the trajectory currently being executed. |
-| Start motion flag | `bool` | false | (true, false) | Whether to start the motion. true = start; false = do not start (has no effect if already started). |
-| Stop motion flag | `bool` | false | (true, false) | Whether to stop the motion. true = stop; false = continue stepping. |
-| Pause motion flag | `bool` | false | (true, false) | Whether to pause the motion. true = pause; the task must be restarted to continue stepping. |
-| Enable torque protection | `bool` | false | (true, false) | Whether to enable the torque protection feature. |
-| Torque protection limit | `float` | None | [0.0, 200.0] | The maximum allowable output torque for any joint during stepping, in Nm. If the real-time torque of any joint exceeds this limit continuously for at least 0.1 s (since v4.4.75), the robot immediately exits this task and switches to the idle task (`TASK_IDLE`), and the torque-protection flag is set. Only effective when torque protection is enabled; disabled by default. |
+| Thigh length | `float` | 0.5 | [0.3, 0.6] | Thigh length, in m. |
+| Shank length | `float` | 0.5 | [0.3, 0.6] | Shank length, in m. |
+| Step lift height | `float` | 0.1 | [0.1, 0.4] | Lift height of each step, in m. |
+| Step cycle | `float` | 1.0 | [0.5, 4.0] | Single-step cycle: one full cycle with one leg supporting and the other swinging, in s. A smaller value means a higher cadence. |
+| Base height (pelvis height) | `float` | None | [0.6, 1.2] | Height of the base (pelvis) above the ground while stepping, in m. When ≤ 0 or not sent, the sum of the thigh and shank lengths is used; values outside the range are clipped. Takes effect at the next start (trajectory regeneration); changes during stepping do not affect the current trajectory. |
+| Start motion flag | `bool` | false | (true, false) | true starts motion; false does not start and has no effect once started. |
+| Stop motion flag | `bool` | false | (true, false) | true stops motion; false continues stepping. |
+| Pause motion flag | `bool` | false | (true, false) | true pauses motion; the task must be re-issued to continue stepping. |
+| Enable torque protection | `bool` | false | (true, false) | Enables torque protection; disabled by default. |
+| Torque protection limit | `float` | None | [0.0, 200.0] | Maximum allowable output torque for any joint during stepping, in Nm; effective only when torque protection is enabled. See [Failure and Exception Handling](#failure-and-exception-handling) for the trigger condition and recovery. |
 
-> Note: In this task, the step lift height is still set via the existing `grx.virtual_panel_command_param_1` interface (see the "Step lift height" row above); the new panel interfaces `param_7`/`param_8` have no effect on this task.
+### Parameter Mapping vs. Passive Forward Walking
 
-## Module Info
+The two tasks share the `param_*` numbering, but `param_1` / `param_2` mean different things; do not reuse the same panel values when switching tasks.
 
-This task has no independent module commands and does not support per-joint control via the module interface.
+| Panel parameter | Passive marching in place (this page) | Passive forward walking (TID 4129) |
+|---|---|---|
+| `param_1` | Step lift height, m, [0.1, 0.4] | Step length, m, [0.2, 0.8] |
+| `param_2` | Step cycle, s, [0.5, 4.0] | Walking speed, m/s, [0.1, 1.2] |
+| `param_6` | Base height, m, [0.6, 1.2] | Base height, m, [0.6, 1.2] |
+| `param_7` | No effect | Step lift height, m, [0.05, 0.2] |
+| `param_8` | No effect | Double-support ratio, [0.0, 0.3] |
+| `param_9` | Torque protection limit, Nm, [0.0, 200.0] | Torque protection limit, Nm, [0.0, 200.0] |
+
+This task does not use `param_7` / `param_8`; step lift height comes from `param_1`. Forward-walking step length or speed sent to this task maps to lift height or step cycle respectively; for example, the forward-walking default step length of 0.5 m already exceeds this task's 0.4 m lift-height ceiling.
 
 ## Interface Info
 
-State Interface:
+### State Interface
 
 | Parameter | Interface Mapping |
-|-----------|------------------|
+|-----------|-------------------|
 | Task start flag | `task.flag_task_start` |
 | Task finish flag | `task.flag_task_finish` |
 | Task pause flag | `task.flag_task_pause` |
@@ -66,15 +72,14 @@ State Interface:
 | Reference trajectory position max | `rehab.reference_joint_position_max` |
 | Reference trajectory position min | `rehab.reference_joint_position_min` |
 
-> Note: Since v4.4.32, `reference_joint_position_max`/`reference_joint_position_min` only report the joint angle range during the steady-state phase of "cyclic walking/marking time", excluding transient extrema during the start-up and finishing transition phases.
+`reference_joint_position_max` / `reference_joint_position_min` report only the steady-state range in the loop segment, excluding transient extrema during the entry and ending transitions.
 
-Command Interface:
+### Command Interface
 
-- Thigh length: only one value can be input in the algorithm; therefore the average of the left and right thigh lengths is used. Two values are passed, but only their average is used.
-- Shank length: only one value can be input in the algorithm; therefore the average of the left and right shank lengths is used. Two values are passed, but only their average is used.
+The algorithm accepts one value for each leg segment: the left and right interface values are passed separately and averaged before use.
 
 | Parameter | Interface Mapping |
-|-----------|------------------|
+|-----------|-------------------|
 | Thigh length | `grx.virtual_user_upper_leg_length_left`, `grx.virtual_user_upper_leg_length_right`, averaged |
 | Shank length | `grx.virtual_user_lower_leg_length_left`, `grx.virtual_user_lower_leg_length_right`, averaged |
 | Step lift height | `grx.virtual_panel_command_param_1` |
@@ -86,37 +91,52 @@ Command Interface:
 | Enable torque protection | `grx.virtual_panel_command_switch_1` |
 | Torque protection limit | `grx.virtual_panel_command_param_9` |
 
-## Principle Explanation
+This task has no independent module commands and does not support per-joint control through the module interface.
+
+## Current Behavior and Limits
+
+The task holds the measured joint positions after activation. Once the start flag is received, it runs the following stages:
+
+| Stage | Behavior |
+|-------|----------|
+| Entry | Moves from the current posture to the first trajectory frame over 2.5 s; the duration is defined in seconds and is the same at 50 / 100 / 200 Hz |
+| Loop | Steps alternately at the step cycle, with cadence reported as `60/cycle` steps/min; 4130 / 4112 run load detection in this stage, 4126 does not |
+| Ending | After the stop flag, enters the ending phase at a cycle boundary and stops gradually |
+
+- 4112's reference velocity feedforward has no effect on P1 / T1: the FSA v2 fast PD frame has no velocity field, so the feedforward is dropped at the protocol layer; T2's v3 PD frame can carry `v_radps`, but the firmware semantics and actual effect remain to be confirmed. Use 4126 when feedforward must be sent on all models: POSITION frames carry `velocity_ff` on both v2 and v3, and the actual tracking benefit depends on actuator firmware and robot tuning. See [Training Parameter Differences by Model](/fourier-grx-M4/docs/en/hardware/task_parameters) for the per-model matrix.
+
+### Rehabilitation Guidance
+
+- Provides passive joint motion and gait-rhythm familiarization without forward travel, but suspension or reliable support is still required. "In place" does not remove fall risk.
+- Start with a low lift height and a long step cycle; check hip/knee range, weight-bearing tolerance, and foot clearance before progressing. Keep the lift target within the patient's pain-free range rather than using it for forced stretching.
+- Enable torque protection and observe symmetry, pain, spasticity, and fatigue. `motion_ratio` and cadence describe task execution, not active participation or functional walking ability; `reference_joint_*` is the commanded trajectory, not the patient's measured gait or an outcome measure. See the [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide) for the training workflow, supervision, and stop criteria.
+
+## Failure and Exception Handling
+
+| Condition | System behavior | Recovery |
+|-----------|-----------------|----------|
+| Torque protection trips | After the measured torque of any joint exceeds the torque protection limit continuously for 0.1 s (5 cycles at 50 Hz, 10 at 100 Hz, 20 at 200 Hz; any cycle at or below the limit resets the count), the task exits immediately and switches to `TASK_IDLE`; `flag_robot_torque_protection` is set and latched | Write `clear_flag_robot_torque_protection` from the host, check the load and limit, then re-issue the task |
+| Pause | The task pauses and `flag_task_pause` is set; it does not resume by itself | Re-issue the task and set the start flag |
+| Base-height change has no effect | Base height is read when the trajectory is regenerated, so changes during stepping do not affect the current trajectory | Stop and start again |
+
+## Related Tasks
+
+- [Task Description](/fourier-grx-M4/docs/en/tasks): all task IDs and categories, including the v4.4.69 TID mapping.
+- [Passive Forward Walking](/fourier-grx-M4/docs/en/tasks/forward_walk_passive): passive gait with forward travel; `param_1` / `param_2` semantics differ from this task.
+- [Passive Marching in Place (Knee Restriction)](/fourier-grx-M4/docs/en/tasks/knee_restriction_mark_time_passive): uses the larger of the left and right restriction inputs as the shared minimum knee-bend reference.
+- [Assisted Marching in Place (PD mode)](/fourier-grx-M4/docs/en/tasks/mark_time_assist_adjust_pd) / [dt mode](/fourier-grx-M4/docs/en/tasks/mark_time_assist_adjust_dt): adds assistance on the same trajectory.
+- [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide): training workflow, supervision, and stop criteria.
+- [Training Parameter Differences by Model](/fourier-grx-M4/docs/en/hardware/task_parameters): load-detection thresholds, reference-trajectory delay compensation, and the per-model feedforward matrix.
+- [User API](/fourier-grx-M4/docs/en/reference/user#robotserver-interface-protocol-state-information): `flag_robot_torque_protection` and the clear field.
+
+## Implementation Principle
 
 ### Algorithm Operation
 
-In-place stepping uses the VHIP two-link geometry generator while fixing the COM and support point: **alternating periodic foot motion → hip/knee IK → cyclic playback**.
+1. **Timing**: the input step cycle directly becomes `T_step`. One leg swings while the other supports, then roles swap on the next step. Unlike forward walking, the cycle is not derived from step length divided by speed.
+2. **Foot trajectories**: the support-foot position, horizontal COM position, and base height remain fixed. Swing-foot height is `z=h·(1−cos(2πτ))/2`, and fore/aft motion is `x=L_max·sin(πτ)`, where `L_max=min(2h,L_thigh)`. The foot returns to its original horizontal position at the end of each cycle, producing lift and fore/aft swing but no continuing translation.
+3. **Joint references**: each frame computes foot-to-COM distance `d`; the law of cosines gives the knee angle, while `atan2` and a second cosine relation give the hip angle before URDF conversion. Knee restriction is applied during generation, and the generator adds no extra low-pass filter to avoid additional in-place delay; reference velocity comes from position differences.
+4. **State machine and smoothing**: each position passes through `q_cmd[k]=(1−α)q_cmd[k−1]+αq_ref[k]` first-order smoothing and clipping before being sent to the actuators. The reported reference-trajectory index is shifted by a fixed delay compensation; values are in [Training Parameter Differences by Model](/fourier-grx-M4/docs/en/hardware/task_parameters).
+5. **Load detection**: in-step energy is accumulated from positive `P=τω`, with a `70 J` threshold for marching in place, after which PD ramps toward the hard tier to raise loaded tracking stiffness. This energy includes both device and patient mechanical work and is not a direct measure of voluntary patient effort.
 
-1. **Timing**: the input step period directly becomes `T_step`. One leg swings while the other supports, then roles reverse on the next step; reported cadence is `60/T_step` steps/min. Unlike forward walking, period is not derived from step length divided by speed.
-2. **Foot trajectories**: support-foot position, horizontal COM position, and base height remain fixed. Swing-foot height is `z=h·(1−cos(2πτ))/2`, and fore/aft motion is `x=L_max·sin(πτ)`, where `L_max=min(2h,L_thigh)`. The foot returns to its original horizontal position at the end of each cycle, producing no continuing translation.
-3. **Joint references**: each frame computes foot-to-COM distance `d`; the law of cosines gives knee angle, while `atan2` and another cosine relation give hip angle before URDF conversion. Knee restriction is applied during generation. The generator adds no further low-pass filter to avoid extra in-place delay; reference velocity comes from position differences.
-4. **Execution**: measured posture is held before a 2.5-second move to the first frame and subsequent two-step looping. Outer `q_cmd[k]=(1−α)q_cmd[k−1]+αq_ref[k]` smoothing and clipping still apply. Stop enters the ending segment at a cycle boundary; pause holds current output.
-5. **Load detection**: positive `P=τω` accumulates step energy with a `70 J` threshold, after which PD ramps toward hard. This energy includes both device and patient mechanical work and is not a direct measure of voluntary patient work.
-
-### Rehabilitation and Clinical Use
-
-- In-place stepping can provide passive joint motion and gait-rhythm familiarization without forward travel, but suspension or reliable support is still required. “In place” does not remove fall risk.
-- Start with low foot lift and a longer step period. Progress only after checking hip/knee range, weight-bearing tolerance, and foot clearance. Keep the target within the patient's comfortable range rather than using it for forced stretching.
-- Enable torque protection and observe actual symmetry, pain, spasticity, and fatigue. `motion_ratio` and cadence describe task execution, not active participation or functional walking ability.
-
-> These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
-
-## Update Log
-
-- Added in `fourier-grx` v4.0.0.
-- `fourier-grx` v4.4.46 added the `rehab.step_frequency` reporting interface (unit: steps/min).
-- `fourier-grx` v4.4.48 added the base height parameter interface.
-- `fourier-grx` v4.4.54 added the missing read of the pause command `command_pause`, so pausing now takes effect.
-- `fourier-grx` v4.4.65 added two feedforward task variants: position loop + velocity feedforward (TID 4125) and PD + velocity feedforward (TID 4127). The velocity feedforward is derived by numerically differentiating the actually-commanded target; the POSITION variant runs the actuator position loop (PID values in the robot parameter class), the PD variant injects target velocity in the application layer (note: the FSA v2 fast PD frame has no velocity field, so the feedforward is dropped at the protocol layer; the FSA v3 PD frame can carry a velocity field, but its firmware semantics and actual effect remain to be confirmed).
-- `fourier-grx` v4.4.68: the M4LT2 control rate was raised to 200 Hz (`control_period` 0.01 → 0.005) and the hard tier was retuned to kp `[1000,1000,1000,1000]` / kd `[60,60,60,60]` (hip ζ=0.63 unloaded / 0.52 loaded, knee ζ=1.12 / 1.04 overdamped); this task's total reference-trajectory delay compensation was reduced from 0.12 s to 0.06 s as well. Also fixed: the feedforward variants of this task (TID 4125 / 4127) never applied velocity feedforward, because the tasks are scheduled as `STANDALONE` by default while the hook only covered `function_component`.
-- `fourier-grx` v4.4.69: to group the feedforward variants by control mode, this task's TID changed from **4112** to **4130**, and **4112 now refers to this task's PD + velocity-feedforward variant** (previously 4127); the POSITION variant shifts from 4125 to **4126**. ⚠️ Hosts must be updated — calling 4112 now selects the feedforward variant rather than this task.
-- `fourier-grx` v4.4.70: the hard tier rises to kp `[1500×4]` / kd `[90×4]` (hip ζ=0.77 unloaded / 0.64 loaded, knee ζ=1.37 / 1.28), widening this task's load-detection PD ramp, which now tops out in about 8.7 s (T2) / 10.1 s (T1); the gait smoothing filter cutoff moves from 2.5 to 8.0 Hz (group delay about 15–17 ms) and the total delay compensation from 0.06 s to 0.03 s. With the stiffer hard tier, the tracking error needed to trip the 140 N·m protection falls from about 8° to about 5.3°. The doubled keyboard walking-speed default does not apply here — marching in place has no forward velocity parameter.
-- `fourier-grx` v4.4.71: **the v4.4.70 tuning is reverted** — the hard tier returns to kp `[1000×4]` / kd `[60×4]`, the gait smoothing filter cutoff to 2.5 Hz, the total delay compensation to 0.06 s and the load-detection PD ramp floor to 0.01; the tracking error needed to reach the 140 N·m protection goes back to about 8°. Marching in place has no velocity parameter, so the keyboard walking-speed item does not apply here.
-- `fourier-grx` v4.4.74: the `flag_robot_torque_protection` flag set by this task's torque protection is now **latched** — it is no longer cleared when the task exits and must be cleared by the host writing `clear_flag_robot_torque_protection`. The protection behaviour itself is unchanged: the task still exits immediately to the idle task (`TASK_IDLE`).
-- `fourier-grx` v4.4.75: this task's software torque protection gains a **0.1 s debounce** — the limit must now be exceeded for 0.1 s in a row (5 cycles at 50 Hz, 10 at 100 Hz, 20 at 200 Hz) before protection trips, and a single cycle back at or below the limit resets the count. The action on tripping and the flag latching are unchanged. Protection used to act with zero delay, so a momentary torque spike could end the task by mistake.
-- `fourier-grx` v4.4.76: the transition from the current posture into the gait start position is shortened from 5.0 s to **2.5 s**, so entering the gait is snappier (the parameter is defined in seconds, so the real duration is the same on 50 / 100 / 200 Hz models). The knee-restriction, assist and feedforward variants that share this control model are affected too.
+> Compatibility: this page describes the behavior from `fourier-grx` v4.4.76 onwards; earlier versions differ in TID numbering, step-frequency reporting, base-height and pause-command support, reference-trajectory extrema reporting, entry duration, torque-protection debounce, and protection-flag latching. See the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

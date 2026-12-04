@@ -64,7 +64,7 @@ The state and command interfaces match 4118, with the assist ratio moved to `par
 
 ### Algorithm Operation
 
-The high-lift trajectory shares the same generator as the passive version: it re-solves hip / knee angles for a target ground clearance during swing, applies zero-phase smoothing, then enters the normal DSP start/loop/end and PD pipeline. See [Passive Forward Walking – High-Lift · Principle Explanation](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift#principle-explanation). The assist variant changes only the execution layer:
+The high-lift trajectory shares the same generator as the passive version: it re-solves hip / knee angles for a target ground clearance during swing, applies zero-phase smoothing (smoothing times are normalized by step time; the angular-acceleration limit is a diagnostic only by default), then enters the normal DSP start/loop/end and PD pipeline. See [Passive Forward Walking – High-Lift · Principle Explanation](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift#principle-explanation). The assist variant changes only the execution layer:
 
 **4137 (dt Mode)**: playback speed is `v_play=0.5+0.5r`, and trajectory time advances by `Δt_motion=Δt_control·v_play`, so a higher ratio shortens the gait period. Automatic assist adjusts the ratio from measured hip torque (same decision logic as 4118), while PD stays at the fixed medium tier.
 
@@ -76,7 +76,4 @@ The high-lift trajectory shares the same generator as the passive version: it re
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
-
-- `fourier-grx` v4.4.87: added 4137, a high-lift assist task in dt mode using the same trajectory as 4134. `param_3` sets the target lift height and `param_4` the assist ratio (unsent is treated as 0); the ratio maps to playback speed and `switch_1` enables automatic assist.
-- `fourier-grx` v4.4.88: switches to actual-height solving with a 10 cm target. Smoothing is normalized by step time and acceleration becomes a diagnostic; these changes apply to the passive version as well.
+> Compatibility: 4137 has been available since `fourier-grx` v4.4.87, and this page describes the default behavior of v4.4.88 and later; see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

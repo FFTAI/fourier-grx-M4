@@ -12,7 +12,7 @@ nav_exclude: true
 * TOC
 {:toc}
 
-This documentation provides a rich set of example code to help you quickly learn how to use the Fourier-GRX-M4 SDK.
+This page explains where the examples come from, what environment they require, and where to start.
 
 The examples are available in two locations:
 
@@ -71,8 +71,3 @@ Notes:
 - For a Python 3.10 environment, use `fourier-grx setup_uv_py310` instead; the virtual environment location stays the same.
 - To set the environment up fully by hand, the `fourier_core` / `fourier_grx` wheels are in `$HOME/fourier-grx/whl`, and the remaining dependencies are listed in the `pyproject.toml` of the `fourier-grx` repository.
 - To tell whether the environment is ready: if `python -c "import fourier_grx"` succeeds, the SDK examples in this repository will run. The examples under `demo/udp` do not need this environment at all.
-
-For instructions on running specific example programs, refer to the respective interface pages:
-
-- [User API](/fourier-grx-M4/docs/en/examples/user) (including the raw UDP socket examples)
-- [Developer API](/fourier-grx-M4/docs/en/examples/developer)

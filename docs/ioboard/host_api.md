@@ -11,9 +11,9 @@ has_toc: true
 * TOC
 {:toc}
 
-固件仓库 `fsn-sensor-ioboard` 的 `host/ioboard.py` 提供了一个基于标准库的 UDP 参考客户端，可直接在 PC 或机器人主控上调用。它不是 M4 SDK 的安装包，使用时需要把 `host/` 目录加入 `sys.path`，或直接在 `host/` 目录运行脚本。
+IO Board 配套的上位机 Python 参考客户端是一个仅依赖标准库的 UDP 客户端，可直接在 PC 或机器人主控上调用。它不是 M4 SDK 的安装包，使用时需要把客户端所在目录加入 `sys.path`，或直接在该目录运行脚本。
 
-> ℹ️ 该脚本在导入时创建 UDP socket，接收超时为 2 秒；大多数函数会打印发送/接收的原始 JSON，并在超时时返回 `None`。
+> ℹ️ 该客户端在导入时创建 UDP socket，接收超时为 2 秒；大多数函数会打印发送/接收的原始 JSON，并在超时时返回 `None`。
 
 ## 函数一览
 
@@ -38,8 +38,8 @@ has_toc: true
 ```python
 import sys
 
-# 指向 fsn-sensor-ioboard/host 目录
-sys.path.insert(0, "/opt/fsn-sensor-ioboard/host")
+# 将 <ioboard-host-dir> 替换为参考客户端所在目录
+sys.path.insert(0, "<ioboard-host-dir>")
 
 from ioboard import getInfo, getVoltage, reboot, setBrakingVoltage, setLEDStrip
 
@@ -62,10 +62,10 @@ LED 颜色参数含义：
 
 ## 未支持的辅助函数
 
-`host/ioboard.py` 还包含 `getRelay5VDuration()` 与 `setRelay5VDuration()`，它们发送 `READ_RELAY_5V_DURATION` / `WRITE_RELAY_5V_DURATION`。v1.0.0.4 固件没有实现这两个命令，调用会得到 `NOT_FIND_CMD` 或超时，请勿依赖。
+参考客户端还包含 `getRelay5VDuration()` 与 `setRelay5VDuration()`，它们发送 `READ_RELAY_5V_DURATION` / `WRITE_RELAY_5V_DURATION`。v1.0.0.4 固件没有实现这两个命令，调用会得到 `NOT_FIND_CMD` 或超时，请勿依赖。
 
 5V 延时断电时间目前固定为 5000 ms（`relay_5v_duration_time`），需要修改时只能改固件并重新烧录。
 
 ## 直接使用 UDP
 
-如果不使用 Python 封装，也可以直接按 [通信与 UDP 接口](/fourier-grx-M4/docs/ioboard/communication) 的报文格式发送 UDP 数据包。固件对每条报文返回一个 JSON 响应，字段与 `host/ioboard.py` 中使用的字段一致。
+如果不使用 Python 封装，也可以直接按 [通信与 UDP 接口](/fourier-grx-M4/docs/ioboard/communication) 的报文格式发送 UDP 数据包。固件对每条报文返回一个 JSON 响应，字段与参考客户端中使用的字段一致。

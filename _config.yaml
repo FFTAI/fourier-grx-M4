@@ -1,6 +1,6 @@
 title: Fourier-GRX-M4 SDK
 description: 开发文档
-remote_theme: just-the-docs/just-the-docs
+remote_theme: just-the-docs/just-the-docs@v0.12.0
 
 # 文档版本与固件版本（首页与页头版本徽章使用）
 doc_version: "v1.2.87"
@@ -14,10 +14,11 @@ plugins:
   - jekyll-remote-theme
   - jekyll-seo-tag
 
-# 仓库工具目录不生成站点页面：上面的 defaults 会把仓库里所有 .md 都当作页面，
-# tools/ 下的 README 是写给维护者的，不该出现在文档站导航里
+# 仓库维护目录不发布到站点：tools/ 的 README 与 tests/ 的测试文件
+# 都不该作为页面或静态文件出现在文档站里
 exclude:
   - tools/
+  - tests/
 
 # Logo 配置
 logo: "/assets/images/fourier_logo.png"

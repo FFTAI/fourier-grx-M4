@@ -18,15 +18,6 @@ has_toc: true
 >
 > 如果机器人**已经完成过首次安装**（有线网络已配置为静态 IP），只是需要**升级到新版本**，请参考更轻量的 [固件更新](/fourier-grx-M4/docs/quickstart/firmware_update) 页面，可直接使用 `fourier-grx update` 命令完成更新，无需重复以下网络配置步骤。
 
-## 视频教程
-
-以下视频教程演示了完整的 `fourier-grx` 固件安装流程。
-
-<video controls style="width: 100%; max-width: 800px;">
-  <source src="/fourier-grx-M4/assets/videos/video_install_fourier_grx.mp4" type="video/mp4">
-  您的浏览器不支持 HTML5 视频标签。
-</video>
-
 ## 安装前准备
 
 在开始安装前，请先确认以下条件：

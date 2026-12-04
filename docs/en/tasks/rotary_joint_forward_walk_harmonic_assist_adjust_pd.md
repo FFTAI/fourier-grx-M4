@@ -107,6 +107,4 @@ Two independent branches operate here: **harmonic generation** determines where 
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Changelog
-
-- `fourier-grx` v4.4.79: task added (TID 4132). Gait source and the three panel levels are identical to 4131; PD-assist semantics are identical to 4116 (assist ratio interpolates between buttery and soft, written once at task start).
+> Compatibility: 4132 has been available since `fourier-grx` v4.4.79, and this page describes the current default behavior; see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

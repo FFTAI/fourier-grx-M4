@@ -62,7 +62,7 @@ The state and command interfaces match 4116, with the assist ratio moved to `par
 
 ### Algorithm Operation
 
-The high-lift trajectory shares the same generator as the passive version: it re-solves hip / knee angles for a target ground clearance during swing, applies zero-phase smoothing, then enters the normal DSP start/loop/end and PD pipeline. See [Passive Forward Walking – High-Lift · Principle Explanation](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift#principle-explanation). The assist variant changes only the execution layer:
+The high-lift trajectory shares the same generator as the passive version: it re-solves hip / knee angles for a target ground clearance during swing, applies zero-phase smoothing (smoothing times are normalized by step time; the angular-acceleration limit is a diagnostic only by default), then enters the normal DSP start/loop/end and PD pipeline. See [Passive Forward Walking – High-Lift · Principle Explanation](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift#principle-explanation). The assist variant changes only the execution layer:
 
 **4136 (PD Mode)**: at startup the assist ratio `r∈[0,1]` interpolates between the buttery and soft PD gain sets (same tier table as 4116), and that stiffness is held for the whole walk; changing `param_4` while running is not re-read. Load detection and automatic PD ramping are explicitly disabled for this task.
 
@@ -74,7 +74,4 @@ The high-lift trajectory shares the same generator as the passive version: it re
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
-
-- `fourier-grx` v4.4.87: added 4136, a high-lift assist task in PD mode using the same trajectory as 4134. `param_3` sets the target lift height and `param_4` the assist ratio (unsent is treated as 0); PD gains are interpolated at startup.
-- `fourier-grx` v4.4.88: switches to actual-height solving with a 10 cm target. Smoothing is normalized by step time and acceleration becomes a diagnostic; these changes apply to the passive version as well.
+> Compatibility: 4136 has been available since `fourier-grx` v4.4.87, and this page describes the default behavior of v4.4.88 and later; see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

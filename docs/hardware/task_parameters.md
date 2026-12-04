@@ -217,7 +217,7 @@ T2 的高阻尼任务只对四个旋转关节保持 PD：`kp = 0.001`（源码�
 | POSITION + 速度前馈 | 4124–4127 | P1 / T1 / T2 | 三机型位置帧都携带 `velocity_ff` |
 | 其他本文任务 | 4129、4130、4131、4134、4204、4205、4210 等 | P1 / T1 / T2 | 无按机型的注册差异 |
 
-## 待确认与来源
+## 待确认事项
 
 待硬件或真机确认：
 
@@ -226,15 +226,3 @@ T2 的高阻尼任务只对四个旋转关节保持 PD：`kp = 0.001`（源码�
 - 5.5 / 6.0 Nm 与实际机械限位、接触刚度和丝杠状态的关系。该值是软件接触判据，不是机械极限。
 - 急停行为与 IOBoard 固件版本相关；v1.0.0.3 起急停按键不再直接切断 38 V，需按实机固件核对。
 - 4.4.97 的内测构建说明未声明真机运动或校准写入验证；本页数值是代码基线，不是硬件实测结论。
-
-| 事实 | 来源 |
-|---|---|
-| 控制周期、FSA 版本与上传频率 | `config/m4l/config_M4L_P1_release.yaml`、`config_M4L_T1_release.yaml`、`config_M4L_T2_release.yaml` |
-| PD 六档、POSITION PID、`algo_gait_ff_replica_time` | `src/fourier_grx/robot/m4l/fi_robot_m4l_param.py` |
-| PD 参数激活时覆盖、站立 medium → rock、负载检测与爬升 | `src/fourier_grx/task/m4l/fi_task_m4l_base.py`、`src/fourier_grx/algorithm/m4l/fi_algorithm_m4l_base.py`、`fi_algorithm_m4l_rotary_joint_stand.py`、`fi_algorithm_m4l_rotary_joint_forward_walk.py`、`fi_algorithm_m4l_rotary_joint_mark_time.py` |
-| 前向 / 谐波 / 高抬腿 / 踏步的负载门限 | `src/fourier_grx/task/m4l/fi_task_m4l_rotary_joint_forward_walk.py`、`fi_task_m4l_rotary_joint_mark_time.py`、`fi_task_m4l_rotary_joint_forward_walk_harmonic.py`、`fi_task_m4l_rotary_joint_forward_walk_high_lift.py` |
-| 直线顶限位阈值 | `src/fourier_grx/task/m4l/fi_task_m4l_prismatic_joint_move_max.py`、`fi_task_m4l_prismatic_joint_move_min.py`、`fi_task_m4l_prismatic_joint_auto_calibrate.py` |
-| 急停 / 心跳响应与高阻尼 kp / kd | `src/fourier_grx/robot/robot_base/fi_robot_base.py`、`src/fourier_grx/robot/m4l/fi_robot_m4l.py`、`fi_robot_m4l_t2.py`、`src/fourier_grx/task/m4l/fi_task_m4l_rotary_joint_high_damping.py`、`src/fourier_grx/algorithm/m4l/fi_algorithm_m4l_rotary_joint_high_damping.py` |
-| v2 / v3 前馈帧字段 | `fourier-core/src/fourier_core/hardware/fi/fsa/fi_fsa_protocol_fast.py`、`fi_fsa_v3_0.py` |
-| 速度前馈注入与参考轨迹补偿 | `src/fourier_grx/task/m4l/fi_task_m4l_rotary_joint_velocity_feedforward.py`、`fi_task_m4l_rotary_joint_pd_ff.py`、`fi_task_m4l_rotary_joint_position_ff.py` |
-| TID 注册差异 | `src/fourier_grx/task/m4l/` 的 `TaskRegistry.register(...)` 与 `src/fourier_grx/task/menu/fi_task_menu_m4l.py` |

@@ -77,6 +77,4 @@ has_toc: true
 
 > 临床建议仅供专业人员参考，不替代医生/治疗师评估、产品说明书及医疗机构安全规范。
 
-## 更新日志
-
-- `fourier-grx` v4.1.19 版本新增该功能。
+兼容性：TID 4103 自 `fourier-grx` v4.1.19 起提供；版本历史见[更新日志](/fourier-grx-M4/docs/changelog)。

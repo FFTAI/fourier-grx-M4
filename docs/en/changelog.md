@@ -10,6 +10,13 @@ nav_exclude: true
 
 This document records all significant updates to the Fourier-GRX-M4 SDK and its documentation.
 
+> **Versioning**
+>
+> - This page carries two independent version series: documentation site versions `v1.2.x`, which advance with page, navigation and content revisions, and firmware versions `fourier-grx 4.4.x`, which advance with package builds. They evolve independently and do not map one-to-one.
+> - Entries are listed newest first; releases sharing a date are ordered by version number, descending.
+> - Release entries keep only user-visible changes, installation and compatibility. Build metadata (sha256, `X-Commit`, branch, test counts) lives in the matching section of the [firmware release page](/fourier-grx-M4/docs/en/release/fourier-grx); this page does not duplicate it.
+> - Historical entries keep the format they were published in and are not retrofitted to the current template.
+
 ## December 2026
 
 ### v1.2.87 (2026-12-03)
@@ -38,16 +45,22 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ### v1.2.84 (2026-12-03)
 
-**Release**
+**Release type**: `fourier-grx` **v4.4.97 internal build (`blaze` channel, not an official release)**; the current official release remains **4.4.78**, and this build does not replace it.
 
-- `fourier-grx` **v4.4.97 internal build (not an official release)**: `fourier-grx-4.4.97-linux-arm64-cpu-m4l-blaze.deb` (built 2026-12-03 CST, branch `m4-lfs`, package `X-Commit` = `877e38584f4b-clean`, `X-Release-Class` = `beta`, `X-Variant` = `linux-arm64-cpu-m4l-blaze`); install with `fourier-grx update` (reads the release index) or `fourier-grx update 4.4.97`, sha256 `f9966b3de2862d54f093a82d6d1363c35ead904ab257b167232abc5145ca837b`
-- Harmonic hip-amplitude levels are remapped: new levels 1 / 2 / 4 use old levels 2 / 3 / 4, and new level 3 averages the old level 3 / 4 Fourier coefficients; `land_N` in `gait_name` denotes the current panel level, with the actual source in `source.table`
-- DSP forward-walk `param_8` accepts an explicit `0.0` for zero double support; the unset sentinel is now `-1`, and negative or NaN / ±Inf values restore the default `0.2`; the Web debug page includes matching parameter guidance
-- Prismatic SetHome (4203) refuses to write and returns to IDLE while any actuator is enabled, without automatically powering off; the 4210 sequence is unchanged. Adds a default-disabled calibration-flag debug clear entry and an uncalibrated target-limit bypass
-- Fixes a possible `TypeError` in the task-base error-log call for unsupported robot types
-- All **289** main-repository and **11** documentation/example safe tests pass; built in Ubuntu 22.04 Docker, with `libstdc++` requiring at most `GLIBC_2.34` and `libgcc_s` at most `GLIBC_2.35`
-- The [firmware release table](/fourier-grx-M4/docs/en/release/fourier-grx) gains a 4.4.97 row and notes section (internal build · Active); the current official release remains **4.4.78**
+**User-visible changes**
+
+- **Harmonic hip-amplitude levels remapped**: new levels 1 / 2 / 4 use old levels 2 / 3 / 4, and new level 3 averages the old level 3 / 4 Fourier coefficients; `land_N` in `gait_name` denotes the current panel level, with the actual source in `source.table`
+- **`param_8` supports zero double support**: DSP forward walk accepts an explicit `0.0`; the unset sentinel is now `-1`, and negative or NaN / ±Inf values restore the default `0.2`; the Web debug page includes matching parameter guidance
+- **4203 refuses writes while enabled**: prismatic SetHome refuses the write and returns to IDLE while any actuator is still enabled, without automatically powering off, and the 4210 sequence is unchanged; adds a default-disabled calibration-flag debug clear entry and an uncalibrated target-limit bypass
+- **`TypeError` fix**: the task-base error-log call no longer raises `TypeError` for unsupported robot types
+
+**Installation and compatibility**
+
+- Package `fourier-grx-4.4.97-linux-arm64-cpu-m4l-blaze.deb` (`linux/arm64`); install with `fourier-grx update` (reads the release index) or `fourier-grx update 4.4.97`
+- Built in an Ubuntu 22.04 environment; `libstdc++` requires at most `GLIBC_2.34` and `libgcc_s` at most `GLIBC_2.35`
 - ⚠️ No real motion or calibration writes were validated on hardware; the new Harmonic levels, zero double support and calibration guards still require hardware validation
+
+**Release page**: [Fourier-GRX firmware 4.4.97](/fourier-grx-M4/docs/en/release/fourier-grx#4497) (internal build · Active)
 
 ### v1.2.83 (2026-12-02)
 
@@ -146,21 +159,6 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 - Verified at 200/100/50 Hz with restrictions of 0/0.2/0.35/0.6/1.0 rad: outputs are finite and knee angles respect the floor. Actual lift is about 10 cm in regular 0/0.2/0.35 rad cases. With larger knee angles, base DSP may already exceed the target; lift-only solving retains the trajectory and reports that the target was not reached
 - Chinese and English high-lift, Planner, task-index and generator-mapping pages are synchronized. The firmware release table gains a 4.4.89 row and notes section (internal build · Active); the current official release remains **4.4.78**
 
-### v1.2.72 (2026-11-24)
-
-**Documentation Updates**
-
-- 🆕 **New guide pages**: runtime architecture, task lifecycle and switching, therapist guide for rehab training, EEG brain-computer-interface integration, and the M4L quick start, in both languages
-- 🗂️ **Site redesign and navigation**: applied the Kimi Design documentation theme; motion tasks split into passive and assist groups, second-level sidebar groups added, page naming and terminology unified, and assist modes relabelled "PD mode" and "dt mode"
-- 📋 **Firmware version table**: support status refreshed to "supported" for the seven internal builds `fourier-grx` 4.4.79-4.4.86, in both languages
-
-**Tooling and process**
-
-- 🤖 **DocsGPT assistant added to the docs site**: floating bottom-right entry with bilingual copy, Fourier brand icon and source citations; only the published agent's public key is used, model keys never enter the repository
-- 🧪 **New answer-quality benchmark** `tools/docsgpt-benchmark/`: 66 question/answer cases whose expectations are quoted from the documentation with sources, graded in answer and retrieval tiers, with CI gates and an anchor-validity audit; baseline and known gaps are listed in its README
-- 🔁 **Documentation sync moved into CI**: merges to `main` are synced into DocsGPT incrementally per file by `.github/workflows/docs-sync.yml`; the sync token is exchanged for internal credentials at the edge for two endpoints only, and the publicly exposed DocsGPT surface was narrowed to the five endpoints the assistant actually calls
-
-
 ### v1.2.74 (2026-11-26)
 
 **Release**
@@ -182,6 +180,20 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 - 🔧 **Default lift target changed to 15 cm**: actual peaks depend on joint reachability and acceleration limits—about 9.8 / 10.0 cm in 50 / 200 Hz generation checks, so the target is not a measured lift height
 - 🛠️ Added a DSP vs DSP high-lift comparison animation. Chinese and English task docs now cover 4136 / 4137, panel mappings, algorithm details and version notes
 - 📋 [Firmware release table](/fourier-grx-M4/docs/en/release/fourier-grx) gains the 4.4.87 row and notes section (internal build · no longer supported); the current official release remains **4.4.78**. English and Chinese kept in sync
+
+### v1.2.72 (2026-11-24)
+
+**Documentation Updates**
+
+- 🆕 **New guide pages**: runtime architecture, task lifecycle and switching, therapist guide for rehab training, EEG brain-computer-interface integration, and the M4L quick start, in both languages
+- 🗂️ **Site redesign and navigation**: applied the Kimi Design documentation theme; motion tasks split into passive and assist groups, second-level sidebar groups added, page naming and terminology unified, and assist modes relabelled "PD mode" and "dt mode"
+- 📋 **Firmware version table**: support status refreshed to "supported" for the seven internal builds `fourier-grx` 4.4.79-4.4.86, in both languages
+
+**Tooling and process**
+
+- 🤖 **DocsGPT assistant added to the docs site**: floating bottom-right entry with bilingual copy, Fourier brand icon and source citations; only the published agent's public key is used, model keys never enter the repository
+- 🧪 **New answer-quality benchmark** `tools/docsgpt-benchmark/`: 66 question/answer cases whose expectations are quoted from the documentation with sources, graded in answer and retrieval tiers, with CI gates and an anchor-validity audit; baseline and known gaps are listed in its README
+- 🔁 **Documentation sync moved into CI**: merges to `main` are synced into DocsGPT incrementally per file by `.github/workflows/docs-sync.yml`; the sync token is exchanged for internal credentials at the edge for two endpoints only, and the publicly exposed DocsGPT surface was narrowed to the five endpoints the assistant actually calls
 
 ### v1.2.71 (2026-11-23)
 
@@ -491,7 +503,7 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 - 🐛 **The feedforward tasks' velocity feedforward never actually ran**: `TaskM4LRotaryJointVelocityFeedforwardMixin` injected `v_ff` only in `function_component`, but these four tasks (TID 4124–4127) are scheduled as `STANDALONE` by default, so the hook was never called. A `function_standalone` hook has been added
 - 🐛 **The joint home-position averaging window** is now defined in seconds (`position_sample_time = 1.0 s`): it was a fixed 50 cycles, so the averaging duration would have shrunk from 1.0 s to 0.25 s at the higher rate, leaving encoder noise under-averaged
 - 🔧 The forward-walk and mark-time reference-trajectory total delay compensation is reduced from `0.12 s` to `0.06 s` for both tasks (converted to a frame index from the control period); the delay-compensation component terms in `forward_walk` / `mark_time`, which were overwritten by a later assignment and had no effect when changed, have been removed
-- 🐛 [fourier-core](https://gitlab.fftaicorp.com/rehab/fourier-core) `f09669e`: the FSA v3 error-code parser now **filters by severity** — only entries with `err_level ≥ 2` (warning-that-limits-function / error) are raised as faults and trigger protection; plain warnings (level 1) and informational entries are logged only, and status bits undefined in the error dictionary (persistent actuator status bits) are not treated as faults by default (⚠️ behaviour change vs 4.4.67: a level-1 warning no longer switches the task to IDLE, which reduces nuisance trips)
+- 🐛 fourier-core (internal repository) `f09669e`: the FSA v3 error-code parser now **filters by severity** — only entries with `err_level ≥ 2` (warning-that-limits-function / error) are raised as faults and trigger protection; plain warnings (level 1) and informational entries are logged only, and status bits undefined in the error dictionary (persistent actuator status bits) are not treated as faults by default (⚠️ behaviour change vs 4.4.67: a level-1 warning no longer switches the task to IDLE, which reduces nuisance trips)
 - 📄 The "current pre-release" line on the [Fourier-GRX firmware](/fourier-grx-M4/docs/en/release/fourier-grx) page updated accordingly
 
 ### v1.2.39 (2026-10-23)

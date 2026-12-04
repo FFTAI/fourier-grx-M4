@@ -83,6 +83,4 @@ Relative adjustment shares the absolute task's S-curve executor but constructs i
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
-
-- Added in `fourier-grx` v4.4.37.
+> Compatibility: This task has been available since `fourier-grx` v4.4.37; see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

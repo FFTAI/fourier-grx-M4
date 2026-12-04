@@ -136,9 +136,4 @@ With low `r`, actual positions can deviate further, so a reference satisfying `Î
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
-
-- Added in `fourier-grx` v4.2.6.
-- `fourier-grx` v4.4.46 added the `rehab.step_frequency` reporting interface (unit: steps/min).
-- `fourier-grx` v4.4.48 added the step lift height / double-support ratio parameter interfaces (the base height is computed automatically from the knee restriction angle and leg lengths).
-- `fourier-grx` v4.4.54 passes the assist ratio again, so `grx.virtual_panel_command_param_3` is adjustable once more, consistent with TID 4116 and TID 4306.
+> Compatibility: TID 4303 has been available since `fourier-grx` v4.2.6; `rehab.step_frequency` has been reported since v4.4.46, the step lift height / double-support ratio interfaces have been available since v4.4.48, and the assist ratio has been passed to the algorithm again since v4.4.54; see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

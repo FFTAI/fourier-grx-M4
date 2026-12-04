@@ -19,15 +19,6 @@ nav_exclude: true
 >
 > If the robot has **already completed first-time installation** (the wired network is already configured with a static IP) and you only need to **upgrade to a newer version**, use the lighter-weight [Firmware Update](/fourier-grx-M4/docs/en/quickstart/firmware_update) page instead. You can use the `fourier-grx update` command directly without repeating the network configuration steps below.
 
-## Video Tutorial
-
-The following video demonstrates the complete `fourier-grx` firmware installation workflow.
-
-<video controls style="width: 100%; max-width: 800px;">
-  <source src="/fourier-grx-M4/assets/videos/video_install_fourier_grx.mp4" type="video/mp4">
-  Your browser does not support the HTML5 video tag.
-</video>
-
 ## Before You Start
 
 Before starting the installation, make sure the following conditions are met:

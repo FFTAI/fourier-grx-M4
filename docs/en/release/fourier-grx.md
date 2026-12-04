@@ -14,13 +14,11 @@ nav_exclude: true
 
 ## Version List
 
-> ⚠️ Only **4.4.40, 4.4.43, 4.4.72, and 4.4.78** are genuine official Fourier-GRX releases, and all four are kept under **long-term support**. All other `blaze` packages are internal builds delivered through the `blaze` directory, are not official releases, and are not covered by long-term support (4.4.78 likewise shipped as a `blaze` internal build and was recognised as an official release on 2026-11-04).
+> ⚠️ Only **4.4.40, 4.4.43, 4.4.72, and 4.4.78** are genuine official Fourier-GRX releases, and all four stay under **long-term support**. Every other `blaze` package is an internal build delivered through the `blaze` directory: not an official release, and outside long-term support (4.4.78 first shipped the same way and was recognised as an official release on 2026-11-04).
 >
-> **Release Type** and **Support** are two independent columns: *Release Type* says whether a version is an official release or an internal build (`blaze` is only a delivery channel and does not imply an official release); *Support* says whether the version is still maintained. Official releases remain long-term supported. Internal builds newer than the latest official release are marked "Active" by default, while older internal builds are marked "No longer supported". On official rows both the version number and the release type are shown in **bold** so they stand out at a glance.
+> **Release type** and **Support** are independent columns: *Release type* separates official releases from internal builds (`blaze` is only a delivery channel and does not imply an official release), while *Support* says whether the version is still maintained. Official releases stay long-term supported; internal builds newer than the latest official release are marked "Active" by default, older ones "No longer supported". On official rows the version number and release type are **bold** so they stand out at a glance.
 >
-> New deployments should use the latest official release, **4.4.78**. Versions 4.4.40, 4.4.43 and 4.4.72 remain within their support period, so machines already running them can stay put; no forced upgrade is required.
->
-> Builds earlier than **4.4.40** (and 4.4.41) have been removed from the download server and are marked "Delisted" below; those rows are kept so the change history remains readable.
+> New deployments should use the latest official release, **4.4.78**. Versions 4.4.40, 4.4.43 and 4.4.72 remain in support, so machines already running them can stay put with no forced upgrade. Builds earlier than **4.4.40** (and 4.4.41) have been removed from the download server and are marked "Delisted"; the rows are kept so their change history stays readable.
 
 <!-- BEGIN GENERATED version-table —— 由 tools/gen_release_table.py 维护，请勿手改 -->
 

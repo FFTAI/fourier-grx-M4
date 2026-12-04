@@ -127,8 +127,4 @@ In short, `θ` controls how much flexion the reference retains, while `r` contro
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
-
-- Added in `fourier-grx` v4.2.6.
-- `fourier-grx` v4.4.46 added the `rehab.step_frequency` reporting interface (unit: steps/min).
-- `fourier-grx` v4.4.54 passes the assist ratio again, so `grx.virtual_panel_command_param_3` is adjustable once more, consistent with TID 4117 and TID 4306.
+> Compatibility: this task has been available since `fourier-grx` v4.2.6; `rehab.step_frequency` (steps/min) has been reported since v4.4.46, and from v4.4.54 the assist ratio is passed to the algorithm again (`grx.virtual_panel_command_param_3` is adjustable); see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

@@ -57,7 +57,7 @@ has_toc: true
 
 ## 调用 `setRelay5VDuration` 返回 `NOT_FIND_CMD`
 
-v1.0.0.4 固件未实现 `READ_RELAY_5V_DURATION` / `WRITE_RELAY_5V_DURATION`；`host/ioboard.py` 中的这两个辅助函数不可用。5V 延时固定为 5000 ms，需要修改时只能改固件并重新烧录。
+v1.0.0.4 固件未实现 `READ_RELAY_5V_DURATION` / `WRITE_RELAY_5V_DURATION`；上位机 Python 参考客户端中的这两个辅助函数不可用。5V 延时固定为 5000 ms，需要修改时只能改固件并重新烧录。
 
 ## OTA 上传失败或升级后版本不变
 
@@ -81,5 +81,5 @@ v1.0.0.4 固件未实现 `READ_RELAY_5V_DURATION` / `WRITE_RELAY_5V_DURATION`；
 
 - 确认目标 IP 和端口 `2335` 正确。
 - 确认上位机防火墙允许 UDP 收发。
-- 固件对每条报文只返回一个响应；`host/ioboard.py` 的接收超时为 2 秒。
+- 固件对每条报文只返回一个响应；上位机 Python 参考客户端的接收超时为 2 秒。
 - 网络丢包时需要在应用层重试。

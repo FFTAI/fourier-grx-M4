@@ -12,7 +12,7 @@ nav_exclude: true
 * TOC
 {:toc}
 
-> If your issue is not listed here, please contact technical support: [xin.chen@fftai.com](mailto:xin.chen@fftai.com)
+This page groups the FAQ by topic and links to the page that covers each issue.
 
 ## Category Navigation
 
@@ -29,14 +29,14 @@ nav_exclude: true
 
 ---
 
-## 💡 Best Practices
+## Common Scenarios
 
-| Scenario | Recommendation |
-|----------|----------------|
-| Development setup | Use Ubuntu 22.04, install all dependencies, configure a static IP |
-| Network management | Use a static IP during development; switch to dynamic temporarily when internet access is needed, then switch back |
-| Troubleshooting | Check the runtime logs under `~/fourier-grx/log/` first |
-| Calibration | After every power-on, run prismatic joint calibration → rotary joint calibration in order |
+| Scenario | Reference |
+|----------|-----------|
+| Development environment | [Development Environment Issues](/fourier-grx-M4/docs/en/faq/dev_env): Ubuntu 22.04 LTS recommended; glibc ≥ 2.34 required |
+| Network management | [Network Connection and Remote Login](/fourier-grx-M4/docs/en/usage/network_connection): switching between static IP and DHCP, SSH login |
+| Troubleshooting | [Program Run Logging](/fourier-grx-M4/docs/en/usage/run_log): logging is enabled by default; files are under `~/fourier-grx/log/` |
+| Calibration | [Joint Zero Calibration](/fourier-grx-M4/docs/en/usage/calibrate): run 4210 first after power-on, then 4120 when needed |
 
 ---
 

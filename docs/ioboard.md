@@ -19,7 +19,7 @@ IO 板（IOBoard）是 M4L 系列机器人上的传感器与电源接口板，�
 |---|---|
 | [硬件与接口](/fourier-grx-M4/docs/ioboard/hardware) | 引脚、以太网、按键、继电器状态、ADC 与电气参数 |
 | [通信与 UDP 接口](/fourier-grx-M4/docs/ioboard/communication) | 网络配置、READ/WRITE 指令、返回字段与示例 |
-| [Python 上位机接口](/fourier-grx-M4/docs/ioboard/host_api) | `host/ioboard.py` 的函数与调用示例 |
+| [Python 上位机接口](/fourier-grx-M4/docs/ioboard/host_api) | 上位机 Python 参考客户端的功能与调用示例 |
 | [电量显示与 LED](/fourier-grx-M4/docs/ioboard/battery_led) | SOC 曲线、17 级电量灯、颜色与滤波 |
 | [OTA 升级](/fourier-grx-M4/docs/ioboard/ota) | HTTP OTA 流程、`.bin` 选择与注意事项 |
 | [固件版本说明](/fourier-grx-M4/docs/ioboard/changelog) | v1.0.0.4 / v1.0.0.3 / v1.0.0.2 变更 |

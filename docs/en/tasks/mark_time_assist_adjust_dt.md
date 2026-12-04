@@ -112,6 +112,12 @@ Command Interface:
 | Start motion flag | `grx.virtual_panel_command_start` |
 | Stop motion flag | `grx.virtual_panel_command_stop` |
 
+## Current Behavior and Limits
+
+- The assist ratio only changes the reference-trajectory playback clock; it does not change Kp/Kd, step lift height, or joint stiffness.
+- Kp/Kd stay on the medium tier throughout, with load detection and automatic stiffness ramping disabled. Current values are P1 kp `[350×4]` / kd `[25×4]` and T1/T2 kp `[500×4]` / kd `[30×4]`; see [Training Parameter Differences by Model](/fourier-grx-M4/docs/en/hardware/task_parameters).
+- The M4LT2 control rate is 200 Hz (`control_period` = 0.005 s); timing parameters defined in seconds, such as debouncing and gait smoothing, keep their durations when converted to control cycles.
+
 ## Principle Explanation
 
 ### Algorithm Operation
@@ -133,15 +139,4 @@ Torque direction, swing state, and reference velocity jointly gate this heuristi
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
-
-- Added in `fourier-grx` v4.0.0.
-- `fourier-grx` v4.4.4 added the `Assist trigger force upper` / `Assist trigger force lower` parameters as configurable absolute torque thresholds for auto assist mode. Experimental testing showed that including the gravity compensation term G[i] in the threshold formula caused system instability; the G[i] coefficient has been set to zero and the configured values are used directly as absolute thresholds.
-- `fourier-grx` v4.4.25: Adjusted the auto-decrement of the assist trigger lower threshold from -0.01 to -0.001, avoiding assist instability caused by the assist ratio falling back too quickly in mark time scenarios; the +0.02 increment of the upper threshold (since v4.4.24) remains unchanged.
-- `fourier-grx` v4.4.30: Adjusted the auto-increment of the assist trigger upper threshold from +0.02 to +0.04, further speeding up the assist response when the user exerts effort.
-- `fourier-grx` v4.4.66 switches this task's PD gains from the hard tier to the medium tier for the whole task (T1/T2: kp `[400,500,400,500]` / kd `[30×4]`; M4LP1: kp `[350×4]` / kd `[30,25,30,25]`): in the human-led, robot-follows assist scenario the hard tier was too stiff and fought the user; the medium tier does not ramp with load detection.
-- `fourier-grx` v4.4.46 added the `rehab.step_frequency` reporting interface (unit: steps/min).
-- `fourier-grx` v4.4.48 added the base height parameter interface.
-- `fourier-grx` v4.4.68 unifies the medium tier kp from `[400,500,400,500]` to `[500,500,500,500]` (kd unchanged at `[30,30,30,30]`), so the assist feel is slightly firmer than in v4.4.66. The M4LT2 control rate was also raised to 200 Hz (`control_period` 0.01 → 0.005); this task's timing parameters (debouncing, load-detection filter and PD ramp, gait smoothing filter) are defined in seconds, so their durations are unchanged once converted to cycle counts.
-- `fourier-grx` v4.4.72 unifies M4LP1 medium-tier kd from `[30,25,30,25]` to `[25×4]` (hip damping 30 → 25, knees unchanged; kp remains `[350×4]`). This task uses that tier throughout and inherits the change; T1/T2 are unchanged.
-- `fourier-grx` `m4-lfs` branch: the auto-assist step is now normalised by the control period (+2.0/s / -0.05/s), equivalent to +0.04/-0.001 per cycle at 50 Hz, for consistent behaviour across control frequencies.
+> Compatibility: This task has been available since `fourier-grx` v4.0.0; `rehab.step_frequency` reporting and the base-height interface have been available since v4.4.46 and v4.4.48; automatic-assist rates have been normalized by the control period since v4.4.96, and PD has used the medium tier since v4.4.66, with values settled in v4.4.68–v4.4.72. See the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

@@ -58,7 +58,7 @@ The actual relay driver, board revision, and final disconnect path must be confi
 
 ## `setRelay5VDuration` returns `NOT_FIND_CMD`
 
-Firmware v1.0.0.4 does not implement `READ_RELAY_5V_DURATION` / `WRITE_RELAY_5V_DURATION`; the two helpers in `host/ioboard.py` are unavailable. The 5 V delay is fixed at 5000 ms; changing it requires a firmware change and reflashing.
+Firmware v1.0.0.4 does not implement `READ_RELAY_5V_DURATION` / `WRITE_RELAY_5V_DURATION`; the two helpers in the host-side Python reference client are unavailable. The 5 V delay is fixed at 5000 ms; changing it requires a firmware change and reflashing.
 
 ## OTA upload fails or the version does not change
 
@@ -82,5 +82,5 @@ See [Communication and UDP API](/fourier-grx-M4/docs/en/ioboard/communication) f
 
 - Confirm the target IP and port `2335`.
 - Confirm the host firewall allows UDP send/receive.
-- The firmware returns one response per packet; `host/ioboard.py` uses a 2-second receive timeout.
+- The firmware returns one response per packet; the host-side Python reference client uses a 2-second receive timeout.
 - Implement retries in the application when packets are lost.

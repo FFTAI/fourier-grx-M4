@@ -182,18 +182,18 @@ has_toc: true
 - 控制循环与通信循环严格同相；
 - Developer API 与主程序同时运行。
 
-## 6. 代码位置
+## 6. 运行时组件与职责
 
-| 内容 | 路径 |
+| 组件 | 职责 |
 |------|------|
-| 主程序启动 | `src/fourier_grx/main/main.py` |
-| 控制循环 | `src/fourier_grx/control_system/fi_control_system.py` |
-| 状态 / 命令 / 输出步骤 | `src/fourier_grx/robot/robot_base/fi_robot_base.py` |
-| 任务管理器 | `src/fourier_grx/fsm/fi_fsm_manager.py` |
-| 任务注册 | `src/fourier_grx/task/fi_task_registry.py` |
-| 子进程初始化 | `src/fourier_grx/process/fi_process.py` |
-| 外设线程 | `src/fourier_grx/thread/peripheral/` |
-| Web 上位机 | `src/fourier_grx/web/` |
+| 主程序启动 | 程序入口；完成初始化后进入控制循环 |
+| 控制循环 | 按机型周期执行状态更新、命令更新、算法执行、保护检查、硬件输出与状态发布 |
+| 状态 / 命令 / 输出步骤 | 承载控制周期中的状态更新、命令更新与硬件输出阶段 |
+| 任务管理器 | 维护已注册任务表、待执行与当前 TID，以及当前任务的模块表 |
+| 任务注册 | 把任务类登记到机型，初始化时转换为任务管理器中的条目 |
+| 子进程初始化 | 启动 sync / dds / record / rerun / teleoperation 等辅助子进程 |
+| 外设线程 | 采集手柄与键盘输入 |
+| Web 上位机 | 以独立进程提供局域网网页调试界面，经 UDP 与主程序通信 |
 
 ## 相关页面
 

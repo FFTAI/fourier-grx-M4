@@ -62,6 +62,4 @@ Confirm the knee restriction, lift target and assist ratio independently before 
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
-
-- `fourier-grx` v4.4.90: adds knee-restricted high-lift PD assist task 4308 and Planner 4508. The non-knee high-lift PD assist Planner is 4411.
+> Compatibility: 4308 and its Planner 4508 are available from `fourier-grx` v4.4.90; see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

@@ -75,7 +75,4 @@ The algorithm knows no anatomical leg length; it only moves mechanical extension
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
-
-- Added in `fourier-grx` v4.1.19.
-- `fourier-grx` v4.4.7: The upper limit of the thigh/shank adjustment length was changed from `0.090 m` to `0.095 m`, and the parameter range was updated to `[0.0, 0.095]`.
+> Compatibility: This task has been available since `fourier-grx` v4.1.19, and the adjustment-length upper limit has been `0.095 m` since v4.4.7; see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

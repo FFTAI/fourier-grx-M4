@@ -9,144 +9,190 @@ nav_exclude: true
 
 # M4L Robot
 
+This page is for developers using an M4L-series robot (M4LT1, M4LT2, or M4LP1) for the first time. It covers power-on, login, starting the control program, gamepad operation, web debugging, and running the example programs.
+
 * TOC
 {:toc}
 
-## Powering On
+## Prerequisites
 
-Once you have the robot, the first step is to power it on.
+| Item | Requirement |
+|------|-------------|
+| Model | M4LT1 / M4LT2 / M4LP1. See [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models) for actuator models, control periods, and emergency-stop behavior. |
+| Network | The controller's wired port uses static IP `192.168.137.220/24`. Images from 20260805 onward configure it automatically after flashing; on older images, `fourier-grx install` configures it during first-time installation. If no router is available, share WiFi from a laptop or tablet to the wired port as described in [Network Connection and Remote Login](/fourier-grx-M4/docs/en/usage/network_connection). |
+| Gamepad | Connect a USB gamepad to the controller. |
+| E-stop | Location: the red hardware emergency-stop button on the backpack. |
 
-1. Turn on the robot's power switch. (The button on the backpack is the power supply 🔋 button.)
-2. Make sure the robot's emergency stop button is released.
-3. Confirm that the indicator lights on all joint actuators show a **slow purple blink** (normal operating state).
+## Power-On and Login
 
-## Logging In
+### Power-On
+
+1. Confirm the hardware emergency-stop button is released.
+2. Press the power button on the backpack (battery icon).
+3. Confirm all joint actuator indicators show a **slow purple blink** (normal operating state).
 
 ### Local Login
 
-Connect an HDMI monitor and a USB keyboard/mouse to the robot's controller computer. After booting, the system desktop will appear automatically. Credentials are:
+Connect an HDMI monitor and a USB keyboard/mouse to the controller. The system desktop appears after boot.
 
-- Username: `cat`
-- Password: `temppwd`
+| Item | Value |
+|------|-------|
+| Username | `cat` |
+| Password | `temppwd` |
 
 ### Remote Login
 
-After the robot boots, you can connect to it over a wired network.
-The wired network interface IP address of the robot's controller computer is `192.168.137.220`. You can log in via `ssh` using the same username and password as the local login.
-
-> ℹ️ If no router is available on-site, refer to the [Network Connection and Remote Login](/fourier-grx-M4/docs/en/usage/network_connection) page to share WiFi from a laptop/tablet to the wired ethernet port and connect to the robot.
-
-## Starting the Program
-
-The `fourier-grx` software tool is installed by default when the robot ships from the factory.
-If it is not installed, refer to the [Firmware Releases](/fourier-grx-M4/docs/en/release) page for download and installation instructions.
-
-The tool provides the `fourier-grx start` command to launch the robot control program.
+From a computer on the same subnet, log in over SSH:
 
 ```bash
-# On the robot's controller computer:
-# 1. Prepare the gamepad and connect it to the robot controller's USB port.
-# 2. Launch the fourier-grx main program
+ssh cat@192.168.137.220
+```
+
+Use the same credentials as local login.
+
+## Starting the Control Program
+
+The robot ships with the `fourier-grx` package preinstalled, but preinstallation is not a completed first-time installation: `dpkg` installs only the `fourier-grx` command, while `fourier-grx install` deploys the runtime content under `~/fourier-grx` and configures the wired static IP, robot model, and run mode. See [Firmware Installation](/fourier-grx-M4/docs/en/quickstart/firmware_install).
+
+For version upgrades on an installed robot, use [Firmware Update](/fourier-grx-M4/docs/en/quickstart/firmware_update).
+
+Confirm the USB gamepad is connected to the controller, then start the control program on the controller:
+
+```bash
 fourier-grx start
 ```
 
-Once the program starts, you can use the gamepad to control the robot and perform the corresponding tasks. (The diagram shows an XBOX-layout gamepad; the specific button mapping depends on the type of gamepad used.)
+The terminal shows the active task after startup. If the process exits immediately or reports an error, see [Troubleshooting](#troubleshooting).
 
-After the control program starts, follow these steps to switch the robot into walking control mode:
+## Gamepad Operation
 
-1. Press the `Y` button on the gamepad to enter **Walking Mode**.
-   - The robot will unlock its leg joints and prepare to walk.
+The buttons below follow the XBOX layout; names may differ on other gamepads. Confirm the active task in the `fourier-grx start` terminal before operating.
 
-2. If any abnormality occurs, press the `logo` button on the gamepad to trigger the **Emergency Stop**.
-   - The robot will immediately stop all movements and `disable` all joints.
-   - **(Note: The robot will go limp. Make sure proper protective measures are in place to prevent damage.)**
+### Normal Operation
 
-3. If the **hardware emergency stop button** (red emergency switch on the robot backpack) is pressed, M4LT2 will automatically switch to **High-Damping Protection mode** (`TASK_ROTARY_JOINT_HIGH_DAMPING`):
-   - While the **38 V bus remains powered and commands are reachable**, the rotary joints stay enabled and produce damping torque. Limbs can still move or slowly fall, so external support is required; the actual state of non-rotary joints depends on the previous task;
-   - High-damping mode persists until you manually switch to another task (e.g., `TASK_STAND_CONTROL`);
-   - This behavior differs from the gamepad `logo` key's disable flow. Disabling is not an independent physical power disconnect. See [High-Damping Protection Task](/fourier-grx-M4/docs/en/tasks/emergency_stop_high_damping) and [Electrical and Safety Chain](/fourier-grx-M4/docs/en/hardware/electrical_safety) for details.
+1. Press `Y` to enter **Walking Mode**.
+2. The leg joints unlock and the robot is ready to walk.
 
----
+### Faults and Emergency Stop
+
+| Trigger | Software response | Recovery |
+|---------|-------------------|----------|
+| Gamepad `logo` button | Stops all motion immediately and disables all joints | Remove the fault, re-enable the joints, and switch tasks |
+| Hardware e-stop (M4LT2) | Automatically switches to high-damping protection `TASK_ROTARY_JOINT_HIGH_DAMPING` (TID 4600) | Remove the trigger, then switch to another task manually, such as `TASK_STAND_CONTROL` |
+| Hardware e-stop (M4LT1 / M4LP1) | The protection path switches to `TASK_SERVO_OFF` (TID 36); when commands are reachable, the joints no longer output torque | Remove the trigger, then re-enable the joints |
+
+After a `logo` disable, the robot goes limp. Support the robot before pressing `logo` to prevent damage.
+
+When M4LT2 enters high damping, the rotary joints stay enabled and output damping torque only while the 38 V bus remains powered and commands are reachable. Limbs can still move or sag slowly and require external support. The state of non-rotary joints depends on the previous task. The mode persists until you switch to another task manually.
+
+High damping differs from the `logo` disable flow; neither disabling nor high damping is an independent physical power disconnect. See [High-Damping Protection Task](/fourier-grx-M4/docs/en/tasks/emergency_stop_high_damping) and [Electrical and Safety Chain](/fourier-grx-M4/docs/en/hardware/electrical_safety) for details.
+
+High-damping protection is available from `fourier-grx` v4.4.3 and applies to M4LT2 only; see the [Changelog](/fourier-grx-M4/docs/en/changelog) for other version differences.
 
 ## Web Debugging over the LAN
 
-When you want to debug the robot without a gamepad and without writing code, use the browser. After the control program is running, execute the following on the robot's controller computer:
+With the control program running, start the web debugging service on the controller:
 
 ```bash
 fourier-grx web
 ```
 
-`fourier-grx web` discovers the robot automatically via UDP broadcasts, so no IP needs to be entered. If discovery fails (for example across subnets), pass the robot IP explicitly: `fourier-grx web --host 192.168.137.220`.
+`fourier-grx web` discovers the robot over UDP broadcast, so no IP is required. If discovery fails, for example across subnets, pass the robot IP:
 
-Then open `http://192.168.137.220:8000` in a browser on any computer in the same LAN. The interface provides:
+```bash
+fourier-grx web --host 192.168.137.220
+```
+
+Open `http://192.168.137.220:8000` in a browser on any computer in the same LAN.
 
 | Feature | Description |
 |---------|-------------|
-| Live state | Connection state, current task, error codes, battery, IMU attitude, joint position / velocity / torque, refreshed at about 10 Hz |
-| Task dispatch | All task buttons, grouped; risky commands (servo off, reboot, set home) require confirmation; a persistent emergency stop button sits in the lower-right corner |
+| Live state | Connection state, active task, error codes, battery, IMU attitude, and joint position / velocity / torque, refreshed at about 10 Hz |
+| Task dispatch | All task buttons, grouped; risky commands (servo off, reboot, set home) require confirmation; a persistent emergency-stop button sits in the lower-right corner |
 | Virtual panel | Sliders, switches, and start / stop / pause, as a substitute for the gamepad when tuning parameters and starting or stopping tasks |
 | Run log | Every dispatched task command, joystick, and panel value is printed to the terminal running `fourier-grx web` |
 
 > ⚠️ **Note**
 >
 > - Panel changes are **not sent automatically** — click **Send** on the card to dispatch them.
-> - Joystick and panel values are **latched** on the robot: the last value sent stays in effect until a new value overwrites it or the task changes. Pressing **Reset** in the interface only returns the pointer to zero — **it does not stop the robot**.
+> - Joystick and panel values are **latched** on the robot: the last value sent stays in effect until a new value overwrites it or the task changes. Pressing **Reset** only returns the pointer to zero — **it does not stop the robot**.
 
 For options and port details, see [Command Line Tool · `fourier-grx web`](/fourier-grx-M4/docs/en/reference/command_line_tool#fourier-grx-web-detailed-instructions).
 
 > ℹ️ Patient management, training settings, reports, and EEG integration are provided by the on-site M4 upper computer. `fourier-grx web` is intended for engineering debugging and quick troubleshooting.
 
----
+## Secondary Development
 
-## Development Environment Setup
+The development environment is built with `fourier-grx setup_uv` (Python 3.11) or `fourier-grx setup_uv_py310` (Python 3.10) and requires internet access; full setup and verification commands are in [Examples · Development Environment Setup](/fourier-grx-M4/docs/en/examples#development-environment-setup). The steps below assume the environment is set up.
 
-`fourier-grx setup_uv` builds the uv virtual environment (Python 3.11) required for secondary development in one step.
-
-```bash
-# On the robot's controller computer:
-fourier-grx setup_uv
-
-# The environment lives in $HOME/fourier-grx/.venv. Activate it with:
-source $HOME/fourier-grx/.venv/bin/activate
-
-# For Python 3.10, use: fourier-grx setup_uv_py310
-```
-
-> ℹ️ Make sure the robot's controller computer can reach the internet before running the command.
-
-## Running Example Programs
-
-Once the development environment is ready, clone the robot's secondary development interface examples via git.
+### Sync the Example Code
 
 ```bash
 git clone https://github.com/FFTAI/Wiki-GRx-Deploy.git --branch=FourierM4L
+cd $HOME/Wiki-GRx-Deploy
 ```
 
-It is recommended to clone into the `$HOME` directory. After cloning, navigate to the directory with `cd $HOME/Wiki-GRx-Deploy`.
+### Start the SDK Control Program
 
-Then, launch the example programs with the following commands:
+Select the configuration file for your model:
+
+| Model | Configuration file |
+|-------|--------------------|
+| M4LT1 | `$HOME/fourier-grx/config/m4l/config_M4L_T1_sdk.yaml` |
+| M4LT2 | `$HOME/fourier-grx/config/m4l/config_M4L_T2_sdk.yaml` |
+| M4LP1 | `$HOME/fourier-grx/config/m4l/config_M4L_P1_sdk.yaml` |
 
 ```bash
-# Open a Terminal on the robot's controller computer
-# Activate the development environment
 source $HOME/fourier-grx/.venv/bin/activate
 
-# Launch the fourier-grx main program
+# M4LT1
 $HOME/fourier-grx/run.bin --config=$HOME/fourier-grx/config/m4l/config_M4L_T1_sdk.yaml
 
-# For the M4LP1 variant, use instead:
-# $HOME/fourier-grx/run.bin --config=$HOME/fourier-grx/config/m4l/config_M4L_P1_sdk.yaml
+# M4LT2
+$HOME/fourier-grx/run.bin --config=$HOME/fourier-grx/config/m4l/config_M4L_T2_sdk.yaml
 
-# When you see the message "You can start playing with the robot right now.", the program has started successfully.
+# M4LP1
+$HOME/fourier-grx/run.bin --config=$HOME/fourier-grx/config/m4l/config_M4L_P1_sdk.yaml
 ```
 
-```bash
-# Open a Terminal on the robot's controller computer or any computer on the same LAN
-# Activate the development environment
-source $HOME/fourier-grx/.venv/bin/activate
+When the terminal prints `You can start playing with the robot right now.`, the program has started successfully.
 
-# Launch the example program to enter walking mode.
+### Run an Example Program
+
+```bash
 python $HOME/Wiki-GRx-Deploy/user/demo_walk.py
 ```
 
-You have now completed the robot Quick Start. Next, explore the [Example Code](/fourier-grx-M4/docs/en/examples) to learn about more robot features. 🎆🎆🎆
+The example enters walking mode. Run it on the controller or on a computer in the same LAN with the same SDK environment installed.
+
+## Verification
+
+After completing the steps above, confirm each item:
+
+| Check | Pass criterion |
+|-------|----------------|
+| Remote login | `ssh cat@192.168.137.220` opens a shell on the controller |
+| Control program | `fourier-grx start` shows the active task in the terminal and the process stays running |
+| Web debugging | `http://192.168.137.220:8000` opens in a browser and live state refreshes |
+| Example program | `python $HOME/Wiki-GRx-Deploy/user/demo_walk.py` starts and the robot enters walking mode |
+
+## Troubleshooting
+
+| Symptom | Check / action | Reference |
+|---------|----------------|-----------|
+| `fourier-grx: command not found` | The package is not installed. Complete the `dpkg` installation and `fourier-grx install`, then select the model and run mode. | [Firmware Installation](/fourier-grx-M4/docs/en/quickstart/firmware_install) |
+| Startup reports a missing configuration file or an unregistered model | Run `fourier-grx list` to inspect the active configuration, then `fourier-grx config` to reselect the model and run mode. | [Initialization Issues](/fourier-grx-M4/docs/en/faq/initialize), [Firmware Installation](/fourier-grx-M4/docs/en/quickstart/firmware_install) |
+| Cannot ping or SSH to `192.168.137.220` | Check the cable and subnet. Older images may still use DHCP; use network sharing if no router is available. | [Network Connection and Remote Login](/fourier-grx-M4/docs/en/usage/network_connection) |
+| Actuator self-check fails | Confirm the hardware e-stop is released, the actuators are powered, and the indicators show a slow purple blink. | [Initialization Issues · Actuator Self-Check Failure](/fourier-grx-M4/docs/en/faq/initialize#actuator-self-check-failure) |
+| The gamepad does not respond or buttons differ | Check the USB connection. Confirm the active task shown in the `fourier-grx start` terminal and the button mapping for your gamepad. | [Gamepad Behavior](/fourier-grx-M4/docs/en/reference/task_lifecycle#9-gamepad-behavior) |
+| The web page does not open | Confirm the computer is on the same subnet, port `8000` is free (or use `--port 8080`), and `--host` points to the robot; `--bind` must not be `127.0.0.1`. | [Command Line Tool · `fourier-grx web`](/fourier-grx-M4/docs/en/reference/command_line_tool#fourier-grx-web-detailed-instructions) |
+| The robot does not move after an emergency stop | M4LT2 stays in high damping until another task is selected; after a `logo` disable or `TASK_SERVO_OFF`, re-enable the joints. | [High-Damping Protection](/fourier-grx-M4/docs/en/tasks/emergency_stop_high_damping), [Electrical and Safety Chain](/fourier-grx-M4/docs/en/hardware/electrical_safety) |
+
+## Related Links
+
+- [Firmware Installation](/fourier-grx-M4/docs/en/quickstart/firmware_install): first-time installation, network configuration, and model selection
+- [Firmware Update](/fourier-grx-M4/docs/en/quickstart/firmware_update): version upgrades for installed robots
+- [Network Connection and Remote Login](/fourier-grx-M4/docs/en/usage/network_connection): network sharing and SSH login without a router
+- [Command Line Tool](/fourier-grx-M4/docs/en/reference/command_line_tool): `fourier-grx start`, `web`, `config`, and related commands
+- [Examples](/fourier-grx-M4/docs/en/examples): development environment, User API, and Developer API examples
+- [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models): actuators, control periods, and protection behavior for each M4L model

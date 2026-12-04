@@ -113,8 +113,4 @@ has_toc: true
 
 > 临床建议仅供专业人员参考，不替代医生/治疗师评估、产品说明书及医疗机构安全规范。
 
-## 更新日志
-
-- `fourier-grx` v4.0.0 版本新增该功能。
-- `fourier-grx` v4.4.46 版本新增步频上报接口 `rehab.step_frequency`（单位：步/分钟）。
-- `fourier-grx` v4.4.48 版本新增基座高度参数接口。
+> 兼容性：本任务自 `fourier-grx` v4.0.0 起提供，`rehab.step_frequency` 与基座高度接口分别自 v4.4.46、v4.4.48 起提供；版本历史见[更新日志](/fourier-grx-M4/docs/changelog)。

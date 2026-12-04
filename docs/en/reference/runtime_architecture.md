@@ -152,18 +152,18 @@ Do not depend on:
 - control and communication loops being phase-locked;
 - Developer API and the main program controlling hardware simultaneously.
 
-## 6. Source map
+## 6. Runtime Components and Responsibilities
 
-| Topic | Path |
-|-------|------|
-| Main entry | `src/fourier_grx/main/main.py` |
-| Control loop | `src/fourier_grx/control_system/fi_control_system.py` |
-| State / command / output steps | `src/fourier_grx/robot/robot_base/fi_robot_base.py` |
-| Task manager | `src/fourier_grx/fsm/fi_fsm_manager.py` |
-| Task registry | `src/fourier_grx/task/fi_task_registry.py` |
-| Subprocess initialization | `src/fourier_grx/process/fi_process.py` |
-| Peripheral threads | `src/fourier_grx/thread/peripheral/` |
-| Web console | `src/fourier_grx/web/` |
+| Component | Responsibility |
+|-----------|----------------|
+| Main entry | Program entry point; enters the control loop after initialization |
+| Control loop | Runs state update, command update, algorithm execution, protection checks, hardware output, and state publish at the model-specific period |
+| State / command / output steps | Carry the state-update, command-update, and hardware-output stages of the control cycle |
+| Task manager | Holds the registered task table, pending and current TIDs, and the current task's module table |
+| Task registry | Registers task classes for a robot model and converts them into task-manager entries during initialization |
+| Subprocess initialization | Starts helper subprocesses such as sync / dds / record / rerun / teleoperation |
+| Peripheral threads | Collect gamepad and keyboard input |
+| Web console | Provides the LAN web debugging interface in a separate process that talks to the main program over UDP |
 
 ## Related pages
 

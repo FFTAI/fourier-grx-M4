@@ -28,6 +28,9 @@ When opening an Issue, include where applicable:
 ## Documentation Conventions
 
 - Pages normally need `layout: default`, `title`, and `nav_order`. Child pages also need the correct `parent`, and parent pages need `has_children` when required by the existing navigation structure.
+- Front matter keys follow the order `layout`, `title`, `parent`, `nav_order`, `has_children`, `has_toc`, `nav_exclude`.
+- `has_toc` controls the parent page's automatic child list, not the body table of contents. Use `* TOC` plus `{:toc}` for a body TOC; do not use the nonexistent `toc_min_header` / `toc_max_header`, and do not place `{:toc}` alone in the body.
+- Task pages follow the category numbering used by `docs/tasks.md`: basic control 4.01–4.05, zeroing and calibration 4.06–4.09, passive motion 4.10–4.14, assist motion 4.15–4.22, knee restriction 4.23–4.30, leg-length adjustment 4.31–4.32, Planner 4.33, emergency-stop protection 4.34, and algorithm topics 4.35. Knee-restricted pages may use three-decimal subdivisions within the 4.23–4.30 range (for example `4.232`); all other task pages use two decimals. Insert new tasks in the matching category and renumber later pages when necessary.
 - Internal links and asset paths in documentation pages normally start with `/fourier-grx-M4/`; the root README uses repository-relative paths.
 - When adding a task page, update the Chinese and English task tables, task indexes, and related interface mappings instead of leaving an isolated page.
 - Use inline code formatting for commands, file names, interface fields, and version numbers, and keep the technical content aligned across languages.
@@ -36,7 +39,13 @@ When opening an Issue, include where applicable:
 
 ## Pre-submission Checks
 
-This repository does not include a standard build, test, or lint toolchain. Before submitting documentation changes, check at least that:
+The documentation site has no unified build script, but the repository includes offline documentation and example checks. Before submitting, run at least:
+
+```bash
+python3 -m unittest tests.test_docs_examples
+```
+
+When a sibling `fourier-grx` checkout is available, run `tests/run_safe_tests.sh`. Also check that:
 
 - New or modified internal links, images, and other asset paths are valid.
 - Page front matter matches the navigation structure of the section.

@@ -11,75 +11,133 @@ nav_exclude: true
 
 ## Task Info
 
+Adds swing-foot lift compensation during the swing phase of DSP passive forward walking, for developers and therapists who need greater foot clearance.
+
 | Task | Task ID (TID) | Control |
 |---|---|---|
 | Passive forward walking – high-lift | **4134** | PD |
 | Passive forward walking – high-lift + velocity feedforward | **4135** | PD + velocity feedforward |
 
-Applicable models: M4L (P1 / T1 / T2). Planner counterpart: **4410** for normal high lift, which generates and reports references without driving the joints. The knee-restricted variant is documented in [Passive Forward Walking – High-Lift (Knee Restriction)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_high_lift).
+Applicable models: M4L (P1 / T1 / T2). Planner counterpart **4410** generates and reports references without driving the joints.
 
-Task description:
+- 4134 generates the high-lift reference trajectory and tracks it with PD.
+- 4135 reuses the trajectory and panel parameters of 4134 and only adds velocity feedforward at the execution stage; whether the feedforward reaches the actuator depends on the model's FSA version. See [Current Behavior and Limits](#current-behavior-and-limits).
+- The knee-restricted variant 4307 and assist variants 4136 / 4137 reuse this DSP trajectory and its parameters; the assist variants change only the execution stage (PD gains or playback speed). See [Related Tasks](#related-tasks).
 
-- Adds swing-foot lift compensation to normal DSP forward walking. The generator evaluates the actual foot position produced by the original DSP trajectory, re-solves hip / knee angles for a target ground clearance during swing, and applies zero-phase smoothing.
-- The compensation addresses lift lost through hip-angle scaling and smoothing. It does not alter the support-leg trajectory or promise forward base travel.
-- 4135 reuses the trajectory and panel parameters of 4134 and adds velocity feedforward. FSA v2 fast PD frames on P1/T1 have no velocity field, so the feedforward is dropped at the protocol layer; the related reference compensation affects visualization only and does not modify actual joint targets. T2's FSA v3 PD frame can carry `v_radps`, but the firmware semantics and actual effect remain to be confirmed.
-- The assist variants 4136 / 4137 reuse this trajectory and the DSP parameters, adding the assist ratio on `param_4`; they change only the execution layer (PD gains or playback speed). See [Assisted Forward Walking – High-Lift (PD Mode)](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift_assist) and [Assisted Forward Walking – High-Lift (dt Mode)](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift_assist_adjust_dt).
-- 4307 combines 4134 with the user inputs and base-height calculation of [Forward Walking with Knee Restriction](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_passive). The larger left/right restriction becomes a shared minimum knee angle for both legs and remains enforced after high-lift IK and smoothing. `param_6` has no effect on 4307. Unsent virtual-user restrictions default to 0.0, while missing values fall back to 0.2 rad when no virtual-user source is connected. See [Passive Forward Walking – High-Lift (Knee Restriction)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_high_lift).
-- Start, stop, pause, torque protection and Dynalink reporting are inherited from [Passive Forward Walking](/fourier-grx-M4/docs/en/tasks/forward_walk_passive).
+## Task Parameters
 
-Task Parameters:
+| Interface parameter | Type | Default | Range | Notes |
+|---|---|---|---|---|
+| Thigh length | `float` | 0.5 m | [0.3, 0.6] m | Left and right inputs are averaged; the algorithm uses one value. |
+| Shank length | `float` | 0.5 m | [0.3, 0.6] m | Left and right inputs are averaged; the algorithm uses one value. |
+| `param_1` | `float` | 0.5 m | [0.2, 0.8] m | Step length; same as normal DSP forward walking. |
+| `param_2` | `float` | 0.5 m/s | [0.1, 1.2] m/s | Walking velocity; step period = step length ÷ velocity. |
+| `param_3` | `float` | 10 cm | [5, 25] cm | Final actual ground-clearance target. ≤0 or unsent keeps the current value; out-of-range values are clipped. The generator back-solves the raw target so the smoothed actual peak lands within ±5 mm. |
+| `param_6` | `float` | `None` (automatic) | [0.6, 1.2] m | Base height; ≤0 or unsent uses thigh + shank length; out-of-range values are clipped. |
+| `param_7` | `float` | 0.10 m | [0.05, 0.2] m | Original DSP foot-lift height (`step_height`) before compensation; distinct from the final target on `param_3`. |
+| `param_8` | `float` | 0.2 | [0.0, 0.3] | Double-support ratio. An explicit 0.0 produces zero double support (single support only); values above 0.3 are clipped to 0.3; negative values (including -1) restore the default 0.2; if the field has never been received since controller startup, 0.2 also applies; omitting it afterwards does not reset a latched value; DSP generation only. |
+| `param_9` | `float` | Disabled | [0.0, 200.0] Nm | Torque-protection limit; requires `switch_1`. Trips when any joint's measured torque exceeds the limit continuously for 0.1 s. |
 
-| Panel parameter | Meaning | Default | Notes |
-|---|---|---|---|
-| `param_1` | Step length | 0.5 m | Same as normal forward walk |
-| `param_2` | Walking velocity | 0.5 m/s | Same as normal forward walk |
-| `param_3` | Final actual ground-clearance target | 10 cm | Unit: cm, accepted range 5–25 cm; ≤0 or unsent keeps the current value. The generator solves the raw target so the smoothed actual peak lands within ±5 mm of the goal |
-| `param_6` | Base height | Automatic | Same as normal forward walk |
-| `param_7` | Original DSP foot-lift height | 0.10 m | Applies before compensation and differs from the final ground-clearance target on `param_3` |
-| `param_8` | Double-support ratio | 0.2 | Valid range [0.0, 0.3]: an explicit 0.0 produces a trajectory with zero double support (single support only); values above 0.3 are clipped to 0.3; negative values (including -1) restore the default 0.2; if the field has never been sent since controller startup, the default 0.2 also applies; omitting it afterwards does not reset an already-latched value; DSP generation parameter |
-| `param_9` | Torque-protection limit | Disabled | Requires `switch_1` to enable protection |
-
-`lift_peak_phase` and `lift_smooth_time` are algorithm-development parameters controlling the peak phase within swing and final hip / knee smoothing time; they are not exposed through the panel.
-
-> Parameters apply after task entry and before start. Changes during walking do not affect the current trajectory and are used at the next start. Near full leg extension or at joint travel limits, actual lift can remain below the target.
+`lift_peak_phase` and `lift_smooth_time` are algorithm-development parameters controlling the peak phase within swing and the final hip / knee smoothing time; they are not exposed through the panel.
 
 ## Interface Info
 
-4134 / 4135 use the same state and command interfaces as passive forward walking:
+### State Interface
 
 | Parameter | Interface Mapping |
 |---|---|
+| Task start / finish / pause flags | `task.flag_task_start` / `task.flag_task_finish` / `task.flag_task_pause` |
+| Motion ratio | `rehab.motion_ratio` |
+| Step frequency | `rehab.step_frequency` (steps/min) |
+| Reference trajectory position / velocity | `rehab.reference_joint_position` / `rehab.reference_joint_velocity` |
+| Reference trajectory position range | `rehab.reference_joint_position_max` / `rehab.reference_joint_position_min` |
+
+### Command Interface
+
+| Parameter | Interface Mapping |
+|---|---|
+| Thigh / shank length | `grx.virtual_user_upper_leg_length_left` / `grx.virtual_user_upper_leg_length_right`, `grx.virtual_user_lower_leg_length_left` / `grx.virtual_user_lower_leg_length_right`, averaged |
+| Step length | `grx.virtual_panel_command_param_1` |
+| Walking velocity | `grx.virtual_panel_command_param_2` |
 | Target lift peak | `grx.virtual_panel_command_param_3` |
-| Start / stop / pause | `grx.virtual_panel_command_start` / `stop` / `pause` |
+| Base height | `grx.virtual_panel_command_param_6` |
+| Original DSP foot-lift height | `grx.virtual_panel_command_param_7` |
+| Double-support ratio | `grx.virtual_panel_command_param_8` |
+| Torque-protection limit | `grx.virtual_panel_command_param_9` |
+| Start / stop / pause | `grx.virtual_panel_command_start` / `grx.virtual_panel_command_stop` / `grx.virtual_panel_command_pause` |
 | Enable torque protection | `grx.virtual_panel_command_switch_1` |
-| Reference trajectories, progress and cadence | `rehab.reference_joint_*`, `rehab.motion_ratio`, `rehab.step_frequency` |
+
+Leg lengths, start/stop, and protection fields have the same semantics as [Passive Forward Walking](/fourier-grx-M4/docs/en/tasks/forward_walk_passive#interface-info). This task has no independent module commands and does not support per-joint control through the module interface.
+
+## Current Behavior and Limits
+
+- The trajectory is regenerated at each start: changes made after task entry and before start apply; changes during walking do not affect the current trajectory and take effect at the next start.
+- Compensation applies only to the swing leg's hip / knee references; it does not change the support-leg trajectory or guarantee forward base travel.
+- `param_3` is a target, not a measurement of actual lift; the actual peak is limited by the reachable IK space and can remain below the target.
+- Loop load detection follows normal forward walking: when the in-step positive mechanical power integral exceeds 50 J on P1 and 30 J on T1 / T2, PD ramps toward hard. See [Training Parameter Differences by Model](/fourier-grx-M4/docs/en/hardware/task_parameters).
+- 4135 adds velocity feedforward only at execution, derived from a first-order difference of the dispatched target: FSA v2 fast PD frames on P1 / T1 carry no velocity field, so the feedforward is dropped at the protocol layer and behavior matches 4134; T2's FSA v3 PD frame can carry `v_radps`, but the firmware semantics and actual effect remain to be confirmed. Related reference-curve compensation affects visualization only and does not modify joint targets.
+- Start, stop, and Dynalink reporting follow [Passive Forward Walking](/fourier-grx-M4/docs/en/tasks/forward_walk_passive); the stop flag is handled at the loop-window boundary and the robot stops gradually.
+
+### Rehabilitation Guidance
+
+- Use after the patient tolerates normal forward walking when more swing-foot clearance is needed; higher lift does not by itself improve independent walking or prevent falls.
+- Start at the default or a lower target and increase in small steps; change only one of lift, step length, and speed at a time. Observe actual foot clearance, trunk compensation, pelvic posture, and stance-side stability.
+- `param_3` is not a measurement of actual lift. For pain, limited hip/knee motion, stance-side instability, or marked asymmetry, lower the target or return to normal DSP walking, and reassess fitting.
+- Feedforward behavior depends on the model protocol; cross-model comparisons must not assume identical control action.
+- See the [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide) for the training workflow, supervision, and stop criteria.
+
+> Clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, product instructions, or local safety procedures.
+
+## Failure and Exception Handling
+
+| Condition | System behavior | Recovery |
+|---|---|---|
+| Torque protection trips (`switch_1` enabled, measured torque exceeds `param_9`) | Exits the task immediately and switches to `TASK_IDLE`; `flag_robot_torque_protection` is set and latched | Write `clear_flag_robot_torque_protection` from the host (see [robot/server state information](/fourier-grx-M4/docs/en/reference/user#robotserver-interface-protocol-state-information)), check the load and limit, then re-issue the task |
+| Pause flag set | The task pauses, `flag_task_pause` is set, and it does not resume automatically | Re-issue the task and set the start flag |
+| `param_3` target unreachable | The task keeps running; the actual peak remains below the target | Lower `param_3` or `param_7`; on the knee-restricted variant, also check the shared knee limit |
+
+## Related Tasks
+
+- [Passive Forward Walking](/fourier-grx-M4/docs/en/tasks/forward_walk_passive): base gait, start/stop state machine, and torque protection for this task.
+- [Passive Forward Walking – High-Lift (Knee Restriction)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_high_lift): adds the larger left/right knee-extension restriction as a shared minimum knee angle and derives base height from it; `param_6` has no effect. The limit is re-applied after high-lift IK and smoothing; unsent restrictions default to 0.0 and fall back to 0.2 rad when no virtual-user source is connected. TID 4307, Planner 4507.
+- [Assisted Forward Walking – High-Lift (PD Mode)](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift_assist): `param_4` assist ratio interpolates PD gains at startup. TID 4136.
+- [Assisted Forward Walking – High-Lift (dt Mode)](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift_assist_adjust_dt): `param_4` maps to trajectory playback speed. TID 4137.
+- [Planner](/fourier-grx-M4/docs/en/tasks/planner): high-lift Planner 4410 generates and reports references only.
+- [Gait Generation Algorithms](/fourier-grx-M4/docs/en/tasks/gait_generation_algorithms): DSP and high-lift DSP generation flow and parameters.
+- [Task List](/fourier-grx-M4/docs/en/tasks): all task IDs and categories.
 
 ## Principle Explanation
 
 ### Algorithm Operation
 
-High-lift walking adds **foot-height recompensation based on the actual joint trajectory** after a complete DSP generation pass; it does not simply amplify `param_7`:
+High-lift adds a foot-height recompensation pass based on the actual joint trajectory after the full DSP generation pass, recovering lift lost to hip-angle scaling and low-pass smoothing; it does not simply amplify `param_7`.
 
-1. **Original DSP result**: normal DSP has already performed COM/foot planning, two-link inverse kinematics, hip-extension scaling, and low-pass filtering. Those later operations change actual foot position, so the original `step_height` need not equal the final trajectory's real clearance peak.
-2. **Forward-kinematics evaluation**: current joint angles give ankle position relative to the hip, for example `x_ankle=−L_t·sin(q_h)−L_s·sin(q_h+q_k)` and `z_ankle=−L_t·cos(q_h)−L_s·cos(q_h+q_k)`. The lower of the two feet defines the ground reference for actual swing clearance.
-3. **Lift-only target window**: a Beta lift window is constructed within each swing interval with default `lift_shape=4.0` and peak phase `p=0.42`, separating the foot-lift peak from joint-velocity zero crossings. `clearance=smooth_max(base_clearance,H_lift·w(s))` never lowers an already-higher original trajectory; a 2 mm `smooth_max` transition reduces slope switching. `lift_shape=0` restores the original smootherstep.
-4. **IK with horizontal position preserved**: swing-foot `x` remains fixed while `z` rises to the target, and two-link IK re-solves hip/knee angles before clipping to hip `−90°…40°` and knee `0°…110°`. Near full extension, `d→L_t+L_s`, knee angle is highly sensitive to foot height, and the achievable peak can fall below `H_lift`.
-5. **Zero-phase smoothing and output**: a binomial kernel with default `0.10 × T_step` first removes per-frame IK corners, followed by Gaussian smoothing with default `sigma = 0.08 × T_step`. In actual mode, bisection finds the raw target needed to bring the final actual peak within ±5 mm of the goal. Acceleration is diagnostic by default, with an optional hard `lift_acc_limit`. Positions are differentiated again for velocity and actual foot-height diagnostics before entering the normal DSP start/loop/end and PD pipeline.
+```text
+Original DSP output (COM / foot planning → two-link IK → hip-angle scaling → low-pass)
+  → forward-kinematics evaluation of actual foot height (q_h / q_k: hip / knee angles; L_t / L_s: thigh / shank lengths)
+      x_ankle = −L_t·sin(q_h) − L_s·sin(q_h+q_k)
+      z_ankle = −L_t·cos(q_h) − L_s·cos(q_h+q_k)
+  → lift-only Beta window (H_lift is the param_3 target)
+      clearance = smooth_max(base_clearance, H_lift·w(s))
+  → fix swing-foot x, raise z, re-solve hip / knee angles and clip
+  → zero-phase smoothing (binomial kernel → Gaussian)
+  → differentiate for velocity, update actual foot-height diagnostics
+  → enter DSP start / loop / end and PD control
+```
 
-TID 4135 leaves this compensation unchanged and only adds velocity feedforward during execution; whether the field can be delivered depends on the FSA v2/v3 protocol, and the firmware semantics and actual effect remain to be confirmed.
+| Internal parameter | Default | Role |
+|---|---|---|
+| `lift_shape` | 4.0 | Beta lift-window shape; 0 restores smootherstep |
+| `lift_peak_phase` | 0.42 | Peak phase within swing, separating the foot-lift peak from joint-velocity zero crossings |
+| `smooth_max` transition | 2 mm | Reduces slope discontinuity where the lift window meets the original trajectory |
+| Base smoothing | 0.10 × T_step | Binomial kernel removing per-frame IK corners |
+| `lift_smooth_time` | 0.08 × T_step | Gaussian sigma for final hip / knee smoothing |
+| `lift_acc_limit` | Unset | Hard angular-acceleration limit; output diagnostic only by default |
+| `lift_height_mode` | `actual` | `actual` back-solves the raw target to land within ±5 mm; `peak` interprets `param_3` as the raw IK target |
 
-### Rehabilitation and Clinical Use
+- The lower of the two feet defines the ground reference for actual swing clearance; phases where the original trajectory is already higher than the target are never lowered.
+- The swing foot keeps its horizontal position `x` while `z` rises to the target; two-link IK re-solves the hip / knee angles and clips them to hip `−90°…40°` and knee `0°…110°`.
+- Near full extension, `d→L_t+L_s`; the knee angle is highly sensitive to foot height and the reachable space is limited, so the actual peak can fall below `H_lift`.
+- In `actual` mode, bisection back-solves the raw target so the smoothed actual peak lands within ±5 mm of the target; this tolerance is a generator criterion, not joint tracking accuracy.
 
-- After the patient tolerates normal forward walking, this task can provide guidance when more swing-foot clearance is needed. Higher lift should not be equated directly with improved independent walking or fall prevention.
-- Start at the default or a lower target and increase in small steps, evaluating each change separately rather than raising foot lift, step length, and speed together. Observe actual clearance, trunk compensation, pelvic posture, and stance-side stability instead of relying on `param_3` alone.
-- The target is not a measurement of actual foot lift. For pain, restricted hip/knee motion, stance-side instability, or marked asymmetry, reduce the target or return to normal DSP walking and reassess fitting.
-- Feedforward behavior depends on the model protocol, so clinical comparisons across models must not assume identical control action.
-
-> These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
-
-## Update Log
-
-- `fourier-grx` v4.4.85: added 4134 / 4135. The default lift target is 10 cm and can be raised to 15 cm; Harmonic / DSP / DSP+lift comparison tooling is included for offline trajectory inspection.
-- `fourier-grx` v4.4.87: added Beta lift windows and angular-acceleration limits. The default peak phase is 0.42 and the target height is 15 cm; actual lift is about 10 cm in the current default scenario. The same version added assist variants 4136 / 4137, documented in [Assisted Forward Walking – High-Lift (PD Mode)](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift_assist) and [Assisted Forward Walking – High-Lift (dt Mode)](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift_assist_adjust_dt).
-- `fourier-grx` v4.4.88: switches to actual-height solving with a 10 cm target. Smoothing is normalized by step time (sigma 0.08×T_step, base smoothing 0.10×T_step); acceleration becomes a diagnostic, while peak mode preserves the original semantics.
-- `fourier-grx` v4.4.89: adds knee-restricted executing task 4307 (see [Passive Forward Walking – High-Lift (Knee Restriction)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_high_lift)) and Planners 4410 / 4507. The knee-angle floor is restored after high-lift IK, base smoothing and Gaussian smoothing.
+> Compatibility: 4134 / 4135 are available from `fourier-grx` v4.4.85, and this page describes the current default behavior; see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

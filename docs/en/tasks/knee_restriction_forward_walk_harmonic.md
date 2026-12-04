@@ -65,7 +65,4 @@ Select the coefficient-table level from the patient's measured knee-extension ra
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
-
-- `fourier-grx` v4.4.82: target stride times for the six cadence levels changed to 5.25 / 5.00 / 4.50 / 4.00 / 3.50 / 3.00 s; curves and table knee-restriction levels are unchanged.
-- `fourier-grx` v4.4.90: added this entry point to the knee-restriction task group and documented assist variants 4310 / 4311. Task 4131's TID and runtime behavior are unchanged.
+> Compatibility: this page describes the six target stride times of `fourier-grx` v4.4.82 and later; the page joined the knee-restriction task group in v4.4.90, with no change to 4131's TID or runtime behavior; see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

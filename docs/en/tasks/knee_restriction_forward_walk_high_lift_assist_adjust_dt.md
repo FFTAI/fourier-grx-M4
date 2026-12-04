@@ -64,6 +64,4 @@ Confirm the knee restriction, lift target and playback speed independently befor
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
-
-- `fourier-grx` v4.4.90: adds knee-restricted high-lift dt assist task 4309 and Planner 4509. The non-knee high-lift dt assist Planner is 4412.
+> Compatibility: 4309 and its Planner 4509 are available from `fourier-grx` v4.4.90; see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.
