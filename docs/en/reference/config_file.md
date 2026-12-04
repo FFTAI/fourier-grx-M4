@@ -67,6 +67,7 @@ The Startup Configuration File is a YAML-formatted file that contains various ro
 | debug: print_peripheral_virtual_joystick        | Whether to print virtual joystick peripheral state information | boolean | false   | true, false | Yes           |
 | debug: print_peripheral_virtual_teleoperation   | Whether to print virtual teleoperation peripheral state information | boolean | false | true, false | Yes         |
 | debug: allow_clear_flag_calibration             | Whether `clear_flag_robot_calibration` may clear the robot calibration flag | boolean | false | true, false | Debug only  |
+| debug: prismatic_joint_move_offset_max          | MoveOffset single-command relative-adjustment limit in meters, capped at 0.098 | float | 0.02 | (0, 0.098] | Debug only |
 
 ### Sub-module Features
 

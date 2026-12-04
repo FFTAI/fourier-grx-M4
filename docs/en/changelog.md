@@ -19,6 +19,23 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.88 (2026-12-04)
+
+**Release type**: `fourier-grx` **v4.4.98 internal build (`blaze` channel, not an official release)**; the current official release remains **4.4.78**, and this build does not replace it.
+
+**User-visible changes**
+
+- **Configurable MoveOffset limit**: the default single relative-adjustment limit of 4207 remains ±0.02 m; the debug setting `debug.prismatic_joint_move_offset_max` can explicitly relax it up to 0.098 m, with invalid or non-positive values falling back to the default
+- **Trajectory deployment workflow**: adds SFTP temporary-file upload with atomic rename, playlist-rescan triggers, same-name replacement precautions, and the recommended sequence of previewing with 4704 before executing 4700–4703 at low speed; trajectory playback behavior is unchanged
+
+**Installation and compatibility**
+
+- Package `fourier-grx-4.4.98-linux-arm64-cpu-m4l-blaze.deb` (`linux/arm64`); install with `fourier-grx update` (reads the release index) or `fourier-grx update 4.4.98`
+- Built in an Ubuntu 22.04 environment; MoveOffset keeps its default ±0.02 m limit unless the configuration is changed
+- ⚠️ No real-machine adjustment or SFTP upload was validated; any hardware adjustment with a relaxed limit requires mechanical support and an emergency stop ready
+
+**Release page**: [Fourier-GRX firmware 4.4.98](/fourier-grx-M4/docs/en/release/fourier-grx#4498) (internal build · Active)
+
 ### v1.2.87 (2026-12-03)
 
 **Documentation Update**

@@ -66,6 +66,7 @@ run_type="custom"
 | debug: print_peripheral_virtual_joystick      | 是否打印 外设 虚拟摇杆状态信息           | boolean | false | true, false | 是     |
 | debug: print_peripheral_virtual_teleoperation | 是否打印 外设 虚拟遥操作状态信息          | boolean | false | true, false | 是     |
 | debug: allow_clear_flag_calibration           | 是否允许 `clear_flag_robot_calibration` 清除机器人校准标志 | boolean | false | true, false | 仅调试 |
+| debug: prismatic_joint_move_offset_max        | MoveOffset 单次相对调节限幅（m），最大 0.098 | float | 0.02 | (0, 0.098] | 仅调试 |
 
 ### 子功能模块相关
 

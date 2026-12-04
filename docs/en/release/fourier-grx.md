@@ -24,6 +24,7 @@ nav_exclude: true
 
 | Release Date | Version | Download | Release Notes | Release Type | Support |
 |--------------|---------|----------|---------------|--------------|---------|
+| 2026-12-04 | 4.4.98 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.98-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4498) | Internal build | ✅ Active |
 | 2026-12-03 | 4.4.97 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.97-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4497) | Internal build | ✅ Active |
 | 2026-12-02 | 4.4.96 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.96-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4496) | Internal build | ✅ Active |
 | 2026-12-02 | 4.4.95 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.95-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4495) | Internal build | ✅ Active |
@@ -132,6 +133,34 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 ---
 
 ## Release Notes
+
+### 4.4.98
+
+> ⚠️ Release class: **internal build (blaze channel), not an official release** &nbsp;·&nbsp; Support: **Active**. The latest official release at publication time remains 4.4.78, still under long-term support.
+
+> 📅 2026-12-04 &nbsp;·&nbsp; Platform: `linux/arm64`
+
+🦿 **Configurable MoveOffset single-command limit**
+
+- The default single relative-adjustment limit of 4207 remains **±0.02 m**; behavior is unchanged unless the configuration is modified.
+- Set `prismatic_joint_move_offset_max` in the controller configuration's `debug` section to explicitly relax the limit, capped at **0.098 m**; restart the controller after changing it.
+- Invalid, non-finite, Boolean and non-positive values safely fall back to the default, while values above the joint travel are capped at 0.098 m. A log is printed only when the effective limit changes, avoiding control-rate log flooding.
+- See [Move by Offset (Prismatic Joint)](/fourier-grx-M4/docs/en/tasks/move_offset_prismatic_joint) for parameters and safety notes.
+
+📦 **Trajectory SFTP deployment and preview workflow**
+
+- The trajectory deployment guide now uses SFTP with a `.part` temporary file followed by an atomic rename in the same directory, preventing the playlist from seeing an incomplete file.
+- It documents playlist-rescan triggers, same-name replacement precautions, and the recommended sequence of previewing the playlist / active file / error fields / reference envelope with 4704 before executing 4700–4703 at low speed.
+- This is a deployment and usage documentation update and does not change trajectory loading or playback behavior. See [Joint Trajectory Playback](/fourier-grx-M4/docs/en/tasks/trajectory_playback).
+
+✅ **Validation**
+
+- All **298** main-repository safe tests and **36** documentation/example tests pass (offline configuration, mocked network, no hardware communication).
+- Nine new MoveOffset limit tests cover the default, configuration override, 0.098 m cap, invalid-input fallback and single log emission.
+- The release package is built in an Ubuntu 22.04 container, preventing dependencies on glibc newer than 2.35 from entering the package.
+- No real-machine adjustment or SFTP upload was validated; any hardware adjustment with a relaxed limit requires mechanical support and an emergency stop ready.
+
+---
 
 ### 4.4.97
 
