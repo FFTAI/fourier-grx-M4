@@ -61,7 +61,8 @@ docsgpt:
   api_key: "ebba8fa8-0cd0-4cf6-8f0d-987632ee4e99"
   preview: false
   api_host: "https://chenxin199305.tech/fourier/fourier-grx-M4/docsGPT"
-  script_url: "https://unpkg.com/docsgpt@0.13.0/dist/legacy/browser.js"
+  script_url: "/assets/vendor/docsgpt/browser.js"
+  script_integrity: "sha384-aucQjT/NLMlBGUMpxuRS4EFF8Z87aI8ewhfbbIa8gQcqh7rHLI05HCMLiYi3ROdf"
   avatar: "/assets/images/fourier-f-mark.png"
   button_color: "#6920d8"
 

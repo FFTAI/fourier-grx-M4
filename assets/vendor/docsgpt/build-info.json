@@ -1,0 +1,33 @@
+{
+  "upstream": "https://github.com/arc53/DocsGPT.git",
+  "upstream_commit": "79707c050a2dfa46339cc6b138373d8216fa8fde",
+  "widget_package_version": "0.13.0",
+  "working_directory": "extensions/react-widget",
+  "node_version": "22.16.0",
+  "npm_version": "10.9.2",
+  "install_command": "npm ci",
+  "build_command": "npm run build",
+  "browser_target": "legacy",
+  "katex_version": "0.19.1",
+  "math_plugin": {
+    "name": "@mdit/plugin-katex",
+    "version": "1.2.1",
+    "delimiters": "all"
+  },
+  "inter_font": {
+    "version": "5.3.0",
+    "source": "https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.0/files/inter-latin-wght-normal.woff2"
+  },
+  "assets": {
+    "browser.js": {
+      "sha384": "sha384-aucQjT/NLMlBGUMpxuRS4EFF8Z87aI8ewhfbbIa8gQcqh7rHLI05HCMLiYi3ROdf",
+      "sha256": "cf10fc5ae11ad94cadbcccbf682831a071c4ca1ac67df73f95b36abc6360e1e0"
+    },
+    "katex.min.css": {
+      "sha256": "00e0b094171b07f58422075f469b4feac2b2f7bce1aeec943c08da4d697f4dcf"
+    },
+    "fonts/inter-latin-wght-normal.woff2": {
+      "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+    }
+  }
+}

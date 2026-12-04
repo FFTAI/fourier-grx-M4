@@ -1,0 +1,301 @@
+diff --git a/extensions/react-widget/package-lock.json b/extensions/react-widget/package-lock.json
+index 833b4a8e..7763b3a4 100644
+--- a/extensions/react-widget/package-lock.json
++++ b/extensions/react-widget/package-lock.json
+@@ -9,7 +9,9 @@
+       "version": "0.13.0",
+       "license": "MIT",
+       "dependencies": {
++        "@mdit/plugin-katex": "1.2.1",
+         "dompurify": "^3.4.15",
++        "katex": "0.19.1",
+         "markdown-it": "^15.0.2",
+         "prismjs": "^1.30.0",
+         "styled-components": "^6.5.3"
+@@ -406,6 +408,64 @@
+         "win32"
+       ]
+     },
++    "node_modules/@mdit/helper": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.org/@mdit/helper/-/helper-1.2.1.tgz",
++      "integrity": "sha512-OS++ECXryTqYD3IQFngmYI5Eag8ZftewAmsFnZ8EqBV+YpoTNVFubb9fFgQDkxdNdDT/oh5wtEzcj1Tu1/BLSQ==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=22"
++      },
++      "peerDependencies": {
++        "markdown-it": "^15.0.3"
++      },
++      "peerDependenciesMeta": {
++        "markdown-it": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/@mdit/plugin-katex": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.org/@mdit/plugin-katex/-/plugin-katex-1.2.1.tgz",
++      "integrity": "sha512-cwf5q2O3AMrCo4nzhkb4bhNhIVmuQxtPa1uK4eheykOjwoJf5WtkjvbAeFp/0BGCGeqh+NnbLTe8fwqGovMn7A==",
++      "license": "MIT",
++      "dependencies": {
++        "@mdit/plugin-tex": "1.3.0",
++        "katex": "^0.19.1"
++      },
++      "engines": {
++        "node": ">=22"
++      },
++      "peerDependencies": {
++        "markdown-it": "^15.0.3"
++      },
++      "peerDependenciesMeta": {
++        "markdown-it": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/@mdit/plugin-tex": {
++      "version": "1.3.0",
++      "resolved": "https://registry.npmjs.org/@mdit/plugin-tex/-/plugin-tex-1.3.0.tgz",
++      "integrity": "sha512-M/m0WQkdF4Kl7Ld5hxn6h5t3hSycMgQpgePjh4FCFcJz2Guowly9dW2kRjYly1H97XAun9gA96UpQum7ncAw4w==",
++      "license": "MIT",
++      "dependencies": {
++        "@mdit/helper": "^1.2.1"
++      },
++      "engines": {
++        "node": ">=22"
++      },
++      "peerDependencies": {
++        "markdown-it": "^15.0.3"
++      },
++      "peerDependenciesMeta": {
++        "markdown-it": {
++          "optional": true
++        }
++      }
++    },
+     "node_modules/@mischnic/json-sourcemap": {
+       "version": "0.1.1",
+       "resolved": "https://registry.npmjs.org/@mischnic/json-sourcemap/-/json-sourcemap-0.1.1.tgz",
+@@ -5045,6 +5105,31 @@
+         "node": ">=4.0"
+       }
+     },
++    "node_modules/katex": {
++      "version": "0.19.1",
++      "resolved": "https://registry.npmjs.org/katex/-/katex-0.19.1.tgz",
++      "integrity": "sha512-jG8uKntjSEcm2EpQOh0XturpPuuC9r3Sq5HLHdsFdWZT27E672SF19QEi+of0/YeOy15lDgRhKvr5614uRrEfA==",
++      "funding": [
++        "https://opencollective.com/katex",
++        "https://github.com/sponsors/katex"
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "commander": "^15.0.0"
++      },
++      "bin": {
++        "katex": "cli.js"
++      }
++    },
++    "node_modules/katex/node_modules/commander": {
++      "version": "15.1.0",
++      "resolved": "https://registry.npmjs.org/commander/-/commander-15.1.0.tgz",
++      "integrity": "sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=22.12.0"
++      }
++    },
+     "node_modules/keyv": {
+       "version": "5.6.0",
+       "resolved": "https://registry.npmjs.org/keyv/-/keyv-5.6.0.tgz",
+diff --git a/extensions/react-widget/package.json b/extensions/react-widget/package.json
+index d31a51ba..2e8122b6 100644
+--- a/extensions/react-widget/package.json
++++ b/extensions/react-widget/package.json
+@@ -27,7 +27,7 @@
+     "packageExports": true
+   },
+   "scripts": {
+-    "build": "parcel build src/browser.tsx --public-url ./",
++    "build": "parcel build src/browser.tsx --public-url ./ --no-source-maps",
+     "build:react": "parcel build src/index.ts",
+     "serve": "parcel serve -p 3000",
+     "dev": "parcel -p 3000",
+@@ -38,7 +38,9 @@
+     "ci": "npm run build && npm run lint && npm run check"
+   },
+   "dependencies": {
++    "@mdit/plugin-katex": "1.2.1",
+     "dompurify": "^3.4.15",
++    "katex": "0.19.1",
+     "markdown-it": "^15.0.2",
+     "prismjs": "^1.30.0",
+     "styled-components": "^6.5.3"
+diff --git a/extensions/react-widget/src/components/DocsGPTWidget.tsx b/extensions/react-widget/src/components/DocsGPTWidget.tsx
+index 8186bc0a..fab08f91 100644
+--- a/extensions/react-widget/src/components/DocsGPTWidget.tsx
++++ b/extensions/react-widget/src/components/DocsGPTWidget.tsx
+@@ -90,14 +90,7 @@ import {
+   ThumbsUp,
+   X,
+ } from './icons';
+-import {
+-  focusRing,
+-  fonts,
+-  InterFontFace,
+-  radii,
+-  shadows,
+-  themes,
+-} from './tokens';
++import { focusRing, fonts, radii, shadows, themes } from './tokens';
+ import {
+   prettifyName,
+   toolNames,
+@@ -3287,7 +3280,6 @@ export const WidgetCore = ({
+
+   return (
+     <ThemeProvider theme={{ ...themes[theme], dimensions }}>
+-      <InterFontFace />
+       {isOpen && size === 'large' && <Overlay onClick={handleClose} />}
+       {
+         <WidgetContainer
+diff --git a/extensions/react-widget/src/components/SearchBar.tsx b/extensions/react-widget/src/components/SearchBar.tsx
+index 009ca4a0..ac530ccf 100644
+--- a/extensions/react-widget/src/components/SearchBar.tsx
++++ b/extensions/react-widget/src/components/SearchBar.tsx
+@@ -2,14 +2,7 @@ import React from 'react';
+ import styled, { ThemeProvider, css, keyframes } from 'styled-components';
+ import { WidgetCore } from './DocsGPTWidget';
+ import { AgentAvatar, PoweredBy } from './Branding';
+-import {
+-  focusRing,
+-  fonts,
+-  InterFontFace,
+-  radii,
+-  shadows,
+-  themes,
+-} from './tokens';
++import { focusRing, fonts, radii, shadows, themes } from './tokens';
+ import {
+   CornerDownLeft,
+   ExternalLink,
+@@ -914,8 +907,6 @@ const SearchBarInner = ({
+
+   return (
+     <ThemeProvider theme={themes[theme]}>
+-      {/* The field is always on the page, so its face loads with it. */}
+-      <InterFontFace />
+       <Main lang={locale}>
+         <Container
+           ref={containerRef}
+diff --git a/extensions/react-widget/src/components/tokens.ts b/extensions/react-widget/src/components/tokens.ts
+index 02ef658e..94270a70 100644
+--- a/extensions/react-widget/src/components/tokens.ts
++++ b/extensions/react-widget/src/components/tokens.ts
+@@ -1,4 +1,4 @@
+-import { createGlobalStyle, css } from 'styled-components';
++import { css } from 'styled-components';
+
+ /**
+  * Colour tokens shared by the chat widget and the search bar. Names and values
+@@ -159,20 +159,3 @@ export const focusRing = css`
+     box-shadow: 0 0 0 3px ${(props) => props.theme.ringSoft};
+   }
+ `;
+-
+-/**
+- * Inter, the app's face, as a 48 KB Latin variable font. Declared only once
+- * a panel mounts, so a page that never opens the chat downloads nothing.
+- */
+-const INTER_URL =
+-  'https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/files/inter-latin-wght-normal.woff2';
+-
+-export const InterFontFace = createGlobalStyle`
+-  @font-face {
+-    font-family: 'DocsGPT Inter';
+-    font-style: normal;
+-    font-weight: 100 900;
+-    font-display: swap;
+-    src: url('${INTER_URL}') format('woff2');
+-  }
+-`;
+diff --git a/extensions/react-widget/src/utils/markdown.ts b/extensions/react-widget/src/utils/markdown.ts
+index 9c8a2a27..1cfadf18 100644
+--- a/extensions/react-widget/src/utils/markdown.ts
++++ b/extensions/react-widget/src/utils/markdown.ts
+@@ -1,9 +1,12 @@
+ import MarkdownIt from 'markdown-it';
++import { katex as katexPlugin } from '@mdit/plugin-katex';
++import katex from 'katex';
+ import { highlight } from './prism';
+ import { interpolate } from '../locale/index';
+
+ type Markdown = ReturnType<typeof MarkdownIt>;
+ type CoreRule = Parameters<Markdown['core']['ruler']['push']>[1];
++type InlineRule = Parameters<Markdown['inline']['ruler']['push']>[1];
+ type StateCore = Parameters<CoreRule>[0];
+ type Token = StateCore['tokens'][number];
+
+@@ -30,9 +33,9 @@ const CHECK_SVG = `<svg class="dgpt-code-copy-done" ${SVG_ATTRS}><path d="M20 6
+ /**
+  * Turns `[N]` in the answer's prose into source pills, the way the app's
+  * `remarkCitations` does: plain text only (code and link text are other
+- * tokens), a grouped `[1, 2]` gives one pill per number, numbers past the
+- * answer's sources stay text, and a backslash-escaped `\[1\]` stays brackets.
+- * Runs before `text_join`, while an escape is still its own token.
++ * tokens), a grouped `[1, 2]` gives one pill per number, and numbers past the
++ * answer's sources stay text. Runs before `text_join`, while an escape is
++ * still its own token.
+  */
+ const citations = (state: StateCore) => {
+   const count = (state.env as AnswerEnv | undefined)?.sourceCount ?? 0;
+@@ -90,12 +93,35 @@ const citations = (state: StateCore) => {
+   }
+ };
+
++const displayMath: InlineRule = (state, silent) => {
++  const start = state.pos;
++  const opening = state.src.startsWith('\\[', start)
++    ? '\\['
++    : state.src.startsWith('$$', start)
++      ? '$$'
++      : null;
++  if (!opening) return false;
++  const closing = opening === '\\[' ? '\\]' : '$$';
++  const end = state.src.indexOf(closing, start + opening.length);
++  if (end < 0) return false;
++  const content = state.src.slice(start + opening.length, end);
++  if (!content.trim()) return false;
++  if (!silent) {
++    const token = state.push('dgpt_display_math', '', 0);
++    token.content = content;
++  }
++  state.pos = end + closing.length;
++  return true;
++};
++
+ const createMarkdown = () => {
+   // Bare URLs become links, as GFM autolinks do in the app: a scheme, a
+   // `www.` host or an email. Other guessed domains stay text, or `main.py`
+   // (Paraguay) and `config.io` would link. linkify-it knows only the older
+   // and country TLDs, so the common newer ones are added for `www.` hosts.
+   const md = new MarkdownIt({ linkify: true });
++  md.inline.ruler.before('escape', 'dgpt_display_math', displayMath);
++  md.use(katexPlugin, { delimiters: 'all' });
+   md.linkify
+     .set({ fuzzyLink: true })
+     .tlds(
+@@ -111,6 +137,12 @@ const createMarkdown = () => {
+
+   const escape = md.utils.escapeHtml;
+
++  md.renderer.rules.dgpt_display_math = (tokens, idx) =>
++    katex.renderToString(tokens[idx].content, {
++      displayMode: true,
++      throwOnError: false,
++    });
++
+   md.core.ruler.before('text_join', 'dgpt_citations', citations);
+   md.renderer.rules.dgpt_cite = (tokens, idx, _options, env) => {
+     const n = escape(String((tokens[idx].meta as { n: string }).n));

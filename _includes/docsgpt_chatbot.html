@@ -9,10 +9,16 @@
 {% if docsgpt.preview and docsgpt.api_key == "" %}{% assign docsgpt_preview = true %}{% endif %}
 {% if docsgpt_enabled %}
 {% assign docsgpt_api_host = docsgpt.api_host | default: "https://gptcloud.arc53.com" %}
-{% assign docsgpt_script_url = docsgpt.script_url | default: "https://unpkg.com/docsgpt@0.13.0/dist/legacy/browser.js" %}
+{% assign docsgpt_script_url = docsgpt.script_url | default: "/assets/vendor/docsgpt/browser.js" %}
+{% if docsgpt_script_url contains '//' %}
+  {% assign docsgpt_script_src = docsgpt_script_url %}
+{% else %}
+  {% assign docsgpt_script_src = docsgpt_script_url | relative_url %}
+{% endif %}
 {% assign docsgpt_avatar = docsgpt.avatar | default: "/assets/images/fourier-f-mark.png" | relative_url %}
 <div id="docsgpt-chatbot"></div>
-<script src="{{ docsgpt_script_url }}" defer></script>
+{% comment %}SRI：改动 script_url 或升级 DocsGPT 时，必须按新文件实际字节同步更新 docsgpt.script_integrity，否则浏览器会拒绝加载脚本。{% endcomment %}
+<script src="{{ docsgpt_script_src }}"{% if docsgpt.script_integrity %} integrity="{{ docsgpt.script_integrity }}" crossorigin="anonymous"{% endif %} defer></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     if (typeof window.renderDocsGPTWidget !== "function") {
