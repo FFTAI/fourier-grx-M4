@@ -12,109 +12,130 @@ nav_exclude: true
 * TOC
 {:toc}
 
+This page describes the knee-restricted variant of passive marching in place (TID 4302) and its differences from the base task 4130, for developers who issue task commands through the panel and virtual-user interfaces.
+
 ## Task Info
 
 | Task | Task ID (TID) | Control |
 |---|---|---|
-| Passive Marching in Place (Knee Restriction) | **4302** | PD |
+| Passive marching in place (knee restriction) | **4302** | PD |
 
-Task Description:
+Applicable models: M4L. Planner counterpart: **4502**, which generates and reports references without driving the joints.
 
-- The robot uses the given parameters to generate a joint trajectory sequence for marching in place, and the actuators track that trajectory to achieve passive mark time.
-- When the "stop motion flag" is set to true, the robot will gradually stop rather than halt immediately.
+This task reuses the trajectory generation and execution flow of [Passive Marching in Place (4130)](/fourier-grx-M4/docs/en/tasks/mark_time_passive); its panel parameters match 4130 except for base height. The only difference is the knee geometry: a shared knee angle `θ` sets the lower bound for both legs' reference knee angles, and base height is derived from `θ` and the leg lengths.
 
-Task Parameters:
+## Task Parameters
+
+### Knee Restriction Inputs
 
 | Parameter | Type | Default | Range | Description |
-|-----------|------|---------|-------|-------------|
-| Upper leg length | `float` | 0.5 | [0.3, 0.6] | The robot's upper leg (thigh) length, in m. |
-| Lower leg length | `float` | 0.5 | [0.3, 0.6] | The robot's lower leg (shank) length, in m. |
-| Left knee restriction angle | `float` | 0.0 | [0.0, 1.0] | Left restriction input in rad. The larger of the left/right inputs becomes the common minimum flexion reference for both knees. 0.0 means no restriction (full extension allowed). |
-| Right knee restriction angle | `float` | 0.0 | [0.0, 1.0] | Right restriction input in rad. The larger of the left/right inputs becomes the common minimum flexion reference for both knees. 0.0 means no restriction (full extension allowed). |
-| Step height | `float` | 0.1 | [0.1, 0.4] | The leg-lift height for each step, in m. |
-| Step period | `float` | 1.0 | [0.5, 4.0] | The cycle duration for one complete stepping cycle, in s. A smaller value means a higher step frequency; a larger value means a slower step. |
-| Start motion flag | `bool` | false | (true, false) | Whether to start motion. true = start; false = do not start (has no effect if motion is already running). |
-| Stop motion flag | `bool` | false | (true, false) | Whether to stop motion. true = stop; false = continue stepping. |
-| Pause motion flag | `bool` | false | (true, false) | Whether to pause motion. true = pause; the task must be restarted to continue stepping. |
+|---|---|---|---|---|
+| Left knee restriction angle | `float` | 0.0 | [0.0, 1.0] | Left restriction input in rad; 0.0 means no restriction. |
+| Right knee restriction angle | `float` | 0.0 | [0.0, 1.0] | Right restriction input in rad; 0.0 means no restriction. |
 
-> Note: `command_switch_1` / `command_param_9` take effect for this task from `fourier-grx` v4.4.54; once enabled, if the real-time torque of any joint exceeds the limit continuously for at least 0.1 s (since v4.4.75), the robot immediately exits this task and switches to the idle task (`TASK_IDLE`), and the torque-protection flag is set (v4.4.53 and earlier did not run this check). The base height is computed from the knee restriction angle and leg lengths, so `param_6` has no effect.
->
-> **Knee Restriction Angle Explained**:
->
-> Unsent virtual-user inputs default to 0.0 on both sides; when no virtual-user source is connected, missing values fall back to 0.2 rad (about 10°). The left/right inputs are candidate restrictions. Current code first computes `θ=max(θ_left,θ_right)`, then clamps both knee references to at least `θ`. This affects the algorithmic reference, not independent mechanical stops on the actual joints. When clinical restrictions differ by side, interpret device behavior using the larger restriction requirement.
->
-> | Restriction Angle | Effect |
-> |-------------------|--------|
-> | 0.0 | No restriction; knee can fully extend (default) |
-> | 0.3 | Knee maintains at least ~17° of bend throughout motion |
-> | 0.5 | Knee maintains at least ~28.6° of bend throughout motion |
-> | 1.0 | Knee maintains at least ~57.3° of bend throughout motion (strong restriction) |
+The two inputs do not form independent per-leg knee floors: the task takes `θ=max(θ_left,θ_right)` and clamps both legs' reference knee angles to at least `θ`. When clinical restrictions differ by side, the device applies the larger value to both legs.
 
-## Module Info
+| Restriction Angle | Effect |
+|---|---|
+| 0.0 | No restriction; knee can fully extend (default) |
+| 0.3 | Knee maintains at least ~17° of bend throughout motion |
+| 0.5 | Knee maintains at least ~28.6° of bend throughout motion |
+| 1.0 | Knee maintains at least ~57.3° of bend throughout motion (strong restriction) |
 
-This task has no independent module commands and does not support per-joint control via the module interface.
+> Input fallback: unsent virtual-user inputs default to 0.0 on both sides; when no virtual-user source is connected, missing values fall back to 0.2 rad (about 10°).
+
+### Differences from 4130
+
+| Parameter | 4302 | Difference from 4130 |
+|---|---|---|
+| Base height `param_6` | No effect; computed from `θ` and leg lengths | [0.6, 1.2] m on 4130; ≤ 0 or unsent uses the sum of the thigh and shank lengths |
+| Thigh / shank length | 0.5 m, [0.3, 0.6] m, left/right averaged | Same; also determines the base height for `θ` |
+| Step height `param_1` | 0.1 m, [0.1, 0.4] m | Same |
+| Step period `param_2` | 1.0 s, [0.5, 4.0] s | Same |
+| Start / stop / pause flags | false, (true, false) | Same |
+| Enable torque protection `switch_1` | false, (true, false) | Same |
+| Torque-protection limit `param_9` | None, [0.0, 200.0] Nm | Same |
+
+Parameter semantics and timing are described under [Passive Marching in Place · Task Parameters](/fourier-grx-M4/docs/en/tasks/mark_time_passive#task-parameters).
 
 ## Interface Info
 
-Status interface:
+### State Interface
 
 | Parameter | Interface Mapping |
-|-----------|------------------|
-| Task start flag | `task.flag_task_start` |
-| Task finish flag | `task.flag_task_finish` |
+|---|---|
+| Task start / finish flag | `task.flag_task_start` / `task.flag_task_finish` |
 | Motion ratio | `rehab.motion_ratio` |
 | Step frequency (steps/min) | `rehab.step_frequency` |
-| Reference trajectory position | `rehab.reference_joint_position` |
-| Reference trajectory velocity | `rehab.reference_joint_velocity` |
-| Reference trajectory position max | `rehab.reference_joint_position_max` |
-| Reference trajectory position min | `rehab.reference_joint_position_min` |
+| Reference trajectory position / velocity | `rehab.reference_joint_position` / `rehab.reference_joint_velocity` |
+| Reference trajectory position max / min | `rehab.reference_joint_position_max` / `rehab.reference_joint_position_min` |
 
-> Note: Starting from v4.4.32, `reference_joint_position_max`/`reference_joint_position_min` only cover the joint angle range of the steady-state "cyclic walking/stepping" phase, and do not include transient extremes from the start and end transition phases.
+`reference_joint_position_max` / `_min` cover only the steady-state cyclic segment and exclude transient extremes from the entry and ending transitions; field definitions are in [Passive Marching in Place · State Interface](/fourier-grx-M4/docs/en/tasks/mark_time_passive#state-interface).
 
-Command interface:
+### Command Interface
 
-- The upper leg length accepts a single value in the algorithm, so the average of the left and right values is used. Two values are passed, but only their mean is applied.
-- The lower leg length accepts a single value in the algorithm, so the average of the left and right values is used. Two values are passed, but only their mean is applied.
+The thigh and shank lengths each accept a single value in the algorithm: the left and right interfaces are passed separately and averaged before use. Knee restriction also comes from virtual-user inputs and is not sent through the panel.
 
 | Parameter | Interface Mapping |
-|-----------|------------------|
-| Upper leg length | `grx.virtual_user_upper_leg_length_left`, `grx.virtual_user_upper_leg_length_right`, averaged |
-| Lower leg length | `grx.virtual_user_lower_leg_length_left`, `grx.virtual_user_lower_leg_length_right`, averaged |
-| Left knee restriction angle | `grx.virtual_user_knee_restriction_left` |
-| Right knee restriction angle | `grx.virtual_user_knee_restriction_right` |
+|---|---|
+| Left / right knee restriction angle | `grx.virtual_user_knee_restriction_left` / `grx.virtual_user_knee_restriction_right` |
+| Thigh length | `grx.virtual_user_upper_leg_length_left`, `grx.virtual_user_upper_leg_length_right`, averaged |
+| Shank length | `grx.virtual_user_lower_leg_length_left`, `grx.virtual_user_lower_leg_length_right`, averaged |
 | Step height | `grx.virtual_panel_command_param_1` |
 | Step period | `grx.virtual_panel_command_param_2` |
-| Start motion flag | `grx.virtual_panel_command_start` |
-| Stop motion flag | `grx.virtual_panel_command_stop` |
-| Pause motion flag | `grx.virtual_panel_command_pause` |
-| Enable torque protection | `grx.virtual_panel_command_switch_1` |
-| Torque protection limit | `grx.virtual_panel_command_param_9` |
+| Start / stop / pause flag | `grx.virtual_panel_command_start` / `grx.virtual_panel_command_stop` / `grx.virtual_panel_command_pause` |
+| Enable torque protection / limit | `grx.virtual_panel_command_switch_1` / `grx.virtual_panel_command_param_9` |
 
-## Principle Explanation
+`grx.virtual_panel_command_param_6` (base height) has no effect on this task.
 
-### Algorithm Operation
+This task has no independent module commands and does not support per-joint control through the module interface.
 
-Knee-restricted in-place stepping follows **common restriction → base height → periodic foot trajectory → IK and clipping → PD playback**:
+## Current Behavior and Limits
 
-1. **Common `θ` and `h`**: current code uses `θ=max(θ_left,θ_right)` for both knees. `α=atan2(L_s·sinθ,L_t+L_s·cosθ)`, `β=θ−α`, and `h=L_t·cosα+L_s·cosβ` determine base height; left/right inputs do not form independent bounds.
-2. **In-place foot motion**: the COM does not advance relative to the support point and base height stays `h`. Swing height is `z=h_lift·(1−cos(2πτ))/2` and horizontal motion is `x=L_max·sin(πτ)`, returning to the original position each step. Step period directly sets alternation rhythm.
-3. **IK and clipping**: `d=sqrt(dx²+dz²)` and cosine relations produce joint angles, followed by URDF conversion and `q_knee=max(q_knee,θ)`. Reference velocity is differentiated from the position sequence during inverse kinematics. Clipping changes the reference, not the measured-position feedback.
-4. **Tracking and load adjustment**: after entering the first frame, two-step looping, outer first-order smoothing, and output clipping continue. Step energy above 70 J ramps PD toward hard without rewriting `θ` or the trajectory.
-5. **Stop and protection**: stop enters the ending segment at a loop boundary, while sustained 0.1-second over-torque exits the task. Neither branch automatically reduces `θ` or moves the joint to a patient-comfortable posture.
+Execution follows 4130: after the start flag the task moves from the current posture to the first trajectory frame in 2.5 s, alternates left/right steps at the step period, and enters the ending segment at a loop boundary when the stop flag arrives, stopping gradually rather than immediately. Phase timing is described under [Passive Marching in Place · Current Behavior and Limits](/fourier-grx-M4/docs/en/tasks/mark_time_passive#current-behavior-and-limits); pause and recovery under [Failure and Exception Handling](#failure-and-exception-handling).
 
-### Rehabilitation and Clinical Use
+| Item | Behavior |
+|---|---|
+| Where the knee limit applies | `q_knee=max(q_knee,θ)` constrains the generated reference only; it is not feedback clamping of measured positions and not a mechanical stop |
+| Base height | Computed from `θ` and leg lengths; a larger `θ` usually lowers the geometric standing height. For the base-height definition on the base task see [Passive Marching in Place · Task Parameters](/fourier-grx-M4/docs/en/tasks/mark_time_passive#task-parameters) |
+| Torque protection | Enabled by `switch_1` with the limit on `param_9`; trigger and exit behavior in [Failure and Exception Handling](#failure-and-exception-handling) |
+| Load detection | In-step positive mechanical energy above 70 J ramps PD toward the hard tier without rewriting `θ` or the generated trajectory |
 
-- Passive stepping within a restricted range may be used under external support after assessing each knee's extension range and setting a margin. The larger input applies to both legs, so confirm that the other side also tolerates it; do not use the task to force improvement of extension restriction.
-- Start with low foot lift and a longer period, observing left/right loading, pelvic compensation, and actual knee angles before progressing. Suspension or fall protection remains necessary even without forward travel.
-- Enable torque protection and stop for pain, spasticity, abnormal resistance, or marked loading asymmetry. Clipping constrains the reference only; actual safety still requires measured states and clinical observation.
+### Rehabilitation Guidance
+
+- Use for passive stepping while knee extension is restricted. Base the setting on the clinically measured range with a safety margin; a diagnosis or a default value is not a substitute for assessment.
+- The larger input applies to both legs: when one side is markedly restricted, confirm that the other side tolerates it too, and do not use this task to force improvement of extension restriction.
+- Start with low step height and a long step period, observing actual knee angle, left/right loading and pelvic compensation. Suspension or fall protection remains necessary. Enable torque protection and stop for pain, spasm, abnormal resistance or marked loading asymmetry. Training flow and stop criteria are in the [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide).
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
+## Failure and Exception Handling
 
-- Added in `fourier-grx` v4.2.6.
-- `fourier-grx` v4.4.46 added the `rehab.step_frequency` reporting interface (unit: steps/min).
-- `fourier-grx` v4.4.54 restored the torque-protection check, so `command_switch_1` and `command_param_9` now take effect: on over-torque of any joint the task exits immediately to the idle task (`TASK_IDLE`); it also inherits the pause command handling of TID 4112, so `command_pause` now takes effect.
-- `fourier-grx` v4.4.74: the `flag_robot_torque_protection` flag set by this task's torque protection is now **latched** — it is no longer cleared when the task exits and must be cleared by the host writing `clear_flag_robot_torque_protection`. The protection behaviour itself is unchanged: the task still exits immediately to the idle task (`TASK_IDLE`).
-- `fourier-grx` v4.4.75: this task's software torque protection gains a **0.1 s debounce** — the limit must now be exceeded for 0.1 s in a row (5 cycles at 50 Hz, 10 at 100 Hz, 20 at 200 Hz) before protection trips, and a single cycle back at or below the limit resets the count. The action on tripping and the flag latching are unchanged. Protection used to act with zero delay, so a momentary torque spike could end the task by mistake.
-- `fourier-grx` v4.4.76: the transition from the current posture into the gait start position is shortened from 5.0 s to **2.5 s**, so entering the gait is snappier (the parameter is defined in seconds, so the real duration is the same on 50 / 100 / 200 Hz models). The knee-restriction, assist and feedforward variants that share this control model are affected too.
+| Situation | System Behavior | Recovery |
+|---|---|---|
+| Torque protection triggered | When any joint's measured torque exceeds `param_9` continuously for 0.1 s (5 / 10 / 20 cycles at 50 / 100 / 200 Hz; one cycle at or below the limit resets the count), the task exits immediately and switches to `TASK_IDLE`; `flag_robot_torque_protection` is set and latched | Clear the flag by writing `clear_flag_robot_torque_protection` from the host, then check load and limit before dispatching the task again |
+| Pause motion | The task pauses and does not resume on its own | Dispatch the task again and set the start flag |
+
+Tripping and exit behavior match the base task; field definitions and clearing are in [Passive Marching in Place · Failure and Exception Handling](/fourier-grx-M4/docs/en/tasks/mark_time_passive#failure-and-exception-handling).
+
+## Related Tasks
+
+- [Passive Marching in Place (4130)](/fourier-grx-M4/docs/en/tasks/mark_time_passive): base task with the full description of parameters, state interface and torque protection.
+- [Planner](/fourier-grx-M4/docs/en/tasks/planner): Planner 4502 generates and reports references without driving the joints.
+- [Assisted Marching in Place (Knee Restriction, PD Mode)](/fourier-grx-M4/docs/en/tasks/knee_restriction_mark_time_assist_adjust_pd) / [dt Mode](/fourier-grx-M4/docs/en/tasks/knee_restriction_mark_time_assist_adjust_dt): assist layered on the same knee-restricted trajectory, TID 4304 / 4306.
+- [Passive Forward Walking (Knee Restriction)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_passive): forward-travelling version of the same knee model, TID 4301.
+- [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide): training flow, supervision and stop criteria.
+- [Task Description](/fourier-grx-M4/docs/en/tasks): all task IDs and categories.
+
+## Implementation Principle
+
+### Algorithm Operation
+
+The knee limit is applied before the in-place trajectory is generated, in the order **shared restriction → base height → periodic foot trajectory → IK and clipping → PD playback**:
+
+1. **Shared `θ` and base height `h`**: using the shared restriction `θ` from [Task Parameters](#task-parameters), the task derives `α=atan2(L_s·sinθ,L_t+L_s·cosθ)` and `β=θ−α`, and computes `h=L_t·cosα+L_s·cosβ`; the left/right interfaces do not form two independent floors.
+2. **In-place foot trajectory**: the COM does not advance relative to the support point and base height stays `h`; the swing foot follows `z=h_lift·(1−cos(2πτ))/2` vertically and `x=L_max·sin(πτ)` horizontally, returning to its original position each step. The step period sets the alternation rhythm.
+3. **IK and knee clamp**: `d=sqrt(dx²+dz²)` and the law of cosines give the two-link angles, which are converted to URDF before `q_knee=max(q_knee,θ)`; reference velocity comes from differencing the position sequence.
+4. **Loop and stop**: after entering the first frame the task loops over the left and right steps with first-order smoothing and output clipping still applied; stop enters the ending segment at a loop boundary. Neither torque protection nor stop reduces `θ` automatically or moves the joint to a patient-comfortable posture.
+
+> Compatibility: 4302 is available from `fourier-grx` v4.2.6, and this page describes v4.4.76 onwards; earlier versions differ in step-frequency reporting, pause-command support, reference-extrema scope, entry duration, and torque-protection tripping, debounce and flag latching. See the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

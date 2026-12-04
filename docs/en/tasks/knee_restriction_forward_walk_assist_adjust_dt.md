@@ -12,139 +12,97 @@ nav_exclude: true
 * TOC
 {:toc}
 
+This page documents how TID 4305 differs from the parent task, for developers sending task commands from a host or panel. Except for the knee restriction parameters, the two knee restriction inputs, and the base-height difference below, all other parameters, interfaces, and assist logic are identical to [Assisted Forward Walking (dt Mode)](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_dt) (TID 4118).
+
 ## Task Info
 
 | Task | Task ID (TID) | Control |
 |---|---|---|
 | Assisted Forward Walking (Knee Restriction, dt Mode) | **4305** | Assist (dt Mode) |
 
-Task Description:
+Applicable models: M4L (P1 / T1 / T2).
 
-- The robot uses the given parameters to generate a joint trajectory sequence for forward walking, and the actuators track that trajectory to achieve assisted forward walking.
-- When the "stop motion flag" is set to true, the robot will gradually stop rather than halt immediately.
-- Assist intensity is controlled by the assist ratio: a higher value speeds up trajectory playback (closer to a normal walking pace); a lower value slows playback down, giving the patient more time to follow the motion.
-- An automatic assist mode is available. When the "auto assist mode flag" is enabled, the robot automatically adjusts the assist ratio based on measured joint torques, with no manual setting required.
+The task adds a minimum knee flexion constraint for both legs to the parent DSP forward gait, and base height is derived from the restriction angle and leg lengths.
 
-Task Parameters:
+## Task Parameters
 
 | Parameter | Type | Default | Range | Description |
-|-----------|------|---------|-------|-------------|
-| Upper leg length | `float` | 0.5 | [0.3, 0.6] | The robot's upper leg (thigh) length, in m. |
-| Lower leg length | `float` | 0.5 | [0.3, 0.6] | The robot's lower leg (shank) length, in m. |
-| Left knee restriction angle | `float` | 0.0 | [0.0, 1.0] | Left restriction input in rad. The larger of the left/right inputs becomes the common minimum flexion reference for both knees. 0.0 means no restriction (full extension allowed). |
-| Right knee restriction angle | `float` | 0.0 | [0.0, 1.0] | Right restriction input in rad. The larger of the left/right inputs becomes the common minimum flexion reference for both knees. 0.0 means no restriction (full extension allowed). |
-| Step length | `float` | 0.5 | [0.2, 0.8] | The length of each step, in m. |
-| Walking speed | `float` | 0.5 | [0.1, 1.2] | The target forward speed, in m/s. Single-step duration = step length ÷ walking speed (e.g., with step length 0.5 m and speed 0.5 m/s, each step takes approximately 1.0 s). |
-| Assist ratio | `float` | 0.0 | [0.0, 1.0] | Scaling factor for trajectory playback speed, in the range [0.0, 1.0]. A higher value plays the trajectory faster (closer to normal walking pace); a lower value plays it slower, giving the patient more time to follow the motion. |
-| Auto assist mode flag | `bool` | false | (true, false) | Whether to enable automatic assist mode. When enabled, the algorithm decides every control cycle, whose duration is set by the model's `control_period`: during the swing phase, if the measured hip joint torque exceeds “gravity-compensated torque + 2.0 Nm” the assist ratio increases at +1.0/s, and if it falls below the gravity-compensated torque it decreases at -0.5/s; at 50 Hz this is equivalent to +0.02/-0.01 per control cycle, and both hips can each contribute a step in the same cycle. No manual setting is required. The assist ratio is always clamped to [0.0, 1.0]. While auto mode is on, `param_3` no longer applies. |
-| Step lift height | `float` | 0.1 | [0.05, 0.2] | The maximum lift height of the swing foot, in m. When ≤ 0 or not sent, the default value is used. Values outside the range are clipped. Takes effect at the next start of walking (trajectory regeneration); changes made while walking do not affect the trajectory currently being executed. |
-| Double-support ratio | `float` | 0.2 | [0.0, 0.3] | The proportion of the double-support phase within a single step cycle. Valid range [0.0, 0.3]: an explicit 0.0 produces a trajectory with zero double support (single support only); values above 0.3 are clipped to 0.3; negative values (including -1) restore the default 0.2; if the field has never been sent since controller startup, the default 0.2 also applies; omitting it afterwards does not reset an already-latched value. **This task uses the DSP gait generator, and this parameter participates in trajectory generation**. Takes effect at the next start of walking (trajectory regeneration); changes made while walking do not affect the trajectory currently being executed. |
-| Start motion flag | `bool` | false | (true, false) | Whether to start motion. true = start; false = do not start (has no effect if motion is already running). |
-| Stop motion flag | `bool` | false | (true, false) | Whether to stop motion. true = stop; false = continue walking. |
+|---|---|---|---|---|
+| Left knee restriction angle | `float` | 0.0 | [0.0, 1.0] | Left-leg restriction input, in rad. Both legs use the larger of the left and right inputs as the common minimum flexion reference; 0.0 means no restriction (full extension allowed). |
+| Right knee restriction angle | `float` | 0.0 | [0.0, 1.0] | Right-leg restriction input, in rad. Both legs use the larger of the left and right inputs as the common minimum flexion reference; 0.0 means no restriction (full extension allowed). |
 
-> Note: In this task, the base height is computed automatically from the knee restriction angle and leg lengths; the `grx.virtual_panel_command_param_6` (base height) interface has no effect on this task.
+All other parameters match the parent task, including upper leg length, lower leg length, step length, walking speed, assist ratio, auto assist mode flag, step lift height, double-support ratio, and the start/stop flags; see [Parent Task Parameters](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_dt#task-parameters) for their types, defaults, ranges, units, and meanings. The base-height row (`grx.virtual_panel_command_param_6`) in the parent table does not apply to this task.
 
-> **Knee Restriction Angle Explained**:
+> **Knee Restriction Values and Missing Inputs**
 >
-> Unsent virtual-user inputs default to 0.0 on both sides; when no virtual-user source is connected, missing values fall back to 0.2 rad (about 10°). The left/right inputs are candidate restrictions. Current code first computes `θ=max(θ_left,θ_right)`, then clamps both knee references to at least `θ`. This affects the algorithmic reference, not independent mechanical stops on the actual joints. When clinical restrictions differ by side, interpret device behavior using the larger restriction requirement.
+> Unsent virtual-user inputs default to 0.0 on both sides; when no virtual-user source is connected, missing values fall back to 0.2 rad (about 10°). The left/right inputs are candidate restrictions. Current code first computes `θ=max(θ_left,θ_right)`, then clamps both knee references to at least `θ`.
+>
+> This affects the algorithmic reference, not independent mechanical stops on the actual joints. When clinical restrictions differ by side, interpret device behavior using the larger restriction requirement.
 >
 > | Restriction Angle | Effect |
-> |-------------------|--------|
+> |---|---|
 > | 0.0 | No restriction; knee can fully extend (default) |
 > | 0.3 | Knee maintains at least ~17° of bend throughout motion |
 > | 0.5 | Knee maintains at least ~28.6° of bend throughout motion |
 > | 1.0 | Knee maintains at least ~57.3° of bend throughout motion (strong restriction) |
 
-> **Assist Ratio Explained**:
->
-> The assist ratio controls pacing by adjusting the trajectory playback speed (play\_speed). The formula is:
->
-> - An unsent virtual-panel value defaults to 0.0. Only an actual `None` input, when neither panel nor joystick supplies a value, falls back to 1.0.
-> - **play\_speed** = 0.5 + assist ratio × 0.5, so play\_speed ∈ [0.5, 1.0]
-> - Trajectory time advance per control cycle: Δt_motion = `control_period` × play\_speed
->
-> | Assist Ratio | play\_speed | Effect |
-> |--------------|-------------|--------|
-> | 0.0 | 0.5 | Trajectory plays at 50% speed; each step takes twice the normal time — suitable for patients with weaker motor ability |
-> | 0.5 | 0.75 | Trajectory plays at 75% speed; moderate step frequency |
-> | 1.0 | 1.0 | Trajectory plays at normal speed — suitable for patients with near-normal motor ability |
-
-> Recommendation:
-> - A step length between 0.5× and 1.0× the walking speed tends to produce good walking results. For example, at a walking speed of 0.5 m/s, a step length of 0.25 m to 0.5 m is recommended.
-
-> Note: from `fourier-grx` v4.4.54 the knee-restriction variant passes the assist ratio to the algorithm again, so `grx.virtual_panel_command_param_3` is adjustable once more, matching the parent task TID 4118 and TID 4306 (in v4.4.53 and earlier the parameter was not passed, so in non-auto-assist mode the trajectory playback speed stayed at 0.5, the slowest level).
->
-> Behavior change: when the virtual panel is enabled but this parameter was never sent, the panel default 0.0 still applies (playback speed 0.5), as before; when a joystick is connected the assist ratio now follows the stick value, which the old firmware ignored — that omission is exactly what this fix addresses; when neither a joystick nor the virtual panel is connected the value is None and the algorithm treats it as "no adjustment" (equivalent to 1.0, i.e. playback speed 1.0, the fastest level) instead of a fixed 0. Once auto assist mode is enabled the assist ratio is always adjusted by the algorithm itself and this parameter has no influence.
-
-## Module Info
-
-This task has no independent module commands and does not support per-joint control via the module interface.
-
 ## Interface Info
 
-Status interface:
+This task adds only the two knee restriction inputs; the status interface and all other command interfaces match the parent task.
 
 | Parameter | Interface Mapping |
-|-----------|------------------|
-| Task start flag | `task.flag_task_start` |
-| Task finish flag | `task.flag_task_finish` |
-| Motion ratio | `rehab.motion_ratio` |
-| Current assist ratio | `rehab.assist_ratio` |
-| Step frequency (steps/min) | `rehab.step_frequency` |
-| Reference trajectory position | `rehab.reference_joint_position` |
-| Reference trajectory velocity | `rehab.reference_joint_velocity` |
-| Reference trajectory position max | `rehab.reference_joint_position_max` |
-| Reference trajectory position min | `rehab.reference_joint_position_min` |
-
-> Note: Starting from v4.4.32, `reference_joint_position_max`/`reference_joint_position_min` only cover the joint angle range of the steady-state "cyclic walking/stepping" phase, and do not include transient extremes from the start and end transition phases.
-
-Command interface:
-
-- The upper leg length accepts a single value in the algorithm, so the average of the left and right values is used. Two values are passed, but only their mean is applied.
-- The lower leg length accepts a single value in the algorithm, so the average of the left and right values is used. Two values are passed, but only their mean is applied.
-
-| Parameter | Interface Mapping |
-|-----------|------------------|
-| Upper leg length | `grx.virtual_user_upper_leg_length_left`, `grx.virtual_user_upper_leg_length_right`, averaged |
-| Lower leg length | `grx.virtual_user_lower_leg_length_left`, `grx.virtual_user_lower_leg_length_right`, averaged |
+|---|---|
 | Left knee restriction angle | `grx.virtual_user_knee_restriction_left` |
 | Right knee restriction angle | `grx.virtual_user_knee_restriction_right` |
-| Step length | `grx.virtual_panel_command_param_1` |
-| Walking speed | `grx.virtual_panel_command_param_2` |
-| Assist ratio | `grx.virtual_panel_command_param_3` |
-| Step lift height | `grx.virtual_panel_command_param_7` |
-| Double-support ratio | `grx.virtual_panel_command_param_8` |
-| Auto assist mode flag | `grx.virtual_panel_command_switch_1` |
-| Start motion flag | `grx.virtual_panel_command_start` |
-| Stop motion flag | `grx.virtual_panel_command_stop` |
 
-## Principle Explanation
+Upper and lower leg lengths are still averaged across left and right, and feed both trajectory generation and base-height calculation. Status fields (`task.flag_task_start`, `rehab.assist_ratio`, `rehab.step_frequency`, etc.) and mappings for step length, walking speed, assist ratio, step lift height, double-support ratio, auto assist switch, and start/stop are in the [Parent Interface Info](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_dt#interface-info).
 
-### Algorithm Operation
+This task has no independent module commands and does not support per-joint control through the module interface.
 
-This task runs in the order **modify trajectory first, then scale its clock**:
+## Current Behavior and Limits
 
-1. **Common restriction and base height**: `θ=max(θ_left,θ_right)` applies to both knees. `α=atan2(L_s·sinθ,L_t+L_s·cosθ)`, `β=θ−α`, and `h=L_t·cosα+L_s·cosβ` determine base height, so the two inputs are not independent limits and `param_6` no longer controls this height.
-2. **Restricted DSP trajectory**: single-support COM motion follows `ẍ=(g/h)x`, with COM transfer during double support; foot paths become hip/knee angles through two-link IK, followed by `q_knee=max(q_knee,θ)` and smoothing. The angular envelope is fixed before assist processing.
-3. **Manual time scaling**: `v_play=0.5+0.5r` advances trajectory time by `Δt_control·v_play` each cycle, producing approximately `T_base/v_play`. Medium-tier Kp/Kd remain fixed, so `r` changes only reference-frame dwell time.
-4. **Automatic time feedback**: during target-leg swing with `G>0` and negative hip reference velocity, `τ_hip>G+2.0 Nm` gives `r+=1.0·dt` and `τ_hip<G` gives `r−=0.5·dt` (at 50 Hz this is equivalent to +0.02/-0.01 per cycle), then clipping. Torque changes subsequent indices only, not restriction, PD gains, or direct effort output.
+### Knee Restriction
 
-Even while automatic playback speed varies, the reference retains the same `θ`; actual knee motion still depends on medium PD, patient interaction, and external constraints.
+- The restriction is applied when the trajectory is generated at start; the current trajectory's angular envelope then stays fixed. Changing the restriction while walking does not regenerate the trajectory and takes effect at the next start.
+- The restriction sets only a lower bound on the reference knee angle. Whether the actual knee stays at or above it depends on the parent task's medium-tier PD, patient interaction, and external constraints.
 
-### Rehabilitation and Clinical Use
+### Assist and Automatic Assist
 
-- Set restrictions from the clinical range, then begin with shorter steps, low foot lift, and slow rhythm. A lower ratio provides more following time but does not relax the knee boundary or reduce joint stiffness.
-- Automatic assist reacts to combined patient/device torque and cannot distinguish voluntary effort, spasticity, or mechanical resistance. With restricted patients, watch knee angles and rhythm particularly closely and stop for unexpected acceleration or torque.
-- If pain, compensation, or stance instability persists at a slow rhythm, reassess restriction and gait geometry instead of simply changing playback speed. Fall protection and clinical supervision remain necessary.
+- The assist ratio scales reference playback speed only; it does not change the knee restriction `θ`, PD gains, or the trajectory's angular envelope. For the mapping and value table, see [Assist Ratio and Playback Speed](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_dt#assist-ratio-and-playback-speed).
+- Automatic assist adjusts the ratio from measured hip torque; the gating rule, update rates, and clamping are in [Automatic Assist Decision](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_dt#automatic-assist-decision).
+
+### Rehabilitation Guidance
+
+- Set the restriction from the clinical range first, then start with shorter steps, lower foot lift, and a slower rhythm. Lowering the assist ratio only adds following time; it does not relax the restriction or reduce joint stiffness.
+- Automatic assist cannot distinguish voluntary effort, spasticity, or mechanical resistance. With restricted patients, monitor knee angle and rhythm continuously. On unexpected acceleration, asymmetry, or torque, stop the task immediately; to continue, set `switch_1` to false and use `param_3` manually.
+- Fall protection and clinical supervision remain necessary; see the [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide) for the training workflow and stop criteria.
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
+## Failure and Exception Handling
 
-- Added in `fourier-grx` v4.2.6.
-- `fourier-grx` v4.4.24 adjusted the auto assist mode increments: from the symmetric ±0.01 to +0.02 (increased when the user pushes) / −0.01 (decreased when the user is not contributing), speeding up the assist response.
-- `fourier-grx` v4.4.46 added the `rehab.step_frequency` reporting interface (unit: steps/min).
-- `fourier-grx` v4.4.48 added the step lift height / double-support ratio parameter interfaces (the base height is computed automatically from the knee restriction angle and leg lengths).
-- `fourier-grx` v4.4.54 passes the assist ratio again, so `grx.virtual_panel_command_param_3` is adjustable once more, consistent with TID 4118 and TID 4306.
-- `fourier-grx` v4.4.72 unifies M4LP1 medium-tier kd from `[30,25,30,25]` to `[25×4]` (hip damping 30 → 25, knees unchanged; kp remains `[350×4]`). This task uses that tier throughout and inherits the change; T1/T2 are unchanged.
-- `fourier-grx` `m4-lfs` branch: the auto-assist step is now normalised by the control period (+1.0/s / -0.5/s), equivalent to +0.02/-0.01 per cycle at 50 Hz, for consistent behaviour across control frequencies.
+| Situation | System behavior | Recovery |
+|---|---|---|
+| Left and right restrictions differ | Both knees use `θ=max(θ_left,θ_right)`; there are no independent per-side limits | Set both sides to the larger requirement; do not expect per-side independence |
+| Restriction changed while walking | The current trajectory is not regenerated; the change takes effect at the next start | Stop and restart the task |
+| Base height adjusted via `param_6` | The parameter is ignored; base height is computed from the restriction and leg lengths | Adjust the restriction or leg lengths |
+| Effective restriction larger than commanded (for example, 0.0) | With no virtual-user source connected, missing values fall back to 0.2 rad (about 10°) | Check the input source and sent values; assess the effective angle |
+
+Host communication loss, emergency stop, and other machine protection paths are independent of this task's stop flag; see the [Parent Failure and Exception Handling](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_dt#failure-and-exception-handling).
+
+## Related Tasks
+
+- [Task Description](/fourier-grx-M4/docs/en/tasks): all task IDs, applicable models, and categories.
+- [Assisted Forward Walking (dt Mode)](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_dt): TID 4118, parent task; parameters, interfaces, and assist logic.
+- [Assisted Forward Walking (Knee Restriction, PD Mode)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_assist_adjust_pd): TID 4303, PD-assist version of the same knee restriction.
+- [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide): training workflow, supervision, and stop criteria.
+
+## Principle Explanation
+
+### Knee Restriction in Trajectory Generation
+
+1. **Common restriction and base height**: `θ=max(θ_left,θ_right)` applies to both knees. `α=atan2(L_s·sinθ,L_t+L_s·cosθ)`, `β=θ−α`, and `h=L_t·cosα+L_s·cosβ` determine base height, so the two inputs are not independent limits.
+2. **Restricted DSP trajectory**: single-support COM motion follows `ẍ=(g/h)x`, with COM transfer during double support; foot paths become hip/knee angles through two-link IK, followed by `q_knee=max(q_knee,θ)` and smoothing. The angular envelope is fixed at this stage.
+3. **Time scaling is independent of the restriction**: trajectory time advances by `play_speed`; manual or automatic assistance changes only reference-frame dwell time. Actual joint tracking of the reference knee angle depends on PD, patient interaction, and external constraints.
+
+> Compatibility: this task has been available since `fourier-grx` v4.2.6, and from v4.4.54 the assist ratio is passed to the algorithm again (`grx.virtual_panel_command_param_3` is adjustable); all other behavior and version differences match the [parent task](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_dt). See the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

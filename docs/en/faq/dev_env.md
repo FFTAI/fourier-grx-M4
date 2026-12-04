@@ -8,27 +8,97 @@ nav_exclude: true
 
 # Development Environment Issues
 
+This page is for developers configuring the User API and Python development environment on the robot's main controller or a workstation on the same LAN; it covers troubleshooting for communication failures and missing runtime dependencies.
+
 ## User API Communication Issue
 
-**Symptom**: The User API test program cannot communicate normally.
+**Symptom**: A User API example stays at `等待连接到机器人...` ("waiting to connect to the robot") for a long time, or never prints `已连接到机器人 <robot IP>:5566`.
 
-**Troubleshooting**:
+Troubleshoot in the following order.
 
-1. Prefer the wired network interface — avoid connecting both wired and wireless networks at the same time
-2. Confirm the robot IP and the local machine are on the same subnet
-3. Verify SDK version compatibility
+### 1. Network Connection
+
+- Connect to the robot over the wired Ethernet port; disconnect Wi-Fi while troubleshooting to avoid routing conflicts between the two interfaces.
+- Confirm the workstation and the robot are on the same subnet. The robot's default static address is `192.168.137.220/24`; configure the workstation with an address in the same subnet, such as another address in `192.168.137.0/24`.
+- Broadcast discovery does not cross routers, so the robot cannot be discovered automatically across subnets.
+
+For static address and interface configuration, see [Network Configuration](/fourier-grx-M4/docs/en/faq/network#external-network-access).
+
+### 2. Communication Configuration and Ports
+
+On the robot's main controller, check the communication fields in the active configuration:
+
+```yaml
+dynalink:
+  enable: true
+
+communication:
+  enable: true
+  type: "socket"
+```
+
+- `communication.enable` must be `true`; the User API uses the socket backend, so `communication.type` is `"socket"`.
+- The robot listens on UDP `5566` (data) and uses UDP `9527` (broadcast) for auto-discovery; allow both ports through the firewalls on the workstation and the robot.
+
+The M4L `release`, `debug`, and `sdk` configurations shipped with the package have communication enabled. A custom configuration without a `communication` section must add one. For field semantics and data flow, see [Communication Interface](/fourier-grx-M4/docs/en/reference/communication#configuration-parameters).
+
+### 3. Configuration and Service Status
+
+1. Run `fourier-grx list` to check the active `config file path` and run type; the User API examples use the `sdk` run type.
+2. Confirm the control program is running: the `fourier-grx start` terminal keeps showing the current task and the process stays up. When started with `fourier-grx background`, check the latest log under `~/fourier-grx/log/`.
+3. If the configuration path or run type is wrong, run `fourier-grx config` to reselect them, then restart the control program.
+
+For command details, see [Command-Line Tool](/fourier-grx-M4/docs/en/reference/command_line_tool).
+
+### 4. If the Connection Still Fails
+
+Collect the following information and contact technical support:
+
+- Full `fourier-grx list` output, including the `config file path` and run type
+- `fourier-grx version` output
+- IP addresses and subnet masks of the workstation and the robot
+- The `dynalink` and `communication` sections of the active configuration
+- The latest log under `~/fourier-grx/log/`
+- The full error message printed by the client
 
 ## Dependency Issue
 
-**Symptom**: `ImportError: GLIBC_2.34 not found`
+**Symptom**: Importing `fourier_grx` fails with `ImportError: GLIBC_2.34 not found`.
 
-**Solution**:
+**Cause**: The wheels in `$HOME/fourier-grx/whl` target the Ubuntu 22.04 build baseline and require glibc 2.34 or later; they cannot be loaded on an older runtime.
+
+### Check the glibc Version
+
+```bash
+ldd --version | head -n 1
+```
+
+The version in the output must be `2.34` or later; Ubuntu 22.04 LTS meets this requirement.
+
+### Resolution
+
+| Scenario | Action |
+|----------|--------|
+| The OS is too old | Upgrade to Ubuntu 22.04 LTS or a later version that meets the glibc requirement, then run `fourier-grx setup_uv` to rebuild the environment |
+| The old OS must be kept | Install and run the wheels in an environment that matches the build baseline, such as an Ubuntu 22.04 container or a host with glibc ≥ 2.34 |
+| Compiling source locally | Install `build-essential` for the compiler and headers |
 
 ```bash
 sudo apt update && sudo apt install build-essential
 ```
 
+`build-essential` provides only the compiler toolchain; it does not upgrade glibc and does not fix this import error.
+
 System requirements:
 
 - Recommended: Ubuntu 22.04 LTS
-- Minimum: GLIBC 2.34 or later (the `fourier-grx` environment script checks this version and asks for Ubuntu 22.04 or later)
+- Minimum: glibc 2.34 (the `fourier-grx` environment script checks this version and requires Ubuntu 22.04 or later)
+- Official support for other distributions and unverified versions: to be confirmed
+
+## Related Links
+
+- [User API Examples](/fourier-grx-M4/docs/en/examples/user): how to run them and expected output
+- [Communication Interface](/fourier-grx-M4/docs/en/reference/communication): communication fields, ports, and network recommendations
+- [Network Configuration](/fourier-grx-M4/docs/en/faq/network): static IP and wired/wireless network switching
+- [Development Environment Setup](/fourier-grx-M4/docs/en/examples#development-environment-setup): `setup_uv` and wheel location
+- [Command-Line Tool](/fourier-grx-M4/docs/en/reference/command_line_tool): `list`, `start`, `background`, and `config`

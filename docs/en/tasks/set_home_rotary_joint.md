@@ -78,6 +78,4 @@ Unlike TID 4121, this task changes the actuator's stored absolute reference and 
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
-
-- Added in `fourier-grx` v4.1.19.
+Compatibility: TID 4103 has been available since `fourier-grx` v4.1.19; see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

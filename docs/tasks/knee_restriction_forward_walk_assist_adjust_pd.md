@@ -87,7 +87,7 @@ has_toc: true
 | 任务结束标志    | `task.flag_task_finish`              |
 | 运行比例      | `rehab.motion_ratio`                 |
 | 当前助力系数    | `rehab.assist_ratio`                 |
-| 步频          | `rehab.step_frequency`              |
+| 步频（步/分钟） | `rehab.step_frequency`              |
 | 参考轨迹位置    | `rehab.reference_joint_position`     |
 | 参考轨迹速度    | `rehab.reference_joint_velocity`     |
 | 参考轨迹位置最大值 | `rehab.reference_joint_position_max` |
@@ -135,9 +135,4 @@ has_toc: true
 
 > 临床建议仅供专业人员参考，不替代医生/治疗师评估、产品说明书及医疗机构安全规范。
 
-## 更新日志
-
-- `fourier-grx` v4.2.6 版本新增该功能。
-- `fourier-grx` v4.4.46 版本新增步频上报接口 `rehab.step_frequency`（单位：步/分钟）。
-- `fourier-grx` v4.4.48 版本新增抬腿高度/双支撑期占比参数接口（基座高度由膝限位角度与腿长自动计算）。
-- `fourier-grx` v4.4.54 版本补传助力系数，`grx.virtual_panel_command_param_3` 自此恢复可调，与 TID 4116、TID 4306 一致。
+> 兼容性：TID 4303 自 `fourier-grx` v4.2.6 起提供；`rehab.step_frequency` 自 v4.4.46 起上报，抬腿高度 / 双支撑期占比接口自 v4.4.48 起提供，v4.4.54 起助力系数正常传入算法；版本历史见[更新日志](/fourier-grx-M4/docs/changelog)。

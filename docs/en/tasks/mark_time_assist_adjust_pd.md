@@ -114,8 +114,4 @@ Active participation therefore comes from more compliant error feedback, not rea
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
-
-- Added in `fourier-grx` v4.0.0.
-- `fourier-grx` v4.4.46 added the `rehab.step_frequency` reporting interface (unit: steps/min).
-- `fourier-grx` v4.4.48 added the base height parameter interface.
+> Compatibility: This task has been available since `fourier-grx` v4.0.0; the `rehab.step_frequency` and base-height interfaces have been available since v4.4.46 and v4.4.48; see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

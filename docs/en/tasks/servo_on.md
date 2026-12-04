@@ -63,6 +63,4 @@ This task is an **actuator control-mode state machine**, with no trajectory gene
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
-
-- Provided since early `fourier-grx` versions (already present in v2.0.5, the earliest release in this repository’s public history).
+Compatibility: available since `fourier-grx` v2.0.5 (the earliest release in this repository’s public history); see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

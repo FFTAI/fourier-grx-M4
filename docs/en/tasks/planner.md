@@ -12,85 +12,85 @@ nav_exclude: true
 * TOC
 {:toc}
 
-The Planner is an auxiliary task for trajectory-tracking tasks. It generates joint motion trajectory sequences for display on the host computer along with possible trajectory generation results. Planner tasks use a lightweight activation/deactivation path rather than the executing task's full motion activation flow, so the robot itself does not execute trajectory-tracking motion. Planner 4704 reuses executing task 4700's trajectory loading and playlist flow (see [Joint Trajectory Playback](/fourier-grx-M4/docs/en/tasks/trajectory_playback)) but likewise skips actuator enabling and robot joint writes on activation.
+The Planner is the preview variant of the trajectory-tracking tasks, intended for developers who tune gait parameters through the task interface and display reference trajectories on the host computer. It reuses the executing task's trajectory-generation model and reports reference trajectories, envelopes, and level echoes for parameter screening and display. Supported model: M4L (P1 / T1 / T2); control mode: Planner preview.
 
-> ⚠️ **Note**: before using the Planner, run Servo Off (TID=36) to make sure the device is de-energized, to avoid accidental injury.
->
-> A Planner task does not drive the joints, but it still generates the trajectory every control cycle and merges it into the joint position protection envelope exactly as the executing task does (widening only, never narrowing; restored on reset).
->
-> When a Planner task is deactivated, the step-frequency field (`rehab.step_frequency`) and the harmonic gait level echo fields (`rehab.gait_*`) reported to the host are cleared to zero.
+> ⚠️ **Note**: before using the Planner, run Servo Off (TID=36) to make sure the device is de-energized and supported, to avoid accidental injury.
 
 ## Task Info
 
-| Task | Task ID (TID) | Control |
-|---|---|---|
-| Passive Forward Walking | **4401** | Planner preview |
-| Passive Marching in Place | **4402** | Planner preview |
-| Assisted Forward Walking (PD Mode) | **4403** | Planner preview |
-| Assisted Marching in Place (PD Mode) | **4404** | Planner preview |
-| Assisted Forward Walking (dt Mode) | **4405** | Planner preview |
-| Assisted Marching in Place (dt Mode) | **4406** | Planner preview |
-| Passive Forward Walking – Harmonic Fitting | **4407** | Planner preview |
-| Assisted Forward Walking – Harmonic Fitting (PD Mode) | **4408** | Planner preview |
-| Assisted Forward Walking – Harmonic Fitting (dt Mode) | **4409** | Planner preview |
-| Passive Forward Walking – High-Lift | **4410** | Planner preview |
-| Assisted Forward Walking – High-Lift (PD Mode) | **4411** | Planner preview |
-| Assisted Forward Walking – High-Lift (dt Mode) | **4412** | Planner preview |
-| Passive Forward Walking (Knee Restriction) | **4501** | Planner preview |
-| Passive Marching in Place (Knee Restriction) | **4502** | Planner preview |
-| Assisted Forward Walking (Knee Restriction, PD Mode) | **4503** | Planner preview |
-| Assisted Marching in Place (Knee Restriction, PD Mode) | **4504** | Planner preview |
-| Assisted Forward Walking (Knee Restriction, dt Mode) | **4505** | Planner preview |
-| Assisted Marching in Place (Knee Restriction, dt Mode) | **4506** | Planner preview |
-| Passive Forward Walking – High-Lift (Knee Restriction) | **4507** | Planner preview |
-| Assisted Forward Walking – High-Lift (Knee Restriction, PD Mode) | **4508** | Planner preview |
-| Assisted Forward Walking – High-Lift (Knee Restriction, dt Mode) | **4509** | Planner preview |
-| Assisted Forward Walking – Harmonic Fitting (Knee Restriction, PD Mode) | **4510** | Planner preview |
-| Assisted Forward Walking – Harmonic Fitting (Knee Restriction, dt Mode) | **4511** | Planner preview |
-| Trajectory Playback (Playlist) | **4704** | Planner preview |
+The table lists every Planner TID, its executing counterpart, and the parameter page. Unless a dedicated field is noted, panel and input mappings match the executing task; defaults, ranges, and units are on the linked page.
 
-## Passive Forward Walking
+| Task | TID | Executing TID | Parameter page and dedicated fields |
+|---|---|---|---|
+| Passive Forward Walking | **4401** | 4129 | [Task parameters](/fourier-grx-M4/docs/en/tasks/forward_walk_passive) |
+| Passive Marching in Place | **4402** | 4130 | [Task parameters](/fourier-grx-M4/docs/en/tasks/mark_time_passive) |
+| Assisted Forward Walking (PD Mode) | **4403** | 4116 | [Task parameters](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_pd) |
+| Assisted Marching in Place (PD Mode) | **4404** | 4117 | [Task parameters](/fourier-grx-M4/docs/en/tasks/mark_time_assist_adjust_pd) |
+| Assisted Forward Walking (dt Mode) | **4405** | 4118 | [Task parameters](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_dt) |
+| Assisted Marching in Place (dt Mode) | **4406** | 4119 | [Task parameters](/fourier-grx-M4/docs/en/tasks/mark_time_assist_adjust_dt) |
+| Passive Forward Walking – Harmonic Fitting | **4407** | 4131 | [Task parameters](/fourier-grx-M4/docs/en/tasks/rotary_joint_forward_walk_harmonic); `param_1`–`param_3` (mapping identical to 4131); echoes `rehab.gait_*` |
+| Assisted Forward Walking – Harmonic Fitting (PD Mode) | **4408** | 4132 | [Task parameters](/fourier-grx-M4/docs/en/tasks/rotary_joint_forward_walk_harmonic_assist_adjust_pd); `param_4` assist ratio (PD tier calculation) |
+| Assisted Forward Walking – Harmonic Fitting (dt Mode) | **4409** | 4133 | [Task parameters](/fourier-grx-M4/docs/en/tasks/rotary_joint_forward_walk_harmonic_assist_adjust_dt); `param_4` assist ratio (playback progress); `switch_1` automatic assist (torque evaluation) |
+| Passive Forward Walking – High-Lift | **4410** | 4134 | [Task parameters](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift); `param_3` target ground clearance |
+| Assisted Forward Walking – High-Lift (PD Mode) | **4411** | 4136 | [Task parameters](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift_assist); `param_3` lift target; `param_4` assist ratio (PD tier calculation) |
+| Assisted Forward Walking – High-Lift (dt Mode) | **4412** | 4137 | [Task parameters](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift_assist_adjust_dt); `param_3` lift target; `param_4` playback speed; `switch_1` automatic assist (torque evaluation) |
+| Passive Forward Walking (Knee Restriction) | **4501** | 4301 | [Task parameters](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_passive) |
+| Passive Marching in Place (Knee Restriction) | **4502** | 4302 | [Task parameters](/fourier-grx-M4/docs/en/tasks/knee_restriction_mark_time_passive) |
+| Assisted Forward Walking (Knee Restriction, PD Mode) | **4503** | 4303 | [Task parameters](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_assist_adjust_pd) |
+| Assisted Marching in Place (Knee Restriction, PD Mode) | **4504** | 4304 | [Task parameters](/fourier-grx-M4/docs/en/tasks/knee_restriction_mark_time_assist_adjust_pd) |
+| Assisted Forward Walking (Knee Restriction, dt Mode) | **4505** | 4305 | [Task parameters](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_assist_adjust_dt) |
+| Assisted Marching in Place (Knee Restriction, dt Mode) | **4506** | 4306 | [Task parameters](/fourier-grx-M4/docs/en/tasks/knee_restriction_mark_time_assist_adjust_dt) |
+| Passive Forward Walking – High-Lift (Knee Restriction) | **4507** | 4307 | [Task parameters](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_high_lift); also reads user leg lengths and left/right knee restrictions; the larger value becomes the shared minimum knee angle |
+| Assisted Forward Walking – High-Lift (Knee Restriction, PD Mode) | **4508** | 4308 | [Task parameters](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_high_lift_assist_adjust_pd); `param_4` assist ratio (PD tier calculation) |
+| Assisted Forward Walking – High-Lift (Knee Restriction, dt Mode) | **4509** | 4309 | [Task parameters](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_high_lift_assist_adjust_dt); `param_4` playback speed; `switch_1` automatic assist (torque evaluation) |
+| Assisted Forward Walking – Harmonic Fitting (Knee Restriction, PD Mode) | **4510** | 4310 | [Task parameters](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_harmonic_assist_adjust_pd); `param_4` assist ratio (PD tier calculation); table knee limit + virtual-user extra limit |
+| Assisted Forward Walking – Harmonic Fitting (Knee Restriction, dt Mode) | **4511** | 4311 | [Task parameters](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_harmonic_assist_adjust_dt); `param_4` playback speed; `switch_1` automatic assist (torque evaluation); table knee limit + virtual-user extra limit |
+| Trajectory Playback (Playlist) | **4704** | 4700 | [Task parameters](/fourier-grx-M4/docs/en/tasks/trajectory_playback); `param_1` 0.1–2.0×; `param_2` transition 0.5–5.0 s; `virtual_panel_command_picker_1` selects the file |
 
-Task Parameters: refer to [Passive Forward Walking](/fourier-grx-M4/docs/en/tasks/forward_walk_passive)
+## Interface
 
-## Passive Marching in Place
+Planner tasks are activated by TID through a lightweight activation/deactivation path, not the executing task's full motion activation sequence. Activation does not enable actuators or write joint targets; it only advances the model and reports references. `rehab.reference_joint_position` / `rehab.reference_joint_velocity` are model output, not encoder measurements.
 
-Task Parameters: refer to [Passive Marching in Place](/fourier-grx-M4/docs/en/tasks/mark_time_passive)
+Each control cycle still generates the trajectory and merges it into the joint position protection envelope exactly as the executing task does (widening only, never narrowing; restored on deactivation). For gait Planners, deactivation clears `rehab.step_frequency` and `rehab.gait_*`; send the TID again to resume preview.
 
-## Assisted Forward Walking (PD Mode)
+### Gait Planner Reported Fields
 
-Task Parameters: refer to [Assisted Forward Walking (PD Mode)](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_pd)
+| Field | Meaning |
+|---|---|
+| `rehab.reference_joint_position`<br>`rehab.reference_joint_velocity` | Reference position / velocity for the current control cycle (rad, rad/s); the values advance with time. |
+| `rehab.reference_joint_position_max`<br>`rehab.reference_joint_position_min` | Per-joint trajectory extremes over the cyclic segment (start/end transitions excluded), in rad, URDF frame (hip flexion negative). **Order: [hip_L, knee_L, hip_R, knee_R]**; the legs are in opposite phase, so the union of both legs is the full hip range. |
+| `rehab.step_frequency` | Step frequency (steps/min). |
+| `rehab.gait_name` | Coefficient-table key for the current levels (e.g. `m4_5x4_land_3`); provenance is recorded in the entry's `source.table`; empty string after deactivation. 4407–4409 only. |
+| `rehab.gait_amplitude_level` | `param_1` hip amplitude level (1–4). 4407–4409 only. |
+| `rehab.gait_knee_restriction_deg` | `param_2` knee-extension restriction level (0 / 5 / 10 / 15°). 4407–4409; 4510–4511 echo the table level only, without the virtual-user extra limit. |
+| `rehab.gait_speed_level` | `param_3` cadence level (1–6). 4407–4409 only. |
+| `rehab.gait_stride_time_s` | Actual stride time (s), quantized to whole frames. 4407–4409 only. |
 
-## Assisted Marching in Place (PD Mode)
+### 4704 Reported Fields
 
-Task Parameters: refer to [Assisted Marching in Place (PD Mode)](/fourier-grx-M4/docs/en/tasks/mark_time_assist_adjust_pd)
+| Field | Meaning |
+|---|---|
+| `rehab.reference_joint_position`<br>`rehab.reference_joint_velocity` | Reference position / velocity for the current control cycle. |
+| `rehab.reference_joint_position_max`<br>`rehab.reference_joint_position_min` | Trajectory envelope, order [hip_L, knee_L, hip_R, knee_R]. |
+| `rehab.motion_ratio` | Motion progress, range [0, 1]. |
+| `robot_task_state_data.trajectory_playlist`<br>`trajectory_playlist_count`<br>`trajectory_playlist_revision`<br>`trajectory_requested_index`<br>`trajectory_active_index`<br>`trajectory_active_file`<br>`trajectory_playback_error` | Playlist and error state; see [Joint Trajectory Playback](/fourier-grx-M4/docs/en/tasks/trajectory_playback). |
 
-## Assisted Forward Walking (dt Mode)
+## Current Behavior and Limits
 
-Task Parameters: refer to [Assisted Forward Walking (dt Mode)](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_dt)
+The Planner reuses the executing model per task family; the table lists family differences only. Shared behavior is described above.
 
-## Assisted Marching in Place (dt Mode)
+| Family | TID | Trajectory source | Panel / input differences |
+|---|---|---|---|
+| Basic gait | 4401–4406 | Same DSP/VHIP generator as the executing task | Same as the executing task |
+| Harmonic fitting | 4407–4409 | Coefficient-table replay (4 × 4 curves × 6 cadence levels) | `param_1`–`param_3` (read every cycle); 4408 / 4409 add `param_4` assist ratio; 4409 adds `switch_1` automatic assist |
+| High-lift | 4410–4412 | DSP high-lift; `param_3` is the target ground clearance | 4411 adds `param_4` assist ratio; 4412 adds `param_4` playback speed and `switch_1` automatic assist |
+| Knee-restricted basic | 4501–4506 | Executing-task model + shared knee restriction | Larger of left/right restrictions; `param_6` inactive on forward-walking variants |
+| Knee-restricted high-lift | 4507–4509 | High-lift + shared knee restriction | 4507 also reads user leg lengths and left/right restrictions; 4508 `param_4` assist ratio; 4509 `param_4` playback speed and `switch_1` |
+| Knee-restricted harmonic | 4510–4511 | Coefficient table + table knee limit + virtual-user extra limit | `param_4` assist ratio (4510) or playback speed (4511); 4511 also uses `switch_1` |
 
-Task Parameters: refer to [Assisted Marching in Place (dt Mode)](/fourier-grx-M4/docs/en/tasks/mark_time_assist_adjust_dt)
+### Harmonic Fitting Levels and Envelopes
 
-## Passive Forward Walking – Harmonic Fitting
-
-Task Parameters: refer to [Passive Forward Walking – Harmonic Fitting](/fourier-grx-M4/docs/en/tasks/rotary_joint_forward_walk_harmonic)
-
-The three panel levels (`param_1` hip swing amplitude, `param_2` knee extension restriction, `param_3` step frequency) are identical to the executing task 4131 and are likewise applied every control cycle. On top of the reference trajectory, this Planner also echoes the levels, so the host can preview the joint envelopes of all 4 × 4 = 16 curves and the 6 rhythm levels before the patient starts moving:
-
-| Reported field | Meaning |
-| :--- | :--- |
-| `rehab.reference_joint_position_max`<br>`rehab.reference_joint_position_min` | Trajectory extremes per joint over the cyclic segment (start/end transitions excluded), in rad, URDF frame (hip flexion is negative).<br>**Order: [hip_L, knee_L, hip_R, knee_R]**, per joint; the two legs are in opposite phase, so take the union of both legs yourself to show the full hip range |
-| `rehab.reference_joint_position`<br>`rehab.reference_joint_velocity` | Reference position / velocity at the current tick (the Planner does not drive the joints, but this value still advances with time) |
-| `rehab.gait_name` | Coefficient-table key for the current panel levels (e.g. `m4_5x4_land_3`); original provenance is recorded in the entry's `source.table`; empty string after deactivation |
-| `rehab.gait_amplitude_level` | Current `param_1` value (1–4) |
-| `rehab.gait_knee_restriction_deg` | Current `param_2` value (0 / 5 / 10 / 15°) |
-| `rehab.gait_speed_level` | Current `param_3` value (1–6) |
-| `rehab.gait_stride_time_s` | Actual stride time in seconds, quantized to whole frames |
-| `rehab.step_frequency` | Step frequency (steps/min) |
-
-Hip and knee envelopes per level (union of both legs, degrees; each cell is "hip forward-swing peak … hip backward-swing peak", forward swing is negative):
+The harmonic-fitting Planner selects one of 4 × 4 = 16 curves with `param_1` (hip amplitude) × `param_2` (knee restriction); `param_3` changes timing only. The table lists hip and knee envelopes as the union of both legs (degrees; each cell is "hip forward-swing peak … hip backward-swing peak"; forward swing is negative):
 
 | Knee restriction | Amplitude 1 | Amplitude 2 | Amplitude 3 | Amplitude 4 | Knee swing peak |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -103,113 +103,41 @@ The knee **extension floor** equals the restriction level of that row (0 / 5 / 1
 
 > 📌 The hip forward-swing peak is capped at 30° (−30° in the URDF frame) in the source data tables: the larger the knee restriction, the further forward the whole hip curve sits, and at levels 3 and 4 the top of the curve is clipped flat, so **the angular range of the amplitude levels converges**. What remains distinguishable is the curve shape (swing timing and peak position). If the host needs the amplitude levels to be visually obvious, pair them with knee restriction levels 1 or 2.
 
-## Assisted Forward Walking – Harmonic Fitting (PD Mode)
+### Trajectory Playback (4704)
 
-Task Parameters: refer to [Assisted Forward Walking – Harmonic Fitting (PD Mode)](/fourier-grx-M4/docs/en/tasks/rotary_joint_forward_walk_harmonic_assist_adjust_pd)
+4704 reuses 4700's trajectory directory, picker playlist, background loading, trajectory position/velocity and file validation, and pause/stop semantics; the difference from 4700 is that it does not run tracking-error aborts or task-level torque protection. See [Joint Trajectory Playback](/fourier-grx-M4/docs/en/tasks/trajectory_playback) for trajectory files, playlist fields, and switching behavior.
 
-The panel mapping is identical to executing task 4132: `param_1` hip swing amplitude, `param_2` knee extension restriction, `param_3` cadence level, and `param_4` assist ratio. The Planner evaluates the assist-dependent PD level and generates and reports the reference trajectory, but does not send PD or position targets to the robot.
+## Principle
 
-## Assisted Forward Walking – Harmonic Fitting (dt Mode)
+The Planner inherits each executing task's algorithm and cuts actuator output out of the task lifecycle: it runs only the control model's computation and reporting paths.
 
-Task Parameters: refer to [Assisted Forward Walking – Harmonic Fitting (dt Mode)](/fourier-grx-M4/docs/en/tasks/rotary_joint_forward_walk_harmonic_assist_adjust_dt)
+1. **Same model**: each Planner inherits its executing counterpart, so DSP/VHIP COM and foot generation, inverse kinematics, harmonic phase sampling, common knee restriction, PD interpolation, and dt playback clocks share the same code; there is no separate approximate preview formula.
+2. **Replacement activation**: activation initializes only input/output buffers, model parameters, and the position protection envelope, not the executing task's full motion activation sequence. `_function_meta()` still advances the algorithm state machine every control cycle, so references advance with time and automatic dt assist evaluates current feedback.
+3. **Kept in the model**: computed `joint_target_position` and Kp/Kd remain in the task model and report buffers.
+4. **Preview metrics**: per-joint `max/min` values are computed over the cyclic segment, cadence from the generated period, and harmonic Planners additionally report gait keys and levels.
 
-The panel mapping is identical to executing task 4133: `param_1` hip swing amplitude, `param_2` knee extension restriction, `param_3` cadence level, and `param_4` assist ratio; `switch_1` enables automatic assist. The Planner adjusts reference-trajectory playback progress according to the assist ratio and also evaluates the torque-based automatic-assist logic when enabled, but does not send control targets to the robot.
+### Usage Boundaries
 
-## Passive Forward Walking – High-Lift
+Before treatment, therapists and engineers can preview joint ranges, cadence, and left/right trajectories to screen obviously unsuitable parameter combinations before unloaded, supervised execution tests.
 
-Task Parameters: refer to [Passive Forward Walking – High-Lift](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift). The panel mapping matches executing task 4134, with `param_3` setting the final actual ground-clearance target.
+The Planner validates only what reference a given input and model state produces; it cannot validate actual tracking error, actuator torque, patient tolerance, or external support, and a successful preview does not verify foot clearance, dynamic balance, strap fit, or torque safety. First execution should still start with conservative parameters and external protection; reference extrema, cadence, and assist calculations must not be recorded as measured range of motion, walking ability, or treatment outcome. See the [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide) for training and supervision.
 
-## Assisted Forward Walking – High-Lift (PD Mode)
+4704 does not distinguish PD / PD_FF / assist modes; it previews only the file's reference trajectory and timing. To preview the assist-DT speed change, apply `param_1 × (0.5 + 0.5 × param_3)` on the host side.
 
-Task Parameters: refer to [Assisted Forward Walking – High-Lift (PD Mode)](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift_assist). Planner 4411 matches executing task 4136: `param_3` sets the lift target and `param_4` sets the assist ratio used to calculate the PD tier, but no PD or position targets are sent to the robot.
+## Failure and Exception Handling
 
-## Assisted Forward Walking – High-Lift (dt Mode)
+| Situation | System behavior | Recovery |
+|---|---|---|
+| Invalid or out-of-range panel parameter | Handled by the default, clamp, or hold-current rule on the corresponding parameter page | Correct the parameter and reactivate |
+| 4704 trajectory file missing, malformed, or rejected by validation | Reported through `trajectory_playback_error`; the current trajectory is retained and not retried automatically | Fix the file or reselect `picker_1` |
+| 4704 stopped, then continue or switch files | Stop is terminal for the current activation | Send the same TID again or re-enter the task |
 
-Task Parameters: refer to [Assisted Forward Walking – High-Lift (dt Mode)](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift_assist_adjust_dt). Planner 4412 matches executing task 4137: `param_4` and `switch_1` control reference playback and automatic-assist evaluation without sending control targets to the robot.
+## Related Tasks
 
-## Passive Forward Walking (Knee Restriction)
+- [Task Description](/fourier-grx-M4/docs/en/tasks): all TIDs, categories, and version compatibility.
+- [Joint Trajectory Playback](/fourier-grx-M4/docs/en/tasks/trajectory_playback): executing tasks 4700–4703 and 4704's trajectory files, playlist, and error semantics.
+- [Passive Forward Walking – Harmonic Fitting](/fourier-grx-M4/docs/en/tasks/rotary_joint_forward_walk_harmonic): executing task 4131 and the source of the 4 × 4 envelope data.
+- [Velocity & Position Protection](/fourier-grx-M4/docs/en/reference/protection): how the position protection envelope is merged and restored.
+- [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide): preview, first execution, and supervision workflow.
 
-Task Parameters: refer to [Passive Forward Walking (Knee Restriction)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_passive)
-
-## Passive Marching in Place (Knee Restriction)
-
-Task Parameters: refer to [Passive Marching in Place (Knee Restriction)](/fourier-grx-M4/docs/en/tasks/knee_restriction_mark_time_passive)
-
-## Assisted Forward Walking (Knee Restriction, PD Mode)
-
-Task Parameters: refer to [Assisted Forward Walking (Knee Restriction, PD Mode)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_assist_adjust_pd)
-
-## Assisted Marching in Place (Knee Restriction, PD Mode)
-
-Task Parameters: refer to [Assisted Marching in Place (Knee Restriction, PD Mode)](/fourier-grx-M4/docs/en/tasks/knee_restriction_mark_time_assist_adjust_pd)
-
-## Assisted Forward Walking (Knee Restriction, dt Mode)
-
-Task Parameters: refer to [Assisted Forward Walking (Knee Restriction, dt Mode)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_assist_adjust_dt)
-
-## Assisted Marching in Place (Knee Restriction, dt Mode)
-
-Task Parameters: refer to [Assisted Marching in Place (Knee Restriction, dt Mode)](/fourier-grx-M4/docs/en/tasks/knee_restriction_mark_time_assist_adjust_dt)
-
-## Passive Forward Walking – High-Lift (Knee Restriction)
-
-Task Parameters: refer to [Passive Forward Walking – High-Lift (Knee Restriction)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_high_lift). High-lift parameters match executing task 4307; user leg lengths and left/right knee restrictions are also read. The larger restriction becomes a shared minimum knee angle for both legs.
-
-## Assisted Forward Walking – High-Lift (Knee Restriction, PD Mode)
-
-Task Parameters: refer to [Assisted Forward Walking – High-Lift (Knee Restriction, PD Mode)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_high_lift_assist_adjust_pd). Planner 4508 matches executing task 4308, combining the shared knee restriction, high-lift target and `param_4` PD assist ratio without driving the joints.
-
-## Assisted Forward Walking – High-Lift (Knee Restriction, dt Mode)
-
-Task Parameters: refer to [Assisted Forward Walking – High-Lift (Knee Restriction, dt Mode)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_high_lift_assist_adjust_dt). Planner 4509 matches executing task 4309, combining the shared knee restriction, high-lift target, `param_4` playback speed and `switch_1` automatic assist without driving the joints.
-
-## Assisted Forward Walking – Harmonic Fitting (Knee Restriction, PD Mode)
-
-Task Parameters: refer to [Assisted Forward Walking – Harmonic Fitting (Knee Restriction, PD Mode)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_harmonic_assist_adjust_pd). Planner 4510 matches executing task 4310, combining the table restriction, additional virtual-user restriction and `param_4` PD assist ratio without driving the joints.
-
-## Assisted Forward Walking – Harmonic Fitting (Knee Restriction, dt Mode)
-
-Task Parameters: refer to [Assisted Forward Walking – Harmonic Fitting (Knee Restriction, dt Mode)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_harmonic_assist_adjust_dt). Planner 4511 matches executing task 4311, combining the table restriction, additional virtual-user restriction, `param_4` playback speed and `switch_1` automatic assist without driving the joints.
-
-## Trajectory Playback (Playlist)
-
-Task Parameters: refer to [M4L Joint Trajectory Playback](/fourier-grx-M4/docs/en/examples/gait_editor)
-
-Planner 4704 reuses executing task 4700's trajectory directory, picker playlist, background loading, and file validation. `param_1` controls playback speed (0.1–2.0×) and `param_2` controls the transition from the current pose into the trajectory start (0.5–5.0 s); changing `virtual_panel_command_picker_1` at runtime loads and switches to the selected file exactly like the executing task. Playlist state is still reported through `robot_task_state_data` as `trajectory_playlist`, `trajectory_playlist_count`, `trajectory_playlist_revision`, `trajectory_requested_index`, `trajectory_active_index`, `trajectory_active_file`, and `trajectory_playback_error`.
-
-The Planner only advances the model and reports `rehab.reference_joint_position/velocity`, `rehab.reference_joint_position_max/min`, and `rehab.motion_ratio`. It does not enable actuators, write joint targets, run tracking-error aborts, or apply task-level torque protection. Trajectory position/velocity/file validation, protection-envelope widening, and pause/stop semantics match 4700; after stop, re-send the same TID or re-enter the task to resume or switch files.
-
-4704 does not distinguish PD/PD_FF/assist modes; it previews only the file's reference trajectory and playback timing. To preview the assist-DT speed change, apply `param_1 × (0.5 + 0.5 × param_3)` on the host side.
-
-## Principle Explanation
-
-### Algorithm Operation
-
-The Planner inherits each executing task's algorithm while cutting actuator output out of the task lifecycle: **run only the control model's computation and reporting paths**.
-
-1. **Same model**: each Planner inherits its executing counterpart, so DSP/VHIP COM and foot generation, IK, harmonic phase sampling, common knee restriction, PD interpolation, and dt playback clocks use the same code rather than a separate approximate preview.
-2. **Replacement activation**: activation initializes buffers, model parameters, and the position-protection envelope without running the full motion activation sequence. `_function_meta()` still advances the algorithm every control cycle, so references advance in time and automatic dt assist evaluates current feedback.
-3. **No robot write**: computed `joint_target_position` and Kp/Kd remain in model/report buffers instead of being written to robot joints. `rehab.reference_joint_position/velocity` is model output, not encoder measurement, and the Planner itself does not make patient or device follow it.
-4. **Preview metrics**: per-joint `max/min` values cover the cyclic segment, cadence comes from the generated period, and harmonic tasks additionally report keys and levels. Deactivation clears reports and resets the protection envelope.
-
-It answers “what reference would these inputs and model state produce?” It cannot validate actual tracking error, actuator torque, patient tolerance, or adequacy of external support.
-
-### Rehabilitation and Clinical Use
-
-- Before treatment, clinical and engineering staff can preview joint ranges, cadence, and left/right trajectories to screen obviously unsuitable parameter combinations before unloaded and supervised execution tests.
-- Disable the actuators as required and retain device support. No Planner torque output does not make the whole preparation workflow risk-free; subsequent enabling and trajectory entry require separate assessment.
-- A successful preview does not establish patient tolerance or verify actual foot clearance, dynamic balance, strap fitting, or torque safety. First execution still needs conservative parameters and external protection.
-- Do not record Planner reference extrema, cadence, or assist calculations as the patient's measured range, walking ability, or treatment outcome.
-
-> These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
-
-## Update Log
-
-- Planner tasks (TID 4401–4406) added in `fourier-grx` v4.3.0.
-- Since `fourier-grx` v4.4.47, planner tasks clear the reported step-frequency field on exit.
-- `fourier-grx` v4.4.57 internal blaze build (previously available through the v4.4.55 – v4.4.57 prerelease builds; on P1 use v4.4.57 or later): added the Passive Forward Walking – Harmonic Fitting planner (TID 4407), and extended the planner deactivation clear to cover all harmonic gait level echo fields.
-- `fourier-grx` v4.4.81 internal build: added harmonic-fitting assisted forward-walk planners for PD and dt adjustment (TID 4408 / 4409), with panel mappings identical to executing tasks 4132 / 4133.
-- `fourier-grx` v4.4.89 internal build: added normal and knee-restricted high-lift Planners (TID 4410 / 4507), with panel and user-input mappings matching executing tasks 4134 / 4307.
-- `fourier-grx` v4.4.90: added high-lift PD / dt assist Planners 4411 / 4412 and knee-restricted counterparts 4508 / 4509, covering the inputs and algorithms of executing tasks 4136 / 4137 / 4308 / 4309.
-- `fourier-grx` v4.4.90: added harmonic knee-restricted PD / dt assist Planners 4510 / 4511, covering the table restriction, additional virtual-user restriction and assist inputs of executing tasks 4310 / 4311.
-- `fourier-grx` `m4-lfs` branch: added trajectory playback Planner 4704, reusing executing task 4700's trajectory directory, playlist, and file validation while reporting only the reference trajectory and envelope without driving the joints.
+> Compatibility: this page describes `fourier-grx` v4.4.96 and later; 4401–4406 available since v4.3.0, 4407 since v4.4.57, 4408 / 4409 since v4.4.81, 4410 / 4507 since v4.4.89, 4411 / 4412 / 4508–4511 since v4.4.90, and 4704 since v4.4.96; deactivation clears `rehab.step_frequency` since v4.4.47 and `rehab.gait_*` since v4.4.57. See the [Changelog](/fourier-grx-M4/docs/en/changelog) for version history.

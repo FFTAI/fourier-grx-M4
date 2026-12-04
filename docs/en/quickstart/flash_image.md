@@ -20,15 +20,6 @@ nav_exclude: true
 >
 > The control board ships with a pre-installed system image. **Under normal circumstances, re-flashing is not required.** Only perform the steps on this page if the system is corrupted or you need to switch to a different image version.
 
-## Video Tutorial
-
-The following video tutorial demonstrates the complete Ubuntu system flashing process.
-
-<video controls style="width: 360px; max-width: 100%;">
-  <source src="/fourier-grx-M4/assets/videos/video_install_ubuntu.mp4" type="video/mp4">
-  Your browser does not support the HTML5 video tag.
-</video>
-
 ## Obtaining and Installing the Tools
 
 Flashing an image to the board's eMMC requires the following tools installed on a **Windows PC**:

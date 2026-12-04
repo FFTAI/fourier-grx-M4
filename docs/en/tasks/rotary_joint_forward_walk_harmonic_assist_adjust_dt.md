@@ -107,7 +107,4 @@ This task changes the **phase timeline's playback speed**, not the harmonic curv
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Changelog
-
-- `fourier-grx` v4.4.79: task added (TID 4133). Gait source and the three panel levels are identical to 4131; dt-assist semantics are identical to 4118 (assist ratio → play_speed ∈ [0.5, 1.0], automatic assist mode supported, PD fixed at the medium tier).
-- `fourier-grx` `m4-lfs` branch: the auto-assist step is now normalised by the control period (+1.0/s / -0.5/s), equivalent to +0.02/-0.01 per cycle at 50 Hz, for consistent behaviour across control frequencies.
+> Compatibility: 4133 has been available since `fourier-grx` v4.4.79, and this page describes the current default behavior; earlier builds used fixed per-cycle increments for automatic assist. See the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

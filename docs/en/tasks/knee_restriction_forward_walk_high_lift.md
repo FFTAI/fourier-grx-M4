@@ -78,6 +78,4 @@ The knee limit applies to the algorithmic reference, not independent mechanical 
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
-
-- `fourier-grx` v4.4.89: adds knee-restricted executing task 4307, reusing the 4134 high-lift trajectory with a shared knee-angle floor; the floor is re-applied after high-lift IK, base smoothing and Gaussian smoothing. Planner 4507 generates and reports references without driving the joints.
+> Compatibility: 4307 and its Planner 4507 are available from `fourier-grx` v4.4.89; see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

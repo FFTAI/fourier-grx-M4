@@ -11,7 +11,7 @@ has_toc: true
 * TOC
 {:toc}
 
-本文档提供了丰富的示例代码，帮助您快速掌握 Fourier-GRX-M4 SDK 的使用方法。
+本页说明示例代码的来源、运行环境与入口。
 
 示例代码来自两个位置：
 
@@ -24,7 +24,7 @@ has_toc: true
 
 - [User 接口示例](/fourier-grx-M4/docs/examples/user)：适用于高层应用开发，可在机器人主控电脑或同一局域网内的其他电脑上运行。
 - [Developer 接口示例](/fourier-grx-M4/docs/examples/developer)：适用于底层开发，需要在机器人主控电脑上运行。
-- [UDP 示例（纯 Python socket 实现）](/fourier-grx-M4/demo/udp/)：只用 Python 标准库与机器人通信，不需要安装 `fourier_grx` SDK，适合在不想搭建 SDK 环境的电脑上快速验证协议。
+- [UDP 示例（纯 Python socket 实现）](/fourier-grx-M4/docs/examples/user#udp-纯-socket-示例无-sdk-依赖)：只用 Python 标准库与机器人通信，不需要安装 `fourier_grx` SDK，适合在不想搭建 SDK 环境的电脑上快速验证协议。
 - [步态轨迹编辑器（离线）](/fourier-grx-M4/demo/gait-editor/)：在浏览器中拖动关节轨迹、预览步态动画，并按指定频率导出 CSV / JSON；不连接真机。
 - 如需查看接口字段和协议说明，请结合[参考指南](/fourier-grx-M4/docs/reference)一起阅读。
 
@@ -70,8 +70,3 @@ python -c "import fourier_grx"
 - 若需要 Python 3.10 环境，改用 `fourier-grx setup_uv_py310`，虚拟环境位置不变。
 - 若希望完全手动搭建环境，可在 `$HOME/fourier-grx/whl` 中找到 `fourier_core` / `fourier_grx` 的 whl 包，其余依赖按 `fourier-grx` 仓库的 `pyproject.toml` 安装。
 - 判断当前环境是否已就绪：`python -c "import fourier_grx"` 能成功导入即可运行本仓库的 SDK 示例；`demo/udp` 下的示例不需要该环境。
-
-运行具体的示例程序，请参考各个接口页面中的说明：
-
-- [User 接口示例](/fourier-grx-M4/docs/examples/user)（含 UDP 纯 socket 示例）
-- [Developer 接口示例](/fourier-grx-M4/docs/examples/developer)

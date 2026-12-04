@@ -12,62 +12,42 @@ nav_exclude: true
 * TOC
 {:toc}
 
+This page documents the parameters, interfaces, and runtime behavior of assisted forward walking (TID 4118) for developers sending task commands from a host or panel.
+
 ## Task Info
 
 | Task | Task ID (TID) | Control |
 |---|---|---|
 | Assisted Forward Walking (dt Mode) | **4118** | Assist (dt Mode) |
 
-Task Description:
+Applicable models: M4L (P1 / T1 / T2).
 
-- The robot uses the given parameters to generate a joint trajectory sequence for forward walking, and the actuators track that trajectory to achieve assisted forward walking.
-- When the "stop motion flag" is set to true, the robot will gradually stop rather than halt immediately.
-- Assist intensity is controlled by the assist ratio: a higher value speeds up trajectory playback (closer to a normal walking pace); a lower value slows playback down, giving the patient more time to follow the motion.
-- An automatic assist mode is available. When the "auto assist mode flag" is enabled, the robot automatically adjusts the assist ratio based on measured joint torques, with no manual setting required.
+The task generates joint reference trajectories for forward walking on a DSP gait from step length, walking speed, leg lengths, and related parameters; the actuators track them. The assist ratio scales trajectory playback speed and does not change PD stiffness or the trajectory's angular envelope.
 
-Task Parameters:
+## Task Parameters
 
 | Parameter | Type | Default | Range | Description |
-|-----------|------|---------|-------|-------------|
-| Upper leg length | `float` | 0.5 | [0.3, 0.6] | The robot's upper leg (thigh) length, in m. |
-| Lower leg length | `float` | 0.5 | [0.3, 0.6] | The robot's lower leg (shank) length, in m. |
-| Step length | `float` | 0.5 | [0.2, 0.8] | The length of each step, in m. |
-| Walking speed | `float` | 0.5 | [0.1, 1.2] | The target forward speed, in m/s. Single-step duration = step length ÷ walking speed (e.g., with step length 0.5 m and speed 0.5 m/s, each step takes approximately 1.0 s). |
-| Assist ratio | `float` | 0.0 | [0.0, 1.0] | Scaling factor for trajectory playback speed, in the range [0.0, 1.0]. A higher value plays the trajectory faster (closer to normal walking pace); a lower value plays it slower, giving the patient more time to follow the motion. |
-| Auto assist mode flag | `bool` | false | (true, false) | Whether to enable automatic assist mode. When enabled, the algorithm decides every control cycle, whose duration is set by the model's `control_period`: during the swing phase, if the measured hip joint torque exceeds “gravity-compensated torque + 2.0 Nm” the assist ratio increases at +1.0/s, and if it falls below the gravity-compensated torque it decreases at -0.5/s; at 50 Hz this is equivalent to +0.02/-0.01 per control cycle, and both hips can each contribute a step in the same cycle. No manual setting is required. The assist ratio is always clamped to [0.0, 1.0]. While auto mode is on, `param_3` no longer applies. |
-| Base height (pelvis height) | `float` | None | [0.6, 1.2] | The height of the base (pelvis) above the ground while walking, in m. When ≤ 0 or not sent, it is automatically set to the sum of the thigh and shank lengths. Values outside the range are clipped. Takes effect at the next start of walking (trajectory regeneration); changes made while walking do not affect the trajectory currently being executed. |
-| Step lift height | `float` | 0.1 | [0.05, 0.2] | The maximum lift height of the swing foot, in m. When ≤ 0 or not sent, the default value is used. Values outside the range are clipped. Takes effect at the next start of walking (trajectory regeneration); changes made while walking do not affect the trajectory currently being executed. |
-| Double-support ratio | `float` | 0.2 | [0.0, 0.3] | The proportion of the double-support phase within a single step cycle. Valid range [0.0, 0.3]: an explicit 0.0 produces a trajectory with zero double support (single support only); values above 0.3 are clipped to 0.3; negative values (including -1) restore the default 0.2; if the field has never been sent since controller startup, the default 0.2 also applies; omitting it afterwards does not reset an already-latched value. **This task uses the DSP gait generator, and this parameter participates in trajectory generation**. Takes effect at the next start of walking (trajectory regeneration); changes made while walking do not affect the trajectory currently being executed. |
-| Start motion flag | `bool` | false | (true, false) | Whether to start motion. true = start; false = do not start (has no effect if motion is already running). |
-| Stop motion flag | `bool` | false | (true, false) | Whether to stop motion. true = stop; false = continue walking. |
+|---|---|---|---|---|
+| Upper leg length | `float` | 0.5 | [0.3, 0.6] | Thigh length, in m. Left and right inputs are averaged before use. |
+| Lower leg length | `float` | 0.5 | [0.3, 0.6] | Shank length, in m. Left and right inputs are averaged before use. |
+| Step length | `float` | 0.5 | [0.2, 0.8] | Length of each step, in m. |
+| Walking speed | `float` | 0.5 | [0.1, 1.2] | Target forward speed, in m/s. Single-step duration = step length ÷ walking speed; for example, 0.5 m and 0.5 m/s give about 1.0 s. |
+| Assist ratio | `float` | 0.0 | [0.0, 1.0] | Scales trajectory playback speed. See [Assist Ratio and Playback Speed](#assist-ratio-and-playback-speed) for the mapping and values. |
+| Auto assist mode flag | `bool` | false | (true, false) | Enables automatic assist. The algorithm adjusts the assist ratio from measured hip torque; see [Automatic Assist Decision](#automatic-assist-decision). While enabled, `param_3` has no effect. |
+| Base height (pelvis height) | `float` | None | [0.6, 1.2] | Height of the base (pelvis) above the ground while walking, in m. When ≤ 0 or not sent, the sum of thigh and shank lengths (left/right averages) is used; out-of-range values are clipped. Takes effect at the next start; changes while walking do not affect the current trajectory. |
+| Step lift height | `float` | 0.1 | [0.05, 0.2] | Maximum lift height of the swing foot, in m. When ≤ 0 or not sent, the default 0.1 is used; out-of-range values are clipped. Takes effect at the next start; changes while walking do not affect the current trajectory. |
+| Double-support ratio | `float` | 0.2 | [0.0, 0.3] | Proportion of the double-support phase in one step cycle. 0.0 generates a zero-double-support (single-support-only) trajectory; values above 0.3 are clipped to 0.3; negative values (including -1) restore 0.2; if never received since controller startup, 0.2 applies, and later omission does not reset the latched value; NaN and ±Inf also restore 0.2. This task uses the DSP gait generator, so the parameter affects trajectory generation. Takes effect at the next start; changes while walking do not affect the current trajectory. |
+| Start motion flag | `bool` | false | (true, false) | true starts motion; false does not start and has no effect while walking. |
+| Stop motion flag | `bool` | false | (true, false) | true stops motion; false continues walking. |
 
-> **Assist Ratio Explained**:
->
-> The assist ratio controls pacing by adjusting the trajectory playback speed (play\_speed). The formula is:
->
-> - An unsent virtual-panel value defaults to 0.0. Only an actual `None` input, when neither panel nor joystick supplies a value, falls back to 1.0.
-> - **play\_speed** = 0.5 + assist ratio × 0.5, so play\_speed ∈ [0.5, 1.0]
-> - Trajectory time advance per control cycle: Δt_motion = `control_period` × play\_speed
->
-> | Assist Ratio | play\_speed | Effect |
-> |--------------|-------------|--------|
-> | 0.0 | 0.5 | Trajectory plays at 50% speed; each step takes twice the normal time — suitable for patients with weaker motor ability |
-> | 0.5 | 0.75 | Trajectory plays at 75% speed; moderate step frequency |
-> | 1.0 | 1.0 | Trajectory plays at normal speed — suitable for patients with near-normal motor ability |
-
-> Recommendation:
-> - A step length between 0.5× and 1.0× the walking speed tends to produce good walking results. For example, at a walking speed of 0.5 m/s, a step length of 0.25 m to 0.5 m is recommended.
-
-## Module Info
-
-This task has no independent module commands and does not support per-joint control via the module interface.
+> Recommendation: use a step length between 0.5× and 1.0× the walking speed. For example, at 0.5 m/s, a step length of 0.25–0.5 m is recommended.
 
 ## Interface Info
 
-Status interface:
+### Status Interface
 
 | Parameter | Interface Mapping |
-|-----------|------------------|
+|---|---|
 | Task start flag | `task.flag_task_start` |
 | Task finish flag | `task.flag_task_finish` |
 | Motion ratio | `rehab.motion_ratio` |
@@ -78,15 +58,14 @@ Status interface:
 | Reference trajectory position max | `rehab.reference_joint_position_max` |
 | Reference trajectory position min | `rehab.reference_joint_position_min` |
 
-> Note: Since v4.4.32, `reference_joint_position_max`/`reference_joint_position_min` only report the joint angle range during the steady-state phase of "cyclic walking/marking time", excluding transient extrema during the start-up and finishing transition phases.
+`rehab.assist_ratio` is the currently effective value: in manual mode it is the clamped command, and in automatic mode it is the value adjusted by the algorithm. It is not a measure of patient active effort.
 
-Command interface:
+`reference_joint_position_max` / `reference_joint_position_min` cover only the steady-state joint range in the loop segment; transient extrema during the start and finishing transitions are excluded.
 
-- The upper leg length accepts a single value in the algorithm, so the average of the left and right values is used. Two values are passed, but only their mean is applied.
-- The lower leg length accepts a single value in the algorithm, so the average of the left and right values is used. Two values are passed, but only their mean is applied.
+### Command Interface
 
 | Parameter | Interface Mapping |
-|-----------|------------------|
+|---|---|
 | Upper leg length | `grx.virtual_user_upper_leg_length_left`, `grx.virtual_user_upper_leg_length_right`, averaged |
 | Lower leg length | `grx.virtual_user_lower_leg_length_left`, `grx.virtual_user_lower_leg_length_right`, averaged |
 | Step length | `grx.virtual_panel_command_param_1` |
@@ -99,36 +78,84 @@ Command interface:
 | Start motion flag | `grx.virtual_panel_command_start` |
 | Stop motion flag | `grx.virtual_panel_command_stop` |
 
+This task has no independent module commands and does not support per-joint control through the module interface.
+
+## Current Behavior and Limits
+
+- The trajectory is regenerated at each start from the current parameters; changes to base height, step lift height, or double-support ratio while walking do not take effect until the next start.
+- PD uses the medium tier throughout, with load detection and automatic stiffness ramping disabled. Current values are P1 kp `[350×4]` / kd `[25×4]` and T1/T2 kp `[500×4]` / kd `[30×4]`; see [Training Parameter Differences by Model](/fourier-grx-M4/docs/en/hardware/task_parameters).
+- Setting the stop flag to true stops the robot gradually; it is not an immediate stop. For an immediate exit from walking, use the emergency stop or [servo off](/fourier-grx-M4/docs/en/tasks/servo_off) (TID 36).
+- The keyboard default walking speed is 0.5 m/s; panel and host settings take precedence.
+
+### Assist Ratio and Playback Speed
+
+The assist ratio `r` changes only the time advance of the reference trajectory.
+
+- When the panel has not sent the value, the default is 0.0; only when neither panel nor joystick supplies an input and the algorithm receives `None` does it fall back to 1.0.
+- `play_speed = 0.5 + 0.5r`, in the range [0.5, 1.0].
+- Trajectory time advance per control cycle is `Δt_motion = control_period × play_speed`; the actual gait period is approximately `T_actual = T_base / play_speed`.
+
+| Assist Ratio | play_speed | Effect |
+|---|---|---|
+| 0.0 | 0.5 | Trajectory plays at 50% speed; each step takes twice the normal time, suitable for patients with weaker motor ability |
+| 0.5 | 0.75 | Trajectory plays at 75% speed; moderate step frequency |
+| 1.0 | 1.0 | Trajectory plays at normal speed; suitable for patients with near-normal motor ability |
+
+### Automatic Assist Decision
+
+When automatic assist is enabled, the algorithm updates `r` every control cycle only for the qualifying swing side in the loop segment:
+
+| Decision | Assist ratio change |
+|---|---|
+| Gate satisfied (that side is swinging, `G > 0`, and hip reference velocity is negative) and `τ_hip > G + 2.0 Nm` | `r += 1.0/s` |
+| Gate satisfied and `τ_hip < G` | `r -= 0.5/s` |
+| Otherwise (gate not satisfied, or `G ≤ τ_hip ≤ G + 2.0 Nm`) | No change |
+
+`τ_hip` is the measured hip torque for that side; `G` is the gravity-compensation torque for that side, computed by Pinocchio from the current joint posture, so the trigger threshold varies with posture.
+
+- At 50 Hz this is equivalent to +0.02 / -0.01 per control cycle; rates are normalized by time and are consistent across control frequencies.
+- If both hips satisfy the conditions in the same cycle, each contributes one step.
+- `r` is always clamped to [0.0, 1.0].
+
+### Rehabilitation Guidance
+
+- This mode supports rhythm-matching practice; more assist here means faster playback, not greater assistive torque. Reduce the ratio when the patient needs more response time and increase it gradually as tolerated.
+- Measured torque includes both patient and device contributions and cannot distinguish voluntary effort, spasticity, contact, or device load. Start automatic mode at low speed and for short periods with continuous observation; leave automatic mode on unexpected acceleration or rhythm fluctuations.
+- Set step length, walking speed, and step lift height for the patient's range and tolerance. Automatic adjustment is neither balance control nor a safety function; assess actual gait, compensation, and fatigue as well. See the [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide) for the training workflow and stop criteria.
+
+> These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
+
+## Failure and Exception Handling
+
+| Situation | System behavior | Recovery |
+|---|---|---|
+| Abnormal automatic-assist rhythm (persistent acceleration, asymmetry, or oscillation) | The algorithm only applies torque gating and clamping; it provides no automatic exit for abnormal rhythm | Set `switch_1` to false and use `param_3` manually; stop the task if needed |
+| Base height, step lift height, or double-support ratio out of range or not sent | Base height ≤ 0 or unset uses the thigh + shank sum; step lift ≤ 0 or unset uses 0.1; other out-of-range values are clipped; a negative double-support ratio (including -1) restores 0.2 | Correct the value; it takes effect at the next start |
+| Host heartbeat or actuator communication loss, or emergency stop | The machine protection path takes over, independent of this task's stop flag | See [High-Damping Protection](/fourier-grx-M4/docs/en/tasks/emergency_stop_high_damping) and [Heartbeat and Disconnect Protection](/fourier-grx-M4/docs/en/reference/communication#heartbeat-and-disconnect-protection) |
+
+## Related Tasks
+
+- [Task Description](/fourier-grx-M4/docs/en/tasks): all task IDs, applicable models, and categories.
+- [Assisted Forward Walking (PD Mode)](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_pd): TID 4116; the assist ratio interpolates PD gains between buttery and soft.
+- [Assisted Forward Walking (Knee Restriction, dt Mode)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_assist_adjust_dt): TID 4305; adds the shared knee limit, and `param_6` has no effect.
+- [Assisted Forward Walking – High-Lift (dt Mode)](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift_assist_adjust_dt): TID 4137; adds swing-foot lift compensation.
+- [Assisted Forward Walking – Harmonic Fitting (dt Mode)](/fourier-grx-M4/docs/en/tasks/rotary_joint_forward_walk_harmonic_assist_adjust_dt): TID 4133; replays a stored gait curve.
+- [Assisted Marching in Place (dt Mode)](/fourier-grx-M4/docs/en/tasks/mark_time_assist_adjust_dt): TID 4119; in-place version.
+- [Gait Generation Algorithms](/fourier-grx-M4/docs/en/tasks/gait_generation_algorithms): DSP trajectory generation flow and parameters.
+- [Training Parameter Differences by Model](/fourier-grx-M4/docs/en/hardware/task_parameters): medium-tier values and model differences.
+- [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide): training workflow, supervision, and stop criteria.
+
 ## Principle Explanation
 
 ### Algorithm Operation
 
-This task adds **trajectory-time scaling feedback** to a DSP forward gait rather than providing assistance by reducing PD stiffness:
+This task adds trajectory-time scaling on top of a DSP forward gait; it does not provide assistance by reducing PD stiffness:
 
-1. **Fixed geometry**: step length, speed, leg lengths, and foot lift first produce the complete COM, foot, and joint-reference arrays through the usual single-support/double-support segmentation, inverted-pendulum, and inverse-kinematics calculations. Assist only reads these arrays and does not change their angular envelope.
-2. **Playback mapping**: `r` determines `v_play=0.5+0.5r`; motion time advances by `Δt_motion=Δt_control·v_play`, with index `floor(t_motion/Δt_control)`. Slowing playback holds each reference frame longer, approximately `T_actual=T_base/v_play`, rather than recomputing a slower gait.
-3. **Automatic mode**: during the loop, only a swinging leg with `G>0` and negative hip reference velocity is evaluated. `τ_hip>G+2.0 Nm` gives `r+=1.0·dt`; `τ_hip<G` gives `r−=0.5·dt` (at 50 Hz this is equivalent to +0.02/-0.01 per cycle), followed by `[0,1]` clipping. Pinocchio computes `G` from current posture, so the trigger threshold varies with posture. The asymmetric rates make acceleration and deceleration respond differently, and both hips can each contribute a step in the same cycle.
-4. **Control output**: positions retain outer smoothing and travel limits, tracked by medium-tier PD. Load detection and automatic stiffness ramping are disabled. Torque changes subsequent `v_play` only; it is never appended directly to actuator effort.
+1. **Fixed geometry**: step length, speed, leg lengths, and step lift height first generate the complete COM, foot, and hip/knee reference arrays through the same single-support/double-support segmentation, inverted-pendulum, and inverse-kinematics steps as the standard DSP gait. Assist only reads these arrays and does not regenerate the trajectory.
+2. **Time-scaled playback**: trajectory time advances by `play_speed`, and the index is `floor(t_motion / control_period)`. Slower playback holds each reference frame longer, rather than reducing joint velocities in the array and replanning.
+3. **Automatic mode**: the decision rule and rates are in [Automatic Assist Decision](#automatic-assist-decision); torque changes only the subsequent playback index and is never added directly to actuator effort.
+4. **Control output**: position targets retain first-order smoothing and travel limits and are tracked by fixed PD gains; assistance does not modify those gains.
 
-“More assist” therefore means faster reference playback and a shorter actual gait cycle, not higher Kp/Kd or a fixed percentage of assistive force.
+"More assist" therefore means faster reference playback and a shorter actual gait cycle, not higher Kp/Kd or a fixed percentage of assistive force.
 
-### Rehabilitation and Clinical Use
-
-- This mode can support rhythm-matching practice, but “more assist” here means faster playback, not greater assistive torque. Reduce the ratio when the patient needs more response time and increase gradually as tolerated.
-- Measured torque reflects the patient and device together and cannot independently distinguish voluntary effort, spasticity, contact, or device load. Introduce automatic mode slowly and briefly with continuous observation; leave automatic mode for unexpected acceleration or rhythm fluctuations.
-- Set step length, base speed, and foot lift for the patient's range and tolerance. Automatic adjustment is neither balance control nor a safety function. Assess actual gait, compensation, and fatigue as well.
-
-> These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
-
-## Update Log
-
-- Added in `fourier-grx` v4.0.0.
-- `fourier-grx` v4.4.24: Adjusted the auto assist mode increments from symmetric ±0.01 to +0.02 (increased when the user exerts effort) / -0.01 (decreased when the user's effort is insufficient), speeding up the assist response.
-- `fourier-grx` v4.4.46 added the `rehab.step_frequency` reporting interface (unit: steps/min).
-- `fourier-grx` v4.4.48 added the base height / step lift height / double-support ratio parameter interfaces.
-- `fourier-grx` v4.4.66 switches this task's PD gains from the hard tier to the medium tier for the whole task (T1/T2: kp `[400,500,400,500]` / kd `[30×4]`; M4LP1: kp `[350×4]` / kd `[30,25,30,25]`): in the human-led, robot-follows assist scenario the hard tier was too stiff and fought the user; the medium tier does not ramp with load detection.
-- `fourier-grx` v4.4.68 unifies the medium tier kp from `[400,500,400,500]` to `[500,500,500,500]` (kd unchanged at `[30,30,30,30]`), so the assist feel is slightly firmer than in v4.4.66. The M4LT2 control rate was also raised to 200 Hz (`control_period` 0.01 → 0.005); this task's timing parameters (debouncing, load-detection filter and PD ramp, gait smoothing filter) are defined in seconds, so their durations are unchanged once converted to cycle counts.
-- `fourier-grx` v4.4.70: ⚠️ the keyboard default walking speed doubles from 0.25 to 0.5 m/s (step duration halves at the same step length; the old 0.25 was below the gait generators' own 0.5 default and is now aligned). Panel and host settings still take precedence. This task keeps using the medium PD tier throughout, so the hard tier's rise to kp 1500 / kd 90 does not affect it; the inherited gait smoothing filter cutoff (2.5 → 8.0 Hz) and total delay compensation (0.06 → 0.03 s) do apply.
-- `fourier-grx` v4.4.71: **the v4.4.70 tuning is reverted** — the inherited gait smoothing filter cutoff returns to 2.5 Hz and the total delay compensation to 0.06 s. This task still uses the medium tier throughout (kp `[500×4]` / kd `[30×4]`), so the hard tier's rise and reversion never reached it. ⚠️ The keyboard walking default stays at 0.5 m/s (not reverted); panel and host settings take precedence.
-- `fourier-grx` v4.4.72 unifies M4LP1 medium-tier kd from `[30,25,30,25]` to `[25×4]` (hip damping 30 → 25, knees unchanged; kp remains `[350×4]`). This task uses that tier throughout and inherits the change; T1/T2 are unchanged.
-- `fourier-grx` `m4-lfs` branch: the auto-assist step is now normalised by the control period (+1.0/s / -0.5/s), equivalent to +0.02/-0.01 per cycle at 50 Hz, for consistent behaviour across control frequencies.
+> Compatibility: the task has been available since `fourier-grx` v4.0.0, and this page describes the default behavior of v4.4.97 and later; earlier versions differ in the automatic-assist rate (fixed per-cycle increments before v4.4.96), PD tier (medium from v4.4.66, with values settled over v4.4.68–v4.4.72), and default gait generator (VHIP before v4.4.86). See the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

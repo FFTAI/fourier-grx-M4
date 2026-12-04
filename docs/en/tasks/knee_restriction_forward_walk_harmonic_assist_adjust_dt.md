@@ -60,6 +60,4 @@ The additional floor clips the table-driven knee curve and can change its shape.
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 
-## Update Log
-
-- `fourier-grx` v4.4.90: adds harmonic knee-restricted dt assist task 4311 and Planner 4511, combining table and virtual-user restrictions.
+> Compatibility: this task (TID 4311 / Planner 4511) has been available since `fourier-grx` v4.4.90; see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

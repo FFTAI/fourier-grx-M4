@@ -11,7 +11,7 @@ has_toc: true
 * TOC
 {:toc}
 
-> 如果您遇到的问题未在此列出，请联系技术支持：[xin.chen@fftai.com](mailto:xin.chen@fftai.com)
+本页按主题汇总常见问题，并链接到对应的处理页面。
 
 ## 问题分类导航
 
@@ -28,14 +28,14 @@ has_toc: true
 
 ---
 
-## 💡 最佳实践
+## 常见场景参考
 
-| 场景 | 建议 |
-|------|------|
-| 开发环境 | 使用 Ubuntu 22.04，安装所有依赖，配置静态 IP |
-| 网络管理 | 开发时使用静态 IP；需要外网时临时切换，用完恢复 |
-| 故障排查 | 优先查看 `~/fourier-grx/log/` 下的运行日志 |
-| 校准流程 | 每次上电后按顺序执行直线关节 → 旋转关节校准 |
+| 场景 | 参考页面 |
+|------|----------|
+| 开发环境 | [开发环境问题](/fourier-grx-M4/docs/faq/dev_env)：推荐 Ubuntu 22.04 LTS，要求 glibc ≥ 2.34 |
+| 网络管理 | [网络连接与远程登录](/fourier-grx-M4/docs/usage/network_connection)：静态 IP 与 DHCP 切换、SSH 登录 |
+| 故障排查 | [程序运行日志](/fourier-grx-M4/docs/usage/run_log)：日志默认开启，位于 `~/fourier-grx/log/` |
+| 校准流程 | [关节零位校准](/fourier-grx-M4/docs/usage/calibrate)：上电先执行 4210，按需再执行 4120 |
 
 ---
 
