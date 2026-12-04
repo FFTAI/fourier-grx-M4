@@ -12,7 +12,8 @@
 {% assign docsgpt_script_url = docsgpt.script_url | default: "https://unpkg.com/docsgpt@0.13.0/dist/legacy/browser.js" %}
 {% assign docsgpt_avatar = docsgpt.avatar | default: "/assets/images/fourier-f-mark.png" | relative_url %}
 <div id="docsgpt-chatbot"></div>
-<script src="{{ docsgpt_script_url }}" defer></script>
+{% comment %}SRI：改动 script_url（含 _config.yaml 的 docsgpt.script_url）或升级 DocsGPT 版本时，必须按新文件实际字节重新计算并同步更新下面的 integrity 值，否则浏览器会拒绝加载脚本。{% endcomment %}
+<script src="{{ docsgpt_script_url }}" integrity="sha384-rymvRnAvfhG4evrUBeW6qQzis1m5efvpMO9iS1Lf2M+HjqPwDhPEqFBEvszxWSEf" crossorigin="anonymous" defer></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     if (typeof window.renderDocsGPTWidget !== "function") {
