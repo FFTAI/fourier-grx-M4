@@ -153,5 +153,5 @@ IO Board 通过以太网接收 UDP JSON 指令，默认端口 `2335`。每条 UD
 - 协议没有认证或加密，请只在受控的机器人内部网络使用。
 - `READ_INFO` 不包含固件版本，版本查询使用 `READ_ROOT`。
 - `START_OTA` 只启动 HTTP 服务，固件上传流程见 [OTA 升级](/fourier-grx-M4/docs/ioboard/ota)。
-- `host/ioboard.py` 中的继电器延时常量接口在 v1.0.0.4 固件中未实现，详见 [Python 上位机接口](/fourier-grx-M4/docs/ioboard/host_api)。
+- 上位机 Python 参考客户端中的继电器延时常量接口在 v1.0.0.4 固件中未实现，详见 [Python 上位机接口](/fourier-grx-M4/docs/ioboard/host_api)。
 - 电量百分比与 LED 数量的映射不是线性的电池 SOC，而是 v1.0.0.4 的显示归一化结果，详见 [电量显示与 LED](/fourier-grx-M4/docs/ioboard/battery_led)。

@@ -28,7 +28,7 @@ Applicable Models: **M4LT2**.
 
 This task has no configurable parameters.
 
-Gains are set in the algorithm layer: `kp = 0.001` (the source comment says it cannot be exactly 0 in fourier-grx) and `kd = 20` (default). A hardware engineer tunes `kd` in `fi_algorithm_m4l_rotary_joint_high_damping.py` against the actual joint inertia; it is a control gain, not a maximum damping torque or load capacity.
+Gains are set in the high-damping algorithm implementation: `kp = 0.001` (it cannot be exactly 0 in fourier-grx) and `kd = 20` (default). A hardware engineer tunes `kd` in that implementation against the actual joint inertia; it is a control gain, not a maximum damping torque or load capacity.
 
 ## Interface Info
 

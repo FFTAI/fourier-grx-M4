@@ -82,7 +82,7 @@ P1 / T1 / T2 均为每腿 4 关节、共 8 关节：2 个旋转关节（髋 pitc
 |---|---|---|
 | 枚举注释分组 | `60_20_120B`、`36_11_50` 在“谐波执行器”组 | `8029E` 在“行星执行器”组，`36_14_80Z` 在“谐波执行器”组 |
 
-> ⚠️ 分组仅来自 `fourier-core/src/fourier_core/predefine/actuator/fi_actuator_fi_fsa_type.py` 的注释。`fourier-core/src/fourier_core/tool/pd_conversion.py` 又把 P1 的 `60_20_120B` / `36_11_50` 放在“行星执行器 (v3)”标题下，并带有“实际电机参数待更新”的 TODO；两处来源矛盾，不能据此判定减速机形式、级数、减速比或选型动机。详见[执行器与传动](/fourier-grx-M4/docs/hardware/actuation)。
+> ⚠️ 分组仅来自执行器类型枚举注释。PD 增益换算表又把 P1 的 `60_20_120B` / `36_11_50` 放在“行星执行器 (v3)”标题下，并带有“实际电机参数待更新”的 TODO；两处来源矛盾，不能据此判定减速机形式、级数、减速比或选型动机。详见[执行器与传动](/fourier-grx-M4/docs/hardware/actuation)。
 
 “谐波步态”（harmonic gait）是步态族名称，不表示机型使用谐波减速机；谐波减速机是机械部件，其形式、减速比、精度和寿命以硬件规格书为准。
 
@@ -135,16 +135,6 @@ P1 / T1 / T2 均为每腿 4 关节、共 8 关节：2 个旋转关节（髋 pitc
 | 关节机械行程、限位、抱闸配置 | 待硬件规格书确认 | 软件关节范围不等同机械极限 |
 | 传动效率、背隙、精度、寿命 | 待硬件规格书确认 | 代码注释中的效率说明不是实测规格 |
 | 防护等级、工作温度、噪声、续航 | 待硬件规格书确认 | 以整机规格书和铭牌为准 |
-
-## 实现依据
-
-- 机型与关节：`src/fourier_grx/robot/m4l/fi_robot_m4l.py`、`fi_robot_m4l_p1.py`、`fi_robot_m4l_t2.py`、`fi_robot_m4l_param.py`。
-- 参数基线：`config/m4l/config_M4L_P1_release.yaml`、`config/m4l/config_M4L_T1_release.yaml`、`config/m4l/config_M4L_T2_release.yaml`；版本号见 `pyproject.toml`（`4.4.97`）。
-- FSA 分派与帧格式：`fourier-core/src/fourier_core/hardware/fi_hardware_import.py`、`fourier-core/src/fourier_core/hardware/fi/fsa/fi_fsa_protocol_fast.py`、`fourier-core/src/fourier_core/hardware/fi/fsa/fi_fsa_v3_0.py`。
-- 执行器常量与分组：`fourier-core/src/fourier_core/predefine/actuator/fi_actuator_fi_fsa_type.py`、`fourier-core/src/fourier_core/tool/pd_conversion.py`。
-- 控制模式分派：`fourier-core/src/fourier_core/actuator/fi_actuator_fi_fsa_group.py`、`fourier-core/src/fourier_core/actuator/fi_actuator_fi_fsa.py`。
-- 速度前馈：`src/fourier_grx/task/m4l/fi_task_m4l_rotary_joint_velocity_feedforward.py`、`fi_task_m4l_rotary_joint_pd_ff.py`、`fi_task_m4l_rotary_joint_position_ff.py`。
-- 保护超时、心跳与固件检查：见[电气与安全链路](/fourier-grx-M4/docs/hardware/electrical_safety)，固件查询位于 `src/fourier_grx/robot/robot_real/fi_robot_real.py`。
 
 ## 相关页面
 

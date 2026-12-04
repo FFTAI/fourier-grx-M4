@@ -207,12 +207,6 @@ q_knee = π − acos((L_thigh² + L_shank² − d²) / (2·L_thigh·L_shank))
 | 反馈控制 | 位置目标经一阶平滑与行程限幅后交给 PD；助力、负载与前馈的作用点见[限制与适用边界](#限制与适用边界)。 |
 | 安全与上报 | 力矩保护读取实测力矩，参考包络来自生成轨迹，跟踪误差为参考与实测之差；三者描述的对象不同。 |
 
-对应源码位于 `fourier-grx` 仓库的 `src/fourier_grx/algorithm/m4l/`：
-
-- `fi_algorithm_gait_generator_vhip.py`
-- `fi_algorithm_gait_generator_fhip.py`
-- `fi_algorithm_gait_generator_dsp.py`
-- `fi_algorithm_gait_generator_dsp_high_lift.py`
-- `fi_algorithm_gait_generator_harmonic.py`
+各方案由 SDK 的步态生成模块实现。
 
 > 兼容性：普通前向助力任务及其膝限版本自 `fourier-grx` v4.4.86 起默认使用 DSP，此前为 VHIP；版本历史见[更新日志](/fourier-grx-M4/docs/changelog)。

@@ -40,7 +40,7 @@ Battery pack
 |---|---|
 | Main controller | Wired Ethernet address `192.168.137.220`; runs the `fourier-grx` main program |
 | IOBoard | Static IP `192.168.137.131`, UDP port `2335`; battery sensing, button inputs, and the two relay states |
-| FSA actuators | 8 total: 4 rotary-joint and 4 prismatic-joint actuators; IPs are listed in `src/fourier_grx/robot/m4l/fi_robot_m4l.py` and `src/fourier_grx/robot/m4l/fi_robot_m4l_p1.py` |
+| FSA actuators | 8 total: 4 rotary-joint and 4 prismatic-joint actuators; IP addresses are listed in [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models#8-joint-layout) |
 | Battery sensing | IOBoard battery ADC SOC/display range is 27–37.7 V, with 27.5 V / 36.5 V as the empty/full references; this range is not a machine voltage rating |
 | Relays | Firmware names and reports them as `5V` / `38V`; the names are not a basis for voltage, current, or safety-level ratings |
 | Host | Writes `host_heartbeat_counter` through the `comm` topic; default timeout is 6 s |
@@ -63,7 +63,7 @@ The effect of the emergency button on 38 V depends on the firmware version:
 | v1.0.0.3 | Open by default; press the button or send a command to power on | Only reports `emergency_state`; does not cut 38 V directly |
 | v1.0.0.4 | Same as v1.0.0.3 | Same as v1.0.0.3 |
 
-- In the v1.0.0.4 firmware state machine the 5 V delay is fixed at 5000 ms; `READ_RELAY_5V_DURATION` / `WRITE_RELAY_5V_DURATION` are not implemented, so `setRelay5VDuration()` in `host/ioboard.py` is unavailable.
+- In the v1.0.0.4 firmware state machine the 5 V delay is fixed at 5000 ms; `READ_RELAY_5V_DURATION` / `WRITE_RELAY_5V_DURATION` are not implemented, so `setRelay5VDuration()` in the host reference client is unavailable.
 - The power button and `TURN_OFF_SYSTEM` are power controls, not a certified emergency-stop function.
 - The braking resistor is driven by IOBoard GPIO 5 with 5 kHz / 8-bit PWM. The default threshold is 50 V and the SDK limits the setting to 26–56 V; the threshold controls bus-energy dissipation, not a machine voltage or power rating.
 
@@ -138,21 +138,7 @@ The host writes `host_heartbeat_counter` through the Dynalink `comm` topic. Each
 
 After an emergency stop, support the patient and device first, check for pain, skin issues, joint position, and mechanical damage, then investigate the trigger. Do not resume gait training while the patient is still wearing the device, the cause is unknown, or communication faults remain unresolved.
 
-## Implementation Basis
-
-The facts come from the following source, configuration, and documentation (`fourier-grx` paths are relative to the `fourier-grx` repository; IO Board firmware paths are relative to the `fsn-sensor-ioboard` repository):
-
-- `config/m4l/config_M4L_P1_release.yaml`, `config_M4L_T1_release.yaml`, `config_M4L_T2_release.yaml`: expected `fi_ioboard` firmware versions and upload frequency.
-- `fourier-core/src/fourier_core/actuator/fi_actuator_fi_ioboard.py`: `check()` always succeeds and timeout retains stale values.
-- `fourier-core/src/fourier_core/hardware/fi/ioboard/fi_ioboard_v1_async_server.py`: timeout flag and forwarding of stale values.
-- `src/fourier_grx/robot/robot_base/fi_robot_base.py`: `flag_emergent_stop` / heartbeat timeout switch to `TASK_SERVO_OFF`.
-- `src/fourier_grx/robot/m4l/fi_robot_m4l.py`: IOBoard initialization, emergency-stop and battery state reads.
-- `src/fourier_grx/robot/m4l/fi_robot_m4l_t2.py`: M4LT2 override to the high-damping task.
-- `src/fourier_grx/task/m4l/fi_task_m4l_rotary_joint_high_damping.py`, `src/fourier_grx/algorithm/m4l/fi_algorithm_m4l_rotary_joint_high_damping.py`: high-damping joint scope, `kp` / `kd`, and target tracking.
-- `src/fourier_grx/comm/fi_dynalink_comm.py`: default 6.0 s heartbeat timeout and timing from the first heartbeat.
-- IO Board firmware v1.0.0.4 `fsn-sensor-ioboard/firmware/ioboard_v1004/ioboard_v1004.ino`: button, relay-state, and system-on state machine.
-
-Pending confirmation: the actuator's own communication-loss watchdog behavior; actual harnesses, relay drive circuits and loads, board differences, independent disconnect devices, per-unit IOBoard assembly and firmware versions; and which rail powers the main controller. Basis: device specification, hardware schematic, and on-robot checks.
+> ℹ️ The following remain to be confirmed: the actuator's own communication-loss watchdog behavior; actual harnesses, relay drive circuits and loads, board differences, independent disconnect devices, per-unit IOBoard assembly and firmware versions; and which rail powers the main controller. Confirm these against the device specification, hardware schematic, and on-robot checks.
 
 ## Related Pages
 

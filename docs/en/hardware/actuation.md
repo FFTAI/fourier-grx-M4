@@ -46,17 +46,19 @@ For the joint index, name, and URDF mapping, see [Joint Sequence](/fourier-grx-M
 
 The actuator type constants differ by model:
 
-| Model | `fi_fsa.version` | Rotary joints (0–3) | Prismatic joints (4–7) | Type source |
-|---|---|---|---|---|
-| M4LP1 | `v2_async` | `FSA_TYPE_60_20_120B` × 4 | `FSA_TYPE_36_11_50` × 4 | `fi_robot_m4l_p1.py` |
-| M4LT1 | `v2_async` | `FSA_TYPE_8029E` × 4 | `FSA_TYPE_36_14_80Z` × 4 | Inherited `_init_actuator()` from `fi_robot_m4l.py` |
-| M4LT2 | `v3_async` | `FSA_TYPE_8029E` × 4 | `FSA_TYPE_36_14_80Z` × 4 | Inherited `fi_robot_m4l.py`; parameter class states mechanical parameters match T1 |
+| Model | `fi_fsa.version` | Rotary joints (0–3) | Prismatic joints (4–7) |
+|---|---|---|---|
+| M4LP1 | `v2_async` | `FSA_TYPE_60_20_120B` × 4 | `FSA_TYPE_36_11_50` × 4 |
+| M4LT1 | `v2_async` | `FSA_TYPE_8029E` × 4 | `FSA_TYPE_36_14_80Z` × 4 |
+| M4LT2 | `v3_async` | `FSA_TYPE_8029E` × 4 | `FSA_TYPE_36_14_80Z` × 4 |
+
+P1 defines this type set in its own model parameters; T1 and T2 reuse the common M4L actuator initialization, and the T2 parameter class additionally states that its mechanical parameters match T1.
 
 `fi_fsa.version` is the protocol implementation selected by the SDK, not the actuator firmware version; T2 declares the FSA firmware separately in `expected_firmware_version`. Type constants only describe the type and protocol version issued by software; they are not evidence of reducer form, rated torque, or mechanical generation.
 
 ### Type Constant Groups and P1 Classification
 
-`ActuatorFIFSAType` is an `IntEnum` divided into groups by value range and comments:
+The actuator type enum is an `IntEnum` divided into groups by value range and comments:
 
 | Values | Comment group in the enum | Representative types |
 |---|---|---|
@@ -69,27 +71,27 @@ The actuator type constants differ by model:
 | 301–304 | Planetary actuator (v3) | `100_20_20E_B`, etc. |
 | 311 | Harmonic actuator (v3) | `601750Z` |
 
-The table lists enum definitions only; which types M4L actually uses, and whether `pd_conversion.py` covers every type, must be checked in the code. The v1/v2/v3 labels are grouping labels in the enum comments and are unrelated to `fi_fsa.version` protocol values or robot mechanical generations.
+The table lists enum definitions only; which types M4L actually uses, and whether the PD gain conversion table covers every type, must be checked in the implementation. The v1/v2/v3 labels are grouping labels in the enum comments and are unrelated to `fi_fsa.version` protocol values or robot mechanical generations.
 
 The two types used by P1 fall where the comments conflict:
 
-| Type | Comment in `fi_actuator_fi_fsa_type.py` | Section heading in `pd_conversion.py` | Conclusion |
+| Type | Comment in the type enum | Section heading in the PD gain conversion table | Conclusion |
 |---|---|---|---|
 | `FSA_TYPE_60_20_120B` (121) | Harmonic actuator (v1 -> v2) | Planetary actuator (v3), with `TODO: update with actual motor parameters` | Classification pending; cannot be called harmonic or planetary |
 | `FSA_TYPE_36_11_50` (122) | Harmonic actuator (v1 -> v2) | Planetary actuator (v3), with `TODO: update with actual motor parameters` | Classification pending; cannot be called harmonic or planetary |
 
-`pd_conversion.py` places the two P1 handler functions and dispatch branches under a `# Planetary actuator (v3)` heading, and the dispatch chain ends with an empty `# Harmonic actuator (v3)` subsection. At least one comment is stale or inaccurate, but the repository alone cannot show which one is current. This page therefore calls the P1 rotary/prismatic actuators "type 121/122" and does not label them harmonic or planetary.
+The PD gain conversion table places the two P1 handler functions and dispatch branches under a `# Planetary actuator (v3)` heading, and the dispatch chain ends with an empty `# Harmonic actuator (v3)` subsection. At least one comment is stale or inaccurate, but the repository alone cannot show which one is current. This page therefore calls the P1 rotary/prismatic actuators "type 121/122" and does not label them harmonic or planetary.
 
 ### Reduction Ratios and Conversion Factors
 
 "Reduction ratio" maps to several quantities in the code, each with a different purpose:
 
-| Name | Code location | Purpose | Usable for torque/thrust conversion? |
+| Name | Definition | Purpose | Usable for torque/thrust conversion? |
 |---|---|---|---|
-| `joint_reduction_ratio` | `fi_robot_m4l_param.py` | Nominal values: rotary `28.8`, prismatic `80.0` in the base class; no runtime reader in this repository | No |
-| `joint_kinematic_reduction_ratio` | Joint parameter passed to `fi_joint_base.py` | Unit conversion between actuator position/velocity and joint position/velocity | No, kinematic only |
-| `joint_kinetic_reduction_ratio` | Joint parameter passed to `fi_joint_base.py` | Conversion between actuator effort and joint effort; currently `1.0` for all M4L joints | Currently a pass-through, no conversion |
-| `reduction_ratio` in `pd_conversion` | `tool/pd_conversion.py` | Converts pseudo PD gains into actuator position/velocity-loop gains | No, gain tuning only |
+| `joint_reduction_ratio` | Model parameter definition (base class) | Nominal values: rotary `28.8`, prismatic `80.0` in the base class; no runtime reader in this repository | No |
+| `joint_kinematic_reduction_ratio` | Joint parameter definition, used by the joint control layer | Unit conversion between actuator position/velocity and joint position/velocity | No, kinematic only |
+| `joint_kinetic_reduction_ratio` | Joint parameter definition, used by the joint control layer | Conversion between actuator effort and joint effort; currently `1.0` for all M4L joints | Currently a pass-through, no conversion |
+| `reduction_ratio` (PD gain conversion) | PD gain conversion table | Converts pseudo PD gains into actuator position/velocity-loop gains | No, gain tuning only |
 
 `joint_kinematic_reduction_ratio` differs across the three models because the FSA position units differ:
 
@@ -98,11 +100,11 @@ The two types used by P1 fall where the comments conflict:
 
 These factors combine an angle-unit conversion with a screw lead. They are not the reducer ratio itself. `360 / 0.003 = 120000` has units of degrees per meter; it is not a 120000:1 reduction ratio.
 
-The `reduction_ratio` values in `pd_conversion.py` (`80` for `36_14_80Z`, `120` for `60_20_120B`, `50` for `36_11_50`) only participate in the pseudo-PD-to-position/velocity-gain formula. The P1 functions also carry a TODO saying actual motor parameters still need updating. `RobotM4LP1Param` does not override the base class `joint_reduction_ratio`, so the array remains `28.8` for rotary and `80.0` for prismatic; the Python source has no runtime reader for this field. Neither `28.8 / 80.0` nor `120 / 50` can serve as the actual P1 reduction ratio or a hardware specification.
+The `reduction_ratio` values in the PD gain conversion table (`80` for `36_14_80Z`, `120` for `60_20_120B`, `50` for `36_11_50`) only participate in the pseudo-PD-to-position/velocity-gain formula. The P1 functions also carry a TODO saying actual motor parameters still need updating. The P1 parameter class does not override the base class `joint_reduction_ratio`, so the array remains `28.8` for rotary and `80.0` for prismatic; the repository has no runtime reader for this field. Neither `28.8 / 80.0` nor `120 / 50` can serve as the actual P1 reduction ratio or a hardware specification.
 
 ### Prismatic Joints
 
-The P1 and T1 prismatic-joint parameter classes contain the same comment in `src/fourier_grx/robot/m4l/fi_robot_m4l_param.py`: the prismatic axis uses a harmonic actuator plus ball screw, with a very high ratio, very high friction, and a self-locking function, so the output force cannot be calculated accurately; the efficiency value is set only for convenient comparison, and the simulation-to-robot gap is large, so the code uses the actuator torque directly.
+The P1 and T1 prismatic-joint parameter classes contain the same comment: the prismatic axis uses a harmonic actuator plus ball screw, with a very high ratio, very high friction, and a self-locking function, so the output force cannot be calculated accurately; the efficiency value is set only for convenient comparison, and the simulation-to-robot gap is large, so the code uses the actuator torque directly.
 
 Prismatic-joint static thrust is often written as `F ≈ T × 2π / l × η`, where `T` is actuator output torque, `l` is screw lead, and `η` is combined transmission efficiency. The code comment gives a lead of `0.003 m` (3 mm), but the formula is commented out in the repository and is not used. It omits friction, preload, and efficiency losses in the reducer and screw; the difference between static and dynamic friction near self-locking; elastic deformation; the difference between the torque measurement point and the thrust application point; and temperature, lubrication, and wear effects. The result is only an estimate for an ideal rigid body with constant efficiency, not the joint's actual output force or rated thrust.
 
@@ -113,7 +115,7 @@ For all three M4L models, `joint_kinetic_reduction_ratio` is currently `1.0`, in
 - The parameter comment writes the unit as `Nm or N`, consistent with the absence of a torque-to-thrust conversion; the exact meaning is item 6 in the confirmation table.
 - T2's `2π / 0.003` only changes the kinematic unit conversion; it does not change the effort pass-through.
 
-The "harmonic actuator plus ball screw" wording is also affected by the classification conflict: the P1 `36_11_50` is placed in a planetary-actuator section in `pd_conversion.py`, while the T1/T2 `36_14_80Z` is called a harmonic actuator in both the enum and `pd_conversion.py`, still only in comments. What can be confirmed is that the comment says this and the code passes effort through; the reducer classification and actual transmission efficiency of the prismatic axis are items 1 and 5 in the confirmation table.
+The "harmonic actuator plus ball screw" wording is also affected by the classification conflict: the P1 `36_11_50` is placed in a planetary-actuator section in the PD gain conversion table, while the T1/T2 `36_14_80Z` is called a harmonic actuator in both the type enum and the PD gain conversion table, still only in comments. What can be confirmed is that the comment says this and the code passes effort through; the reducer classification and actual transmission efficiency of the prismatic axis are items 1 and 5 in the confirmation table.
 
 ### Protection Thresholds and Rated Torque
 
@@ -125,16 +127,16 @@ These three concepts have different definitions:
 | Peak torque | Higher short-duration output, usually limited by duration and thermal conditions; defined by the datasheet | Capability parameter |
 | Protection threshold | Software limit that triggers a safety stop when measured effort exceeds it | Safety-policy parameter |
 
-Values directly visible in the current source:
+Values directly visible in the current implementation:
 
 | Value | Source | Meaning | Usable as a specification? |
 |---|---|---|---|
 | `140.0` (rotary × 4) | `joint_protect_effort` | Over-effort protection threshold | No |
 | `18.0` (prismatic × 4) | `joint_protect_effort` | Over-effort protection threshold; unit comment is `Nm or N` | No |
-| `5.8 Nm` (36-14-80Z; T1 record, T2 stated mechanically identical) | T1 parameter-class docstring | Rated torque recorded in a code comment, also described as "approximately 5 Nm" | **Code comment, not a datasheet** |
-| `about 5 A`, `about 1 A`, `about 1 Nm` | Same T1 docstring | Current limit and no-load observations | Code comment, not a datasheet |
+| `5.8 Nm` (36-14-80Z; T1 record, T2 stated mechanically identical) | T1 parameter-class description | Rated torque recorded in a code comment, also described as "approximately 5 Nm" | **Code comment, not a datasheet** |
+| `about 5 A`, `about 1 A`, `about 1 Nm` | Same T1 description | Current limit and no-load observations | Code comment, not a datasheet |
 
-The `5.8 Nm` record appears only in the `RobotM4LT1Param` class docstring and corresponds to the `36-14-80Z` leg-length actuator. It gives no test conditions, continuous/peak definition, temperature rise, or life information, and does not state whether it applies to T2 or P1; the T2 "mechanically identical" statement is a code comment, and P1 uses a different type, so the value cannot be carried over.
+The `5.8 Nm` record appears only in the T1 parameter-class description and corresponds to the `36-14-80Z` leg-length actuator. It gives no test conditions, continuous/peak definition, temperature rise, or life information, and does not state whether it applies to T2 or P1; the T2 "mechanically identical" statement is a code comment, and P1 uses a different type, so the value cannot be carried over.
 
 The controller compares `abs(joint_group_measured_effort[i])` with `joint_protect_effort[i]` for each joint. If the value stays above the threshold for `joint_protection_debounce_period` (0.1 s), it sets the overload flag and switches to `TASK_SERVO_OFF`. This is a "trip after sustained exceedance" safety policy, not a measurement of rated or peak torque; none of the thresholds in the table can be used to infer robot or actuator capability parameters. Velocity and position protection are covered in [Velocity & Position Protection](/fourier-grx-M4/docs/en/reference/protection); the power, emergency-stop, and IO Board chain is covered in [Electrical and Safety Chain](/fourier-grx-M4/docs/en/hardware/electrical_safety) and [IO Board](/fourier-grx-M4/docs/en/ioboard).
 
@@ -164,10 +166,10 @@ At the task layer, `v_ff` is obtained by numerically differentiating the positio
 
 | # | Item | Current evidence and what is needed |
 |---|---|---|
-| 1 | Mechanical classification of P1 types 121/122 | The enum comment says harmonic actuator (v1 -> v2), while `pd_conversion.py` places them under "planetary actuator (v3)" with a TODO; the BOM, reducer model, and datasheet are needed to determine which is current |
-| 2 | Actual P1 reduction ratios | `28.8 / 80.0` is inherited from the base class and has no runtime reader; `120 / 50` are only gain-conversion factors in `pd_conversion.py`; mechanical drawings or a datasheet are needed |
+| 1 | Mechanical classification of P1 types 121/122 | The enum comment says harmonic actuator (v1 -> v2), while the PD gain conversion table places them under "planetary actuator (v3)" with a TODO; the BOM, reducer model, and datasheet are needed to determine which is current |
+| 2 | Actual P1 reduction ratios | `28.8 / 80.0` is inherited from the base class and has no runtime reader; `120 / 50` are only gain-conversion factors in the PD gain conversion table; mechanical drawings or a datasheet are needed |
 | 3 | Rated/peak torque and current | The repository has no record of continuous/peak torque, maximum speed, rated current, or test conditions for `8029E`, `36_14_80Z`, `60_20_120B`, or `36_11_50` |
-| 4 | Scope of the `5.8 Nm` comment | It appears only in the T1 `36-14-80Z` docstring; confirm whether T2 is identical and whether P1 `36_11_50` has a corresponding record |
+| 4 | Scope of the `5.8 Nm` comment | It appears only in the T1 `36-14-80Z` class description; confirm whether T2 is identical and whether P1 `36_11_50` has a corresponding record |
 | 5 | Prismatic-joint construction | The comment says "harmonic actuator + ball screw", and the 3 mm lead also comes only from the comment; reducer and screw efficiency, preload, self-locking condition, and holding force need a datasheet or measurement |
 | 6 | Units of prismatic-joint effort | Does the `18.0` in `joint_protect_effort` compare actuator torque (Nm) or linear thrust (N), and is the `joint_kinetic_reduction_ratio = 1.0` pass-through intentional? |
 | 7 | Reflected inertia and backlash | The repository has no motor inertia, reducer inertia, reflected inertia, backlash, or torsional stiffness for any joint; confirm whether the URDF can be an authoritative source |

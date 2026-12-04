@@ -39,7 +39,7 @@ has_toc: true
 |---|---|
 | 主控电脑 | 有线网口 `192.168.137.220`，运行 `fourier-grx` 主程序 |
 | IOBoard | 静态 IP `192.168.137.131`，UDP 端口 `2335`；负责电池采集、按键输入和两路继电器状态 |
-| FSA 执行器 | 共 8 个：4 个旋转关节、4 个直线关节；IP 见 `src/fourier_grx/robot/m4l/fi_robot_m4l.py` 与 `src/fourier_grx/robot/m4l/fi_robot_m4l_p1.py` |
+| FSA 执行器 | 共 8 个：4 个旋转关节、4 个直线关节；IP 地址见[机型与设备参数](/fourier-grx-M4/docs/hardware/models#8-关节布局) |
 | 电池采集 | IOBoard 电池 ADC 的 SOC/显示范围为 27–37.7 V，空/满参考为 27.5 V / 36.5 V；该范围不是整机电压额定值 |
 | 继电器 | 固件按 `5V` / `38V` 命名并上报状态；名称不是电压、电流或安全等级的依据 |
 | 上位机 | 通过 `comm` topic 写入 `host_heartbeat_counter`，默认 6 s 超时 |
@@ -62,7 +62,7 @@ has_toc: true
 | v1.0.0.3 | 默认断开，需按键或命令开机 | 只上报 `emergency_state`，不直接切 38V |
 | v1.0.0.4 | 同 v1.0.0.3 | 同 v1.0.0.3 |
 
-- v1.0.0.4 固件状态机中的 5V 延时固定为 5000 ms；`READ_RELAY_5V_DURATION` / `WRITE_RELAY_5V_DURATION` 未实现，`host/ioboard.py` 的 `setRelay5VDuration()` 不可用。
+- v1.0.0.4 固件状态机中的 5V 延时固定为 5000 ms；`READ_RELAY_5V_DURATION` / `WRITE_RELAY_5V_DURATION` 未实现，上位机参考客户端的 `setRelay5VDuration()` 不可用。
 - 电源按键与 `TURN_OFF_SYSTEM` 都是电源控制，不是安全等级认证的急停功能。
 - 刹车电阻由 IOBoard GPIO 5 以 5 kHz / 8 bit PWM 控制，默认阈值 50 V，SDK 将设定值限制在 26–56 V；该阈值用于母线能量耗散，不是整机电压或功率额定值。
 
@@ -137,21 +137,7 @@ IOBoard 失联不会让启动自检失败：`ActuatorFIIOBoard.check()` 与底�
 
 急停触发后，先承托患者和设备，检查疼痛、皮肤、关节位置和机械损伤，再排查触发原因；患者仍穿戴、原因不明或通信异常未排除时，不得恢复步态训练。
 
-## 实现依据
-
-事实来自以下源码、配置与文档（`fourier-grx` 路径相对 `fourier-grx` 仓库，IO Board 固件路径相对 `fsn-sensor-ioboard` 仓库）：
-
-- `config/m4l/config_M4L_P1_release.yaml`、`config_M4L_T1_release.yaml`、`config_M4L_T2_release.yaml`：`fi_ioboard` 期望固件版本与上传频率。
-- `fourier-core/src/fourier_core/actuator/fi_actuator_fi_ioboard.py`：`check()` 固定成功、超时保留旧值。
-- `fourier-core/src/fourier_core/hardware/fi/ioboard/fi_ioboard_v1_async_server.py`：超时标志与旧值转发。
-- `src/fourier_grx/robot/robot_base/fi_robot_base.py`：`flag_emergent_stop` / 心跳超时切换到 `TASK_SERVO_OFF`。
-- `src/fourier_grx/robot/m4l/fi_robot_m4l.py`：IOBoard 初始化、急停与电池状态读取。
-- `src/fourier_grx/robot/m4l/fi_robot_m4l_t2.py`：M4LT2 覆盖为高阻尼任务。
-- `src/fourier_grx/task/m4l/fi_task_m4l_rotary_joint_high_damping.py`、`src/fourier_grx/algorithm/m4l/fi_algorithm_m4l_rotary_joint_high_damping.py`：高阻尼的关节范围、`kp` / `kd` 和目标跟随。
-- `src/fourier_grx/comm/fi_dynalink_comm.py`：默认 6.0 s 心跳超时及首次心跳后计时。
-- IO Board 固件 v1.0.0.4 `fsn-sensor-ioboard/firmware/ioboard_v1004/ioboard_v1004.ino`：按键、继电器状态和系统开关状态机。
-
-以下内容待确认：执行器自身通信丢失看门狗行为；实际线束、继电器驱动电路与负载、板卡差异、独立断电装置、逐台 IOBoard 装配与固件版本，以及主控供电取自哪一路。依据为设备规格书、硬件原理图与实机核对。
+> ℹ️ 以下内容仍待确认：执行器自身通信丢失看门狗行为；实际线束、继电器驱动电路与负载、板卡差异、独立断电装置、逐台 IOBoard 装配与固件版本，以及主控供电取自哪一路。以上需以设备规格书、硬件原理图和实机核对确认。
 
 ## 相关页面
 

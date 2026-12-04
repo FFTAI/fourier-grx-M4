@@ -83,7 +83,7 @@ The actuator constants in the matrix are code facts, not a complete mechanical s
 |---|---|---|
 | Enum-comment grouping | `60_20_120B` and `36_11_50` are under "harmonic actuator" | `8029E` is under "planetary actuator"; `36_14_80Z` is under "harmonic actuator" |
 
-> ⚠️ The grouping comes only from comments in `fourier-core/src/fourier_core/predefine/actuator/fi_actuator_fi_fsa_type.py`. `fourier-core/src/fourier_core/tool/pd_conversion.py` instead places P1's `60_20_120B` / `36_11_50` under a "planetary actuator (v3)" heading with a "TODO: update with actual motor parameters" note; the two sources conflict, so this cannot determine the reducer type, number of stages, reduction ratio, or selection rationale. See [Actuators and Transmission](/fourier-grx-M4/docs/en/hardware/actuation).
+> ⚠️ The grouping comes only from comments beside the actuator type enumeration. The PD gain conversion table instead places P1's `60_20_120B` / `36_11_50` under a "planetary actuator (v3)" heading with a "TODO: update with actual motor parameters" note; the two sources conflict, so this cannot determine the reducer type, number of stages, reduction ratio, or selection rationale. See [Actuators and Transmission](/fourier-grx-M4/docs/en/hardware/actuation).
 
 "Harmonic gait" is the name of a gait family and does not mean the model uses a harmonic reducer; a harmonic reducer is a mechanical component whose type, ratio, precision, and life must come from the hardware specification.
 
@@ -136,16 +136,6 @@ The following fields have no citable authoritative hardware document or have not
 | Mechanical joint travel, limits, brake configuration | Pending hardware specification confirmation | Software joint ranges are not mechanical limits |
 | Transmission efficiency, backlash, precision, life | Pending hardware specification confirmation | Efficiency notes in code comments are not measured specifications |
 | Ingress protection, operating temperature, noise, battery life | Pending hardware specification confirmation | Use the robot specification sheet and nameplate |
-
-## Implementation References
-
-- Models and joints: `src/fourier_grx/robot/m4l/fi_robot_m4l.py`, `fi_robot_m4l_p1.py`, `fi_robot_m4l_t2.py`, `fi_robot_m4l_param.py`.
-- Parameter baseline: `config/m4l/config_M4L_P1_release.yaml`, `config/m4l/config_M4L_T1_release.yaml`, `config/m4l/config_M4L_T2_release.yaml`; version in `pyproject.toml` (`4.4.97`).
-- FSA dispatch and frame formats: `fourier-core/src/fourier_core/hardware/fi_hardware_import.py`, `fourier-core/src/fourier_core/hardware/fi/fsa/fi_fsa_protocol_fast.py`, `fourier-core/src/fourier_core/hardware/fi/fsa/fi_fsa_v3_0.py`.
-- Actuator constants and grouping: `fourier-core/src/fourier_core/predefine/actuator/fi_actuator_fi_fsa_type.py`, `fourier-core/src/fourier_core/tool/pd_conversion.py`.
-- Control-mode dispatch: `fourier-core/src/fourier_core/actuator/fi_actuator_fi_fsa_group.py`, `fourier-core/src/fourier_core/actuator/fi_actuator_fi_fsa.py`.
-- Velocity feedforward: `src/fourier_grx/task/m4l/fi_task_m4l_rotary_joint_velocity_feedforward.py`, `fi_task_m4l_rotary_joint_pd_ff.py`, `fi_task_m4l_rotary_joint_position_ff.py`.
-- Protection timeouts, heartbeat, and firmware check: see [Electrical and Safety Chain](/fourier-grx-M4/docs/en/hardware/electrical_safety); the firmware query is in `src/fourier_grx/robot/robot_real/fi_robot_real.py`.
 
 ## Related Pages
 

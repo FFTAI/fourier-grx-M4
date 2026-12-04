@@ -20,7 +20,7 @@ The IO board (IOBoard) is the sensor and power interface board on M4L-series rob
 |---|---|
 | [Hardware and Interfaces](/fourier-grx-M4/docs/en/ioboard/hardware) | Pins, Ethernet, buttons, relay states, ADC, and electrical parameters |
 | [Communication and UDP API](/fourier-grx-M4/docs/en/ioboard/communication) | Network settings, READ/WRITE commands, response fields, and examples |
-| [Python Host API](/fourier-grx-M4/docs/en/ioboard/host_api) | Functions and usage examples for `host/ioboard.py` |
+| [Python Host API](/fourier-grx-M4/docs/en/ioboard/host_api) | Functions and usage examples for the host-side Python reference client |
 | [Battery Display and LEDs](/fourier-grx-M4/docs/en/ioboard/battery_led) | SOC curve, 17-level battery bar, colors, and filtering |
 | [OTA Update](/fourier-grx-M4/docs/en/ioboard/ota) | HTTP OTA workflow, `.bin` selection, and caveats |
 | [Firmware Changelog](/fourier-grx-M4/docs/en/ioboard/changelog) | Changes in v1.0.0.4 / v1.0.0.3 / v1.0.0.2 |

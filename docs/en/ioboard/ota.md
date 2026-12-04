@@ -31,7 +31,7 @@ Send over UDP:
 { "method": "WRITE", "cmdTarget": "START_OTA" }
 ```
 
-Or call `host/ioboard.py`:
+Or call the host-side Python reference client:
 
 ```python
 from ioboard import OTAupdate

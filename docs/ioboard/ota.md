@@ -30,7 +30,7 @@ IO Board 支持通过以太网 HTTP 进行 OTA 升级。它适用于已经能正
 { "method": "WRITE", "cmdTarget": "START_OTA" }
 ```
 
-或调用 `host/ioboard.py`：
+或调用上位机 Python 参考客户端：
 
 ```python
 from ioboard import OTAupdate

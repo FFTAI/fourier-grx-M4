@@ -208,12 +208,6 @@ Three execution layers sit outside the generator:
 | Feedback control | Smoothed and travel-limited position targets enter PD; assist, load, and feedforward act as described in [Limits and Applicability](#limits-and-applicability). |
 | Safety and reporting | Torque protection reads measured torque, reference envelopes come from generated trajectories, and tracking error is reference minus measurement; these describe different quantities. |
 
-Source files are under `src/fourier_grx/algorithm/m4l/` in the `fourier-grx` repository:
-
-- `fi_algorithm_gait_generator_vhip.py`
-- `fi_algorithm_gait_generator_fhip.py`
-- `fi_algorithm_gait_generator_dsp.py`
-- `fi_algorithm_gait_generator_dsp_high_lift.py`
-- `fi_algorithm_gait_generator_harmonic.py`
+Each scheme is implemented by the SDK's gait generation module.
 
 > Compatibility: normal forward assist tasks and their knee-restricted versions default to DSP since `fourier-grx` v4.4.86 (VHIP before that); see the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

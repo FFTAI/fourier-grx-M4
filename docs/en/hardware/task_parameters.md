@@ -218,7 +218,7 @@ According to the current `TaskRegistry` registration results, within `task/m4l`,
 | POSITION + velocity feedforward | 4124–4127 | P1 / T1 / T2 | All three models carry `velocity_ff` in the position frame |
 | Other tasks on this page | 4129, 4130, 4131, 4134, 4204, 4205, 4210, etc. | P1 / T1 / T2 | No model-specific registration difference |
 
-## Pending Confirmation and Sources
+## Items Pending Confirmation
 
 Pending hardware or on-robot confirmation:
 
@@ -227,15 +227,3 @@ Pending hardware or on-robot confirmation:
 - The relationship between 5.5 / 6.0 Nm and the actual mechanical limit, contact stiffness, and lead-screw condition. The value is a software contact criterion, not a mechanical limit.
 - Emergency-stop behavior depends on the IOBoard firmware version. From v1.0.0.3 onward, the emergency-stop button no longer directly cuts 38 V; verify against the firmware on the actual robot.
 - The 4.4.97 internal build notes do not claim on-robot motion or calibration-write validation; the values on this page are a code baseline, not hardware measurements.
-
-| Fact | Source |
-|---|---|
-| Control period, FSA version, upload rate | `config/m4l/config_M4L_P1_release.yaml`, `config_M4L_T1_release.yaml`, `config_M4L_T2_release.yaml` |
-| Six PD sets, POSITION PID, `algo_gait_ff_replica_time` | `src/fourier_grx/robot/m4l/fi_robot_m4l_param.py` |
-| PD override on activation, stand medium → rock, load detection and ramp | `src/fourier_grx/task/m4l/fi_task_m4l_base.py`, `src/fourier_grx/algorithm/m4l/fi_algorithm_m4l_base.py`, `fi_algorithm_m4l_rotary_joint_stand.py`, `fi_algorithm_m4l_rotary_joint_forward_walk.py`, `fi_algorithm_m4l_rotary_joint_mark_time.py` |
-| Forward / harmonic / high-lift / marching load thresholds | `src/fourier_grx/task/m4l/fi_task_m4l_rotary_joint_forward_walk.py`, `fi_task_m4l_rotary_joint_mark_time.py`, `fi_task_m4l_rotary_joint_forward_walk_harmonic.py`, `fi_task_m4l_rotary_joint_forward_walk_high_lift.py` |
-| Prismatic upper-limit thresholds | `src/fourier_grx/task/m4l/fi_task_m4l_prismatic_joint_move_max.py`, `fi_task_m4l_prismatic_joint_move_min.py`, `fi_task_m4l_prismatic_joint_auto_calibrate.py` |
-| Emergency-stop / heartbeat response and high-damping kp / kd | `src/fourier_grx/robot/robot_base/fi_robot_base.py`, `src/fourier_grx/robot/m4l/fi_robot_m4l.py`, `fi_robot_m4l_t2.py`, `src/fourier_grx/task/m4l/fi_task_m4l_rotary_joint_high_damping.py`, `src/fourier_grx/algorithm/m4l/fi_algorithm_m4l_rotary_joint_high_damping.py` |
-| v2 / v3 feedforward frame fields | `fourier-core/src/fourier_core/hardware/fi/fsa/fi_fsa_protocol_fast.py`, `fi_fsa_v3_0.py` |
-| Velocity-feedforward injection and reference-trajectory compensation | `src/fourier_grx/task/m4l/fi_task_m4l_rotary_joint_velocity_feedforward.py`, `fi_task_m4l_rotary_joint_pd_ff.py`, `fi_task_m4l_rotary_joint_position_ff.py` |
-| TID registration differences | `TaskRegistry.register(...)` under `src/fourier_grx/task/m4l/` and `src/fourier_grx/task/menu/fi_task_menu_m4l.py` |

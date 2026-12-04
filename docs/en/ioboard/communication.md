@@ -154,5 +154,5 @@ The `software_serial_number` field in the response is the firmware version, for 
 - The protocol has no authentication or encryption. Use it only on a controlled robot-internal network.
 - `READ_INFO` does not include the firmware version; use `READ_ROOT` for version queries.
 - `START_OTA` only starts the HTTP server. See [OTA Update](/fourier-grx-M4/docs/en/ioboard/ota) for the upload workflow.
-- The relay-duration helpers in `host/ioboard.py` are not implemented by v1.0.0.4 firmware; see [Python Host API](/fourier-grx-M4/docs/en/ioboard/host_api).
+- The relay-duration helpers in the host-side Python reference client are not implemented by v1.0.0.4 firmware; see [Python Host API](/fourier-grx-M4/docs/en/ioboard/host_api).
 - The battery percentage and LED count are v1.0.0.4 display-normalized values, not raw battery SOC. See [Battery Display and LEDs](/fourier-grx-M4/docs/en/ioboard/battery_led).

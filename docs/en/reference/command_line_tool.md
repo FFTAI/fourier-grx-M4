@@ -73,7 +73,7 @@ The variant is the package's platform/model identifier (the deb `X-Variant` fiel
 
 | Source | Behavior |
 |--------|----------|
-| Release index | Since client v4.4.77, reads `grx/manifest.json` from the server (maintained by `scripts/release_meta.py` in the repository). One request returns every published version of this variant with its release class and `sha256`; entries are in ascending version order with no window limit |
+| Release index | Since client v4.4.77, reads `grx/manifest.json` from the server (maintained by the release pipeline). One request returns every published version of this variant with its release class and `sha256`; entries are in ascending version order with no window limit |
 | Fallback probe | When the index cannot be fetched (offline, older server), probes version by version over HTTP HEAD: `patch + 1` through `patch + 20` of the current minor version (stops after 5 consecutive 404s), the next `minor` (`patch` 0–10, stops after 3), and `minor 0` of the next `major` (`patch` 0–5, stops after 3) |
 | No newer entry in the index | Additionally spot-checks the immediately next version number with one HEAD request, in case a package was uploaded without being registered in the index |
 

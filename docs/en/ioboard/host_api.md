@@ -12,9 +12,9 @@ nav_exclude: true
 * TOC
 {:toc}
 
-The firmware repository `fsn-sensor-ioboard` includes `host/ioboard.py`, a UDP reference client built only on the Python standard library. It is not part of the M4 SDK package; add the `host/` directory to `sys.path` or run scripts from inside `host/`.
+The host-side Python reference client for the IO Board is a UDP client built only on the Python standard library. It is not part of the M4 SDK package; add the client directory to `sys.path` or run scripts from inside that directory.
 
-> ℹ️ The module creates a UDP socket at import time with a 2-second receive timeout. Most functions print the raw request/response JSON and return `None` on timeout.
+> ℹ️ The client creates a UDP socket at import time with a 2-second receive timeout. Most functions print the raw request/response JSON and return `None` on timeout.
 
 ## Function Reference
 
@@ -39,8 +39,8 @@ The firmware repository `fsn-sensor-ioboard` includes `host/ioboard.py`, a UDP r
 ```python
 import sys
 
-# Point to the fsn-sensor-ioboard/host directory
-sys.path.insert(0, "/opt/fsn-sensor-ioboard/host")
+# Replace with the directory containing the reference client
+sys.path.insert(0, "<ioboard-host-dir>")
 
 from ioboard import getInfo, getVoltage, reboot, setBrakingVoltage, setLEDStrip
 
@@ -63,10 +63,10 @@ LED color parameters:
 
 ## Unsupported Helpers
 
-`host/ioboard.py` also contains `getRelay5VDuration()` and `setRelay5VDuration()`, which send `READ_RELAY_5V_DURATION` / `WRITE_RELAY_5V_DURATION`. Firmware v1.0.0.4 does not implement these commands; calls return `NOT_FIND_CMD` or time out. Do not rely on them.
+The reference client also contains `getRelay5VDuration()` and `setRelay5VDuration()`, which send `READ_RELAY_5V_DURATION` / `WRITE_RELAY_5V_DURATION`. Firmware v1.0.0.4 does not implement these commands; calls return `NOT_FIND_CMD` or time out. Do not rely on them.
 
 The 5 V shutdown delay is currently fixed at 5000 ms (`relay_5v_duration_time`). Changing it requires a firmware change and reflashing.
 
 ## Using UDP Directly
 
-You can also send UDP packets directly using the message format in [Communication and UDP API](/fourier-grx-M4/docs/en/ioboard/communication). The firmware returns one JSON response per packet with the same fields used by `host/ioboard.py`.
+You can also send UDP packets directly using the message format in [Communication and UDP API](/fourier-grx-M4/docs/en/ioboard/communication). The firmware returns one JSON response per packet with the same fields used by the reference client.
