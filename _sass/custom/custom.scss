@@ -1405,10 +1405,6 @@ html.search-active .grx-topbar {
   margin: 0 auto;
 }
 
-.grx-hero--no-media .grx-hero__inner {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .grx-hero__content {
   display: flex;
   flex-direction: column;
