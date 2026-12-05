@@ -102,6 +102,8 @@ The editor also draws these two bands as a light-purple fill behind each joint c
 The `DSP-HL 步态` preset is generated with `AlgorithmGaitGeneratorDSPHighLift` using the production forward-walk defaults: step 0.5 m, velocity 0.5 m/s, `step_height` 0.10 m, DSP ratio 0.2, hip ratio `(1.0, 0.62)`, and a 0.10 m actual lift peak, with 0.5 m thigh and shank. One full left-right cycle is used; it applies URDF joint signs (hip positive is extension, knee positive is flexion) and the same curves for M4 and M4L.
 
 > **Source**: Redrawn from the normal-gait data in Perry, J., & Burnfield, J. M. (2010). *Gait Analysis: Normal and Pathological Function* (2nd ed.). Slack Incorporated: Figure 5-2 for the knee, and the “Sagittal plane hip motion (thigh relative to pelvis)” figure in Chapter 6 for the hip. Mean ± 1 SD; data digitized from Appendix Figures 3–4 (pp. 272–273) of Fernando, M. E. (2017). *The gait features & plantar pressures of people with diabetic peripheral neuropathy & plantar foot ulcers* (PhD thesis, James Cook University), DOI: [10.4225/28/5afa67f2b90fa](https://doi.org/10.4225/28/5afa67f2b90fa). These are redrawn reference plots, not scans of the original figures.
+>
+> These two reference figures and the reference-band data come from third-party publications and are excluded from the repository's CC BY-NC-SA 4.0 grant; see [NOTICE.md](https://github.com/FFTAI/fourier-grx-M4/blob/main/NOTICE.md) for attribution and redistribution constraints.
 
 ## Limitations
 

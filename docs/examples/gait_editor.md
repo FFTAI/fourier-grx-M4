@@ -101,6 +101,8 @@ rename 04-new-gait.json.part 04-new-gait.json
 `DSP-HL 步态` 预设由 `AlgorithmGaitGeneratorDSPHighLift` 生成，使用生产前向行走默认参数：步长 0.5 m、步速 0.5 m/s、`step_height` 0.10 m、双支撑期占比 0.2、髋后摆比例 `(1.0, 0.62)`、实际抬脚峰值 0.10 m，大腿/小腿各 0.5 m。截取一个完整左右周期；使用 URDF 关节符号（髋正值 = 后伸，膝正值 = 屈曲），M4 与 M4L 共用同一组曲线。
 
 > **图片来源**：曲线按 Perry, J., & Burnfield, J. M. (2010). *Gait Analysis: Normal and Pathological Function* (2nd ed.). Slack Incorporated 中的正常步态数据重绘：膝关节为 Figure 5-2，髋关节为第 6 章 “Sagittal plane hip motion (thigh relative to pelvis)” 图。均值 ± 1 标准差；数据经 Fernando, M. E. (2017). *The gait features & plantar pressures of people with diabetic peripheral neuropathy & plantar foot ulcers* (PhD thesis, James Cook University) 附录图 3–4（pp. 272–273）数字化，DOI: [10.4225/28/5afa67f2b90fa](https://doi.org/10.4225/28/5afa67f2b90fa)。本页图为重绘示意图，不是原书扫描图。
+>
+> 这两张参考图及参考带数据来自第三方文献，不纳入本仓库的 CC BY-NC-SA 4.0 授权；授权与再分发限制见 [NOTICE.md](https://github.com/FFTAI/fourier-grx-M4/blob/main/NOTICE.md)。
 
 ## 限制
 

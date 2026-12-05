@@ -36,6 +36,16 @@ nav_order: 9
 - 固件发布页里被 `<!-- BEGIN GENERATED version-table -->` 标记包围的版本表由 `tools/gen_release_table.py` 从发布索引与正式版本台账生成，不要手工增删行或改「发布性质 / 支持状态」两列；每个版本的「更新内容」小节仍是人工撰写。
 - 标记与表格、与相邻正文之间必须各留一个空行。kramdown 把 HTML 注释当作块级原始 HTML，会吞到下一个空行为止——紧贴正文或表格会让整张表失去 Markdown 解析，页面上显示成裸管道文本。移动标记位置时一并保留这些空行。
 
+## 许可证
+
+提交 Issue 或 Pull Request 即表示你确认有权提交该内容，并同意按所在目录的许可证授权：
+
+- `docs/` 下的文档内容采用 CC BY-NC-SA 4.0，允许公开阅读和非商业分享，禁止商业使用；
+- `demo/`、站点代码、`tools/` 和 `tests/` 采用 MIT；
+- 请勿提交无权授权的第三方文本、图片、数据或代码；第三方素材需在 [NOTICE.md](https://github.com/FFTAI/fourier-grx-M4/blob/main/NOTICE.md) 中登记。
+
+完整范围见[许可证与使用条款](/fourier-grx-M4/docs/license)。
+
 ## 提交前检查
 
 文档站没有统一的构建脚本，但仓库包含可离线运行的文档与示例检查。提交前至少执行：

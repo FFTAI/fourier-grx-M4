@@ -19,6 +19,18 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.90 (2026-12-05)
+
+**Licensing**
+
+- 📄 **Documentation moved to CC BY-NC-SA 4.0**: documentation text and original illustrations under `docs/` are publicly readable, may be shared and adapted non-commercially, and may not be used commercially; commercial permission must be obtained from Fourier Intelligence
+- 💻 **Code unified under MIT**: `demo/`, site code, `tools/` and `tests/` use MIT; the GPLv3+ headers in 30 demo Python files were replaced with MIT, resolving the conflict with the root license
+- 🧾 **License boundaries documented**: adds [License and Usage Terms](/fourier-grx-M4/docs/en/license), [NOTICE.md](https://github.com/FFTAI/fourier-grx-M4/blob/main/NOTICE.md) and `LICENSE-code`, clarifying brand assets, third-party components and gait reference data; README, footer and contributing guide are updated
+
+**Hardware Documentation Structure**
+
+- 🧩 **Actuators split into a section group**: "Actuators and Transmission" is now a second-level group with four subpages: "Types and Models", "Transmission and Conversions", "Protocol and Velocity Feedforward", and "Version Records"; the new version record logs the observed M4LP1 firmware `0.3.12.25` and driver `0.2.10.20` (8/8 units), marks M4LT1 and M4LT2 as pending, and documents the UDP query method and interpretation boundaries
+
 ### v1.2.89 (2026-12-05)
 
 **Documentation Update**

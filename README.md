@@ -22,6 +22,7 @@ Fourier-GRX-M4 SDK 的中英文开发文档与示例代码仓库，面向傅利�
 - [常见问题](docs/faq.md)：排查硬件、安装、初始化、网络与性能问题。
 - [固件发布](docs/release.md)：获取正式固件、下载链接和版本历史。
 - [更新日志](docs/changelog.md)：了解 SDK 与文档的重要更新。
+- [许可证与使用条款](docs/license.md)：文档、代码、品牌素材和第三方资源的授权范围。
 
 ## 示例代码
 
@@ -50,7 +51,10 @@ cd fourier-grx-M4
 ├── demo/             # User、Developer 与 UDP 示例
 ├── assets/           # 文档图片、脚本和视频
 ├── _includes/        # 文档站自定义组件
-└── _config.yaml      # Jekyll 与 just-the-docs 配置
+├── _config.yaml      # Jekyll 与 just-the-docs 配置
+├── LICENSE           # 文档许可证（CC BY-NC-SA 4.0）
+├── LICENSE-code      # 代码许可证（MIT）
+└── NOTICE.md         # 第三方组件、品牌素材与参考数据说明
 ```
 
 ## 参与贡献
@@ -59,4 +63,15 @@ cd fourier-grx-M4
 
 ## 许可证
 
-本仓库采用 [MIT License](LICENSE)。
+本仓库按内容类型分别授权：
+
+| 内容 | 许可证 | 说明 |
+|---|---|---|
+| `docs/` 文档正文与原创插图 | [CC BY-NC-SA 4.0](LICENSE) | 公开阅读；允许非商业分享和改编；禁止商业使用 |
+| `demo/`、站点代码、`tools/`、`tests/` | [MIT](LICENSE-code) | 允许商业使用；需保留版权与许可声明 |
+| Logo、产品照片、截图、商标 | 保留所有权利 | 不在 CC BY-NC-SA 或 MIT 授权范围内 |
+| 第三方组件与参考文献数据 | 各自许可证 | 见 [NOTICE.md](NOTICE.md) |
+
+文档公开可读，但未经书面许可不得用于商业目的；商业授权请联系 [xin.chen@fftai.com](mailto:xin.chen@fftai.com)。
+
+详细说明见[许可证与使用条款](docs/license.md)、[LICENSE](LICENSE)、[LICENSE-code](LICENSE-code) 和 [NOTICE.md](NOTICE.md)。
