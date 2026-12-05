@@ -15,10 +15,12 @@ plugins:
   - jekyll-seo-tag
 
 # 仓库维护目录不发布到站点：tools/ 的 README 与 tests/ 的测试文件
-# 都不该作为页面或静态文件出现在文档站里
+# 都不该作为页面或静态文件出现在文档站里；NOTICE.md 是仓库级第三方声明，
+# 不进入文档站（否则会成为根级页面并出现在中文侧边栏）
 exclude:
   - tools/
   - tests/
+  - NOTICE.md
 
 # Logo 配置
 logo: "/assets/images/fourier_logo.png"
