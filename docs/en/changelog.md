@@ -29,7 +29,7 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 **Hardware Documentation Structure**
 
-- 🧩 **Actuators split into a section group**: "Actuators and Transmission" is now a second-level group with four subpages: "Types and Models", "Transmission and Conversions", "Protocol and Velocity Feedforward", and "Version Records"; the new version record logs the observed M4LP1 firmware `0.3.12.25` and driver `0.2.10.20` (8/8 units), marks M4LT1 and M4LT2 as pending, and documents the UDP query method and interpretation boundaries
+- 🧩 **Actuators split into a section group**: "Actuators and Transmission" is now a second-level group with four subpages: "Types and Models", "Transmission and Conversions", "Protocol and Velocity Feedforward", and "Version Records"; the new version record logs the observed M4LP1 firmware `0.3.12.25` and driver `0.2.10.20` (8/8 units), plus the M4LT2 left-leg firmware/driver `3.104.225.222` (4/4 units; the right leg was removed for repair and is recorded as the same as the left leg), marks M4LT1 as pending spot check, and documents the UDP query method and interpretation boundaries
 
 ### v1.2.89 (2026-12-05)
 

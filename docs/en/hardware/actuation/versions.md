@@ -21,9 +21,11 @@ This page records the observed actuator firmware versions, driver versions, and 
 | Baseline | Applicable models | Firmware version | Driver version | `fi_fsa.version` | Verification status |
 |---|---|---|---|---|---|
 | A | M4LP1 / M4LT1 | `0.3.12.25` | `0.2.10.20` | `v2_async` | P1: 8/8 queried (2026-12-05); T1: pending spot check |
-| B | M4LT2 | Pending | Pending | `v3_async` | Only the configured expectation `3.104.225.222` is known; it is not an observed value |
+| B | M4LT2 | `3.104.225.222` | `3.104.225.222` | `v3_async` | Left leg 4/4 queried (2026-12-05); right leg removed for repair, same version as left leg |
 
 P1 and T1 ship on the same version baseline, but their actuator type constants differ: P1 uses four `FSA_TYPE_60_20_120B` rotary actuators and four `FSA_TYPE_36_11_50` prismatic actuators; T1 uses four `FSA_TYPE_8029E` rotary actuators and four `FSA_TYPE_36_14_80Z` prismatic actuators. For the model mapping, see [Types and Models](/fourier-grx-M4/docs/en/hardware/actuation/types). T2 uses a different baseline; its firmware and P1/T1 firmware must not be cross-flashed.
+
+T2 reports firmware/driver `3.104.225.222`; `protocol_version` is 3 in the response, matching the `v3_async` configuration. The right leg was removed for repair at query time and is recorded as the same version as the left leg; a full 8/8 query can be added after reassembly.
 
 ## Version History
 
@@ -31,7 +33,7 @@ P1 and T1 ship on the same version baseline, but their actuator type constants d
 |---|---|---|---|---|---|---|
 | 2026-12-05 | A | M4LP1 | `0.3.12.25` | `0.2.10.20` | UDP 2334 `GET /`, 8/8 responded | All eight actuators report the same version |
 | Pending | A | M4LT1 | Pending | Pending | — | Ships on the same baseline; spot check required |
-| Pending | B | M4LT2 | Pending | Pending | — | Do not substitute the configured expectation for an observed value |
+| 2026-12-05 | B | M4LT2 | `3.104.225.222` | `3.104.225.222` | UDP 2334 `GET /`, left leg 4/4 responded | Right leg removed for repair; recorded as same as left leg |
 
 > ℹ️ Records are append-only. When several robots of the same model are queried on the same day, state the count and whether all values matched in the Notes column; serial numbers stay in the internal asset record and are not published here.
 
@@ -90,6 +92,7 @@ Field descriptions are in [Status Information Interface](/fourier-grx-M4/docs/en
 
 - `fi_fsa.version` is the SDK protocol/library version, not the actuator firmware version; do not mix them.
 - `expected_firmware_version` in the configuration is an expectation, not an observed value.
+- The observed T2 value `3.104.225.222` matches the configured expectation; a match only confirms this query result, not every robot or later batch.
 - Actuator type constants only describe the type and protocol version issued by software; they are not evidence of reducer form, rated torque, or mechanical generation.
 - Baseline A (P1/T1) and baseline B (T2) firmware must not be cross-flashed; confirm the model and package notes before upgrading.
 
