@@ -2,7 +2,7 @@
 layout: default
 title: 训练任务的机型参数差异
 parent: 硬件系统
-nav_order: 3
+nav_order: 4
 has_toc: true
 ---
 

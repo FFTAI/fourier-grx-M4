@@ -69,6 +69,8 @@ P1 / T1 / T2 use four joints per leg and eight joints total: two rotary joints p
 
 > ℹ️ The P1 / T1 release configurations do not declare `fi_fsa.expected_firmware_version`, so startup does not compare FSA firmware. This does not mean there is no firmware requirement; the installed version is set by the factory configuration and hardware specification.
 
+> ℹ️ Observed firmware/driver versions and query methods are in [Version Records](/fourier-grx-M4/docs/en/hardware/actuation/versions); this table lists configuration expectations and protocol versions only, not observed values.
+
 > ℹ️ T1 / T2 do not override `_init_actuator()`, so their actuator types and IPs are inherited from `RobotM4L`; P1 overrides that method and uses a different set of constants and the `161–164` / `171–174` addresses.
 
 > ⚠️ "Task switched" is an FSM-level action, not proof that an actuator received the command. `SERVO_OFF` and high-damping commands still go over the actuator UDP link; an actuator that is timing out may retain its last mode and target. The actuator's own communication-loss watchdog behavior is not confirmed; if all actuators are unreachable, do not assume any of them received a protection command.
@@ -144,6 +146,7 @@ The following fields have no citable authoritative hardware document or have not
 - [Velocity & Position Protection](/fourier-grx-M4/docs/en/reference/protection)
 - [High-Damping Protection (Emergency Stop Response, M4LT2)](/fourier-grx-M4/docs/en/tasks/emergency_stop_high_damping)
 - [Actuators and Transmission](/fourier-grx-M4/docs/en/hardware/actuation)
+- [Actuator Version Records](/fourier-grx-M4/docs/en/hardware/actuation/versions)
 - [Training Parameter Differences by Model](/fourier-grx-M4/docs/en/hardware/task_parameters)
 - [Electrical and Safety Chain](/fourier-grx-M4/docs/en/hardware/electrical_safety)
 - [IO Board](/fourier-grx-M4/docs/en/ioboard)

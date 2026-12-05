@@ -187,7 +187,7 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 | `flag_version_check_error` | 固件版本检测标志位 | int | 0: 所有节点版本正常；1: 存在版本异常（不匹配、无响应或查询失败） |
 | `version_check_error_info` | 固件版本检测异常详情 | array(string) | 异常节点描述列表，每条含节点类型、ID 及实际/预期版本；正常时为空列表 |
 
-版本检测覆盖 IOBoard、FSA 执行器与 FSE 传感器。
+版本检测覆盖 IOBoard、FSA 执行器与 FSE 传感器。实机执行器固件/驱动版本与查询方法见[版本记录](/fourier-grx-M4/docs/hardware/actuation/versions)。
 
 ### rehab/server 接口协议 (状态信息)
 

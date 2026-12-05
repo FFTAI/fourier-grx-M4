@@ -39,6 +39,22 @@ DOC_PAIRS = [
         "docs/en/hardware/actuation.md",
     ),
     (
+        "docs/hardware/actuation/types.md",
+        "docs/en/hardware/actuation/types.md",
+    ),
+    (
+        "docs/hardware/actuation/transmission.md",
+        "docs/en/hardware/actuation/transmission.md",
+    ),
+    (
+        "docs/hardware/actuation/protocol.md",
+        "docs/en/hardware/actuation/protocol.md",
+    ),
+    (
+        "docs/hardware/actuation/versions.md",
+        "docs/en/hardware/actuation/versions.md",
+    ),
+    (
         "docs/hardware/task_parameters.md",
         "docs/en/hardware/task_parameters.md",
     ),

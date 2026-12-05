@@ -38,16 +38,19 @@ has_toc: true
 | 对比同一训练任务在不同机型的参数 | [训练任务的机型参数差异](/fourier-grx-M4/docs/hardware/task_parameters) → [机型与设备参数](/fourier-grx-M4/docs/hardware/models) |
 | 现场安全、急停与保护链路 | [电气与安全链路](/fourier-grx-M4/docs/hardware/electrical_safety) → [IO Board](/fourier-grx-M4/docs/ioboard) |
 | 更换执行器或排查通信 | [执行器与传动](/fourier-grx-M4/docs/hardware/actuation) → [机型与设备参数](/fourier-grx-M4/docs/hardware/models) → [IO Board](/fourier-grx-M4/docs/ioboard) |
+| 核对执行器固件/驱动版本 | [执行器与传动](/fourier-grx-M4/docs/hardware/actuation) → [版本记录](/fourier-grx-M4/docs/hardware/actuation/versions) |
 
 ## 快速导航
 
 | 页面 | 回答的问题 | 证据重点 |
 |---|---|---|
 | [机型与设备参数](/fourier-grx-M4/docs/hardware/models) | P1 / T1 / T2 的 8 关节布局、执行器型号、FSA 协议、控制周期、期望固件、急停/超时响应、速度前馈路径和 IOBoard 配置有什么不同？ | 当前实现 + 配置 |
-| [执行器与传动](/fourier-grx-M4/docs/hardware/actuation) | 执行器型号常量、FSA 接口和传动链路分别对应什么？哪些参数有资料，哪些还没有？ | 当前实现 + 待确认 |
+| [执行器与传动](/fourier-grx-M4/docs/hardware/actuation) | 执行器类型、传动换算、FSA 协议与速度前馈、实机版本记录分别是什么？哪些参数有资料，哪些还没有？ | 当前实现 + 待确认 |
 | [训练任务的机型参数差异](/fourier-grx-M4/docs/hardware/task_parameters) | 同一个任务在 P1 / T1 / T2 上的 PD、步频、前馈和可用性差异是什么？ | 当前实现 + 设计说明 |
 | [电气与安全链路](/fourier-grx-M4/docs/hardware/electrical_safety) | 供电、急停、IOBoard、执行器超时和保护任务如何串起来？ | 当前实现 + 规格书 + 待确认 |
 | [IO Board](/fourier-grx-M4/docs/ioboard) | IOBoard 的引脚、UDP 接口、电量显示、OTA 和固件版本是什么？ | IO Board 固件与接口文档 |
+
+[执行器与传动](/fourier-grx-M4/docs/hardware/actuation)下设[类型与型号](/fourier-grx-M4/docs/hardware/actuation/types)、[传动与换算](/fourier-grx-M4/docs/hardware/actuation/transmission)、[协议与速度前馈](/fourier-grx-M4/docs/hardware/actuation/protocol)和[版本记录](/fourier-grx-M4/docs/hardware/actuation/versions)四个子页；上表只列栏目入口。
 
 IO Board 保留在 `docs/ioboard.md` 及其子页面，不在 `docs/hardware/` 下复制。本栏目只说明它与机型配置、急停链路的交界。
 

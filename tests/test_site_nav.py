@@ -30,6 +30,18 @@ HARDWARE_CHILDREN_EN = [
     "Electrical and Safety Chain",
     "IO Board",
 ]
+ACTUATOR_CHILDREN_ZH = [
+    "类型与型号",
+    "传动与换算",
+    "协议与速度前馈",
+    "版本记录",
+]
+ACTUATOR_CHILDREN_EN = [
+    "Types and Models",
+    "Transmission and Conversions",
+    "Protocol and Velocity Feedforward",
+    "Version Records",
+]
 IOBOARD_CHILDREN_ZH = [
     "硬件与接口",
     "通信与 UDP 接口",
@@ -507,6 +519,20 @@ class SiteNavLiquidRenderTest(unittest.TestCase):
                 self.assert_expander(io_board, "IO Board 子菜单" if "docs/en/" not in url else "IO Board submenu", False)
                 self.assertEqual(item_titles(io_board), io_children)
 
+                actuator_title = "执行器与传动" if "docs/en/" not in url else "Actuators and Transmission"
+                actuator = self.child_item(hardware, actuator_title)
+                self.assert_active(actuator, False, "actuator group must not be active on the hardware landing page")
+                self.assert_current(actuator, False)
+                self.assert_expander(
+                    actuator,
+                    "执行器与传动 子菜单" if "docs/en/" not in url else "Actuators and Transmission submenu",
+                    False,
+                )
+                self.assertEqual(
+                    item_titles(actuator),
+                    ACTUATOR_CHILDREN_ZH if "docs/en/" not in url else ACTUATOR_CHILDREN_EN,
+                )
+
     def test_ioboard_child_activates_two_levels_both_languages(self):
         cases = (
             (
@@ -555,6 +581,58 @@ class SiteNavLiquidRenderTest(unittest.TestCase):
                 self.assert_current(current, True)
                 self.assertEqual(link_of(current).text().strip(), child_title)
                 self.assertEqual(len(item_children(io_board)), 7)
+
+    def test_actuator_child_activates_three_levels_both_languages(self):
+        cases = (
+            (
+                "/docs/hardware/actuation/types.html",
+                "硬件系统",
+                "/docs/hardware.html",
+                "硬件系统 子菜单",
+                "执行器与传动 子菜单",
+                "类型与型号",
+                "/docs/hardware/actuation/types.html",
+            ),
+            (
+                "/docs/en/hardware/actuation/types.html",
+                "Hardware System",
+                "/docs/en/hardware.html",
+                "Hardware System submenu",
+                "Actuators and Transmission submenu",
+                "Types and Models",
+                "/docs/en/hardware/actuation/types.html",
+            ),
+        )
+        for url, top_title, top_href, top_label, actuator_label, child_title, child_href in cases:
+            with self.subTest(url=url):
+                html = self.render(url)
+                hardware = self.top_item(html, top_title, top_href)
+                self.assert_active(hardware, True, "Hardware System active on actuator child")
+                self.assert_expander(hardware, top_label, True)
+                self.assert_current(hardware, False)
+                self.assert_language_links(html, "docs/en/" in url)
+
+                actuator = self.child_item(
+                    hardware,
+                    "执行器与传动" if "docs/en/" not in url else "Actuators and Transmission",
+                )
+                self.assert_active(actuator, True, "actuator group active on its child page")
+                self.assert_expander(actuator, actuator_label, True)
+                self.assert_current(actuator, False)
+
+                current = None
+                for item in item_children(actuator):
+                    link = link_of(item)
+                    if link is not None and link.attrs.get("href", "").endswith(child_href):
+                        current = item
+                    else:
+                        self.assert_active(item, False, f"non-current grandchild {link_of(item).text().strip()}")
+                        self.assert_current(item, False)
+                self.assertIsNotNone(current, "current actuator grandchild missing")
+                self.assert_active(current, True, "current actuator grandchild")
+                self.assert_current(current, True)
+                self.assertEqual(link_of(current).text().strip(), child_title)
+                self.assertEqual(len(item_children(actuator)), 4)
 
     def test_hardware_direct_child_does_not_expand_ioboard_both_languages(self):
         cases = (

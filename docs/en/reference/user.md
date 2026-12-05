@@ -188,7 +188,7 @@ The trajectory playback tasks (4700–4704) additionally publish `trajectory_pla
 | `flag_version_check_error` | Firmware version check flag | int | 0: all node versions normal; 1: version anomaly detected (mismatch, no response, or query failure) |
 | `version_check_error_info` | Firmware version check error detail | array(string) | List of anomalous-node descriptions, each including node type, ID, and actual/expected version; empty list when all versions are normal |
 
-Version checking covers IOBoard, FSA actuators, and FSE sensors.
+Version checking covers IOBoard, FSA actuators, and FSE sensors. Observed actuator firmware/driver versions and query methods are in [Version Records](/fourier-grx-M4/docs/en/hardware/actuation/versions).
 
 ### rehab/server Interface Protocol (State Information)
 

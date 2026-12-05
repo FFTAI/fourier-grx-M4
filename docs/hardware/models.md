@@ -68,6 +68,8 @@ P1 / T1 / T2 均为每腿 4 关节、共 8 关节：2 个旋转关节（髋 pitc
 
 > ℹ️ P1 / T1 的 release 配置未声明 `fi_fsa.expected_firmware_version`，启动时不做 FSA 固件比对；这不表示没有固件版本要求，实际版本以出厂配置和硬件规格书为准。
 
+> ℹ️ 实机固件/驱动版本与查询方法见[版本记录](/fourier-grx-M4/docs/hardware/actuation/versions)；本表只列配置期望值和协议版本，不把期望值当作实测值。
+
 > ℹ️ T1 / T2 不覆盖 `_init_actuator()`，执行器类型与 IP 继承 `RobotM4L`；P1 覆盖该方法，使用另一组常量和 `161–164` / `171–174` 地址。
 
 > ⚠️ 表中的“切换任务”是 FSM 层动作，不代表执行器收到命令。`SERVO_OFF` 与高阻尼指令仍通过执行器 UDP 链路下发；正在超时或失联的执行器可能保留最后一条模式和目标。执行器自身的通信丢失看门狗行为未确认；全部执行器同时失联时，不能假定任一执行器收到保护命令。
@@ -143,6 +145,7 @@ P1 / T1 / T2 均为每腿 4 关节、共 8 关节：2 个旋转关节（髋 pitc
 - [速度保护与位置保护](/fourier-grx-M4/docs/reference/protection)
 - [高阻尼保护（急停响应，M4LT2）](/fourier-grx-M4/docs/tasks/emergency_stop_high_damping)
 - [执行器与传动](/fourier-grx-M4/docs/hardware/actuation)
+- [执行器版本记录](/fourier-grx-M4/docs/hardware/actuation/versions)
 - [训练任务的机型参数差异](/fourier-grx-M4/docs/hardware/task_parameters)
 - [电气与安全链路](/fourier-grx-M4/docs/hardware/electrical_safety)
 - [IO Board](/fourier-grx-M4/docs/ioboard)

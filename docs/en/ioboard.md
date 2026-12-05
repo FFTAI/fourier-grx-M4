@@ -2,7 +2,7 @@
 layout: default
 title: IO Board
 parent: Hardware System
-nav_order: 5
+nav_order: 6
 has_children: true
 has_toc: true
 nav_exclude: true

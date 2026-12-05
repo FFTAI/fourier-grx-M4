@@ -2,7 +2,7 @@
 layout: default
 title: Electrical and Safety Chain
 parent: Hardware System
-nav_order: 4
+nav_order: 5
 has_toc: true
 nav_exclude: true
 ---

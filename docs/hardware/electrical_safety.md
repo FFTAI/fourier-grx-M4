@@ -2,7 +2,7 @@
 layout: default
 title: 电气与安全链路
 parent: 硬件系统
-nav_order: 4
+nav_order: 5
 has_toc: true
 ---
 

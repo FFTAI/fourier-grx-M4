@@ -39,16 +39,19 @@ This section describes the hardware composition of the M4L series (P1 / T1 / T2)
 | Compare one training task across models | [Training Parameter Differences by Model](/fourier-grx-M4/docs/en/hardware/task_parameters) → [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models) |
 | On-site safety, emergency stop, and protection chain | [Electrical and Safety Chain](/fourier-grx-M4/docs/en/hardware/electrical_safety) → [IO Board](/fourier-grx-M4/docs/en/ioboard) |
 | Replace an actuator or troubleshoot communication | [Actuators and Transmission](/fourier-grx-M4/docs/en/hardware/actuation) → [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models) → [IO Board](/fourier-grx-M4/docs/en/ioboard) |
+| Check actuator firmware/driver versions | [Actuators and Transmission](/fourier-grx-M4/docs/en/hardware/actuation) → [Version Records](/fourier-grx-M4/docs/en/hardware/actuation/versions) |
 
 ## Quick Links
 
 | Page | Question it answers | Evidence focus |
 |---|---|---|
 | [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models) | How do P1 / T1 / T2 differ in 8-joint layout, actuator types, FSA protocol, control period, expected firmware, emergency/timeout response, velocity-feedforward path, and IOBoard configuration? | Current implementation + configuration |
-| [Actuators and Transmission](/fourier-grx-M4/docs/en/hardware/actuation) | What do the actuator type constants, FSA interface, and transmission chain correspond to? Which parameters have authoritative data, and which do not? | Current implementation + pending confirmation |
+| [Actuators and Transmission](/fourier-grx-M4/docs/en/hardware/actuation) | What are the actuator types, transmission conversions, FSA protocol and velocity feedforward, and observed version records? Which parameters have authoritative data, and which do not? | Current implementation + pending confirmation |
 | [Training Parameter Differences by Model](/fourier-grx-M4/docs/en/hardware/task_parameters) | How does the same task differ across P1 / T1 / T2 in PD gains, gait frequency, feedforward, and availability? | Current implementation + design notes |
 | [Electrical and Safety Chain](/fourier-grx-M4/docs/en/hardware/electrical_safety) | How are power, emergency stop, IOBoard, actuator timeout, and protection tasks connected? | Current implementation + specification + pending confirmation |
 | [IO Board](/fourier-grx-M4/docs/en/ioboard) | What are the IOBoard pins, UDP API, battery indication, OTA, and firmware versions? | IO Board firmware and interface documentation |
+
+[Actuators and Transmission](/fourier-grx-M4/docs/en/hardware/actuation) has four subpages: [Types and Models](/fourier-grx-M4/docs/en/hardware/actuation/types), [Transmission and Conversions](/fourier-grx-M4/docs/en/hardware/actuation/transmission), [Protocol and Velocity Feedforward](/fourier-grx-M4/docs/en/hardware/actuation/protocol), and [Version Records](/fourier-grx-M4/docs/en/hardware/actuation/versions). The table above lists only the section entry points.
 
 IO Board remains at `docs/ioboard.md` with its subpages; it is not duplicated under `docs/hardware/`. This section only covers where it meets model configuration and the emergency-stop chain.
 
