@@ -11,7 +11,7 @@ has_toc: true
 * TOC
 {:toc}
 
-本页列出 M4L 执行器当前基线的可下载固件对象、适用机型和 SHA256。版本兼容性、实机版本记录和查询方法见[执行器版本记录](/fourier-grx-M4/docs/hardware/actuation/versions)。
+本页列出 M4L 执行器当前基线的可下载固件对象和适用机型。版本兼容性、实机版本记录和查询方法见[执行器版本记录](/fourier-grx-M4/docs/hardware/actuation/versions)。
 
 > ⚠️ 本页只记录已确认存在的 COS 对象，不提供未经验证的升级步骤。执行器固件升级涉及设备断电、单机操作和回滚条件，实际操作以执行器厂商或现场流程为准。
 
@@ -19,30 +19,20 @@ has_toc: true
 
 适用 `fi_fsa.version: v2_async`。实机基线为通信固件 `0.3.12.25`、驱动 `0.2.10.20`；P1 已完成 8/8 实测，T1 待抽检。
 
-| 组件 | 版本 | COS 上传日期 | 文件大小 | SHA256 | 下载 |
-|---|---|---|---|---|---|
-| 通信固件（ESP32） | `0.3.12.25` | 2025-03-14 | 1,121,632 B | `a18bdfc922632c863144229fe9fe1785dcf485732555c48a1a9c91787ab8f153` | [fsa_comm_ota_v0.3.12.25.bin](https://fsa-1302548221.cos.ap-shanghai.myqcloud.com/fsa_comm_ota_v0.3.12.25.bin) |
-| 驱动（ARM Cortex-M） | `0.2.10.20` | 2025-02-06 | 80,772 B | `346dc08fcbba52ec6fa7877ec9123376fcd08646e6124e10d99f21b9f41c09fc` | [fsa_driver_ota_v0.2.10.20.bin](https://fsa-1302548221.cos.ap-shanghai.myqcloud.com/fsa_driver_ota_v0.2.10.20.bin) |
+| 组件 | 版本 | COS 上传日期 | 文件大小 | 下载 |
+|---|---|---|---|---|
+| 通信固件（ESP32） | `0.3.12.25` | 2025-03-14 | 1,121,632 B | [fsa_comm_ota_v0.3.12.25.bin](https://fsa-1302548221.cos.ap-shanghai.myqcloud.com/fsa_comm_ota_v0.3.12.25.bin) |
+| 驱动（ARM Cortex-M） | `0.2.10.20` | 2025-02-06 | 80,772 B | [fsa_driver_ota_v0.2.10.20.bin](https://fsa-1302548221.cos.ap-shanghai.myqcloud.com/fsa_driver_ota_v0.2.10.20.bin) |
 
 ## 基线 B（M4LT2） {#baseline-b}
 
 适用 `fi_fsa.version: v3_async`。实机 `firmware_version` 与 `driver_version` 均为 `3.104.225.222`；T2 左腿 4/4 实测，右腿拆修未装，按同左腿记录。
 
-| 组件 | 版本 | COS 上传日期 | 文件大小 | SHA256 | 下载 |
-|---|---|---|---|---|---|
-| v3 OTA 镜像 | `3.104.225.222` | 2025-11-07 | 353,056 B | `434ea65342e02fe4f2ffee8d759a3065dadd469ac6ef95871c9cc92340278468` | [fsav3_ota_v3.104.225.222.bin](https://fsa-1302548221.cos.ap-shanghai.myqcloud.com/v3/fsav3_ota_v3.104.225.222.bin) |
+| 组件 | 版本 | COS 上传日期 | 文件大小 | 下载 |
+|---|---|---|---|---|
+| v3 OTA 镜像 | `3.104.225.222` | 2025-11-07 | 353,056 B | [fsav3_ota_v3.104.225.222.bin](https://fsa-1302548221.cos.ap-shanghai.myqcloud.com/v3/fsav3_ota_v3.104.225.222.bin) |
 
-## 校验
-
-下载后先核对 SHA256，再进入升级流程：
-
-```bash
-sha256sum fsa_comm_ota_v0.3.12.25.bin
-sha256sum fsa_driver_ota_v0.2.10.20.bin
-sha256sum fsav3_ota_v3.104.225.222.bin
-```
-
-输出应与上表一致。`fsa_comm` 与 `fsa_driver` 是两个独立对象，不能只更新其中一个就认为整机版本已一致。
+> ℹ️ 下载后可核对文件大小与上表一致；`fsa_comm` 与 `fsa_driver` 是两个独立对象，不能只更新其中一个就认为整机版本已一致。
 
 ## 访问与升级边界
 
