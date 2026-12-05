@@ -25,7 +25,7 @@ This page records the observed actuator firmware versions, driver versions, and 
 
 P1 and T1 ship on the same version baseline, but their actuator type constants differ: P1 uses four `FSA_TYPE_60_20_120B` rotary actuators and four `FSA_TYPE_36_11_50` prismatic actuators; T1 uses four `FSA_TYPE_8029E` rotary actuators and four `FSA_TYPE_36_14_80Z` prismatic actuators. For the model mapping, see [Types and Models](/fourier-grx-M4/docs/en/hardware/actuation/types). T2 uses a different baseline; its firmware and P1/T1 firmware must not be cross-flashed.
 
-T2 reports firmware/driver `3.104.225.222`; `protocol_version` is 3 in the response, matching the `v3_async` configuration. The right leg was removed for repair at query time and is recorded as the same version as the left leg; a full 8/8 query can be added after reassembly.
+T2 reports firmware/driver `3.104.225.222`; `protocol_version` is 3 in the response, matching the `v3_async` configuration. The right leg was removed for repair at query time and is recorded as the same version as the left leg; a full 8/8 query can be added after reassembly. Firmware objects, file sizes, and SHA256 checksums are in [Actuator Firmware](/fourier-grx-M4/docs/en/release/actuator).
 
 ## Version History
 
@@ -102,5 +102,6 @@ Field descriptions are in [Status Information Interface](/fourier-grx-M4/docs/en
 - [Types and Models](/fourier-grx-M4/docs/en/hardware/actuation/types)
 - [Transmission and Conversions](/fourier-grx-M4/docs/en/hardware/actuation/transmission)
 - [Protocol and Velocity Feedforward](/fourier-grx-M4/docs/en/hardware/actuation/protocol)
+- [Actuator Firmware (downloads and checksums)](/fourier-grx-M4/docs/en/release/actuator)
 - [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models)
 - [Status Information Interface](/fourier-grx-M4/docs/en/reference/user)

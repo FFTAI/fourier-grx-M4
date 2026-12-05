@@ -94,6 +94,10 @@ DOC_PAIRS = [
         "docs/ioboard/troubleshooting.md",
         "docs/en/ioboard/troubleshooting.md",
     ),
+    (
+        "docs/release/actuator.md",
+        "docs/en/release/actuator.md",
+    ),
 ]
 
 

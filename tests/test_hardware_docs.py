@@ -243,6 +243,8 @@ CROSSLINK_PAGES = (
     "docs/en/rehab.md",
     "docs/tasks.md",
     "docs/en/tasks.md",
+    "docs/release/actuator.md",
+    "docs/en/release/actuator.md",
 )
 
 # Pages whose every internal link belongs to this section, including the

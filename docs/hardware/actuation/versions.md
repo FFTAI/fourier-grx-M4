@@ -24,7 +24,7 @@ has_toc: true
 
 P1 与 T1 按同一版本基线供货，但两者的执行器型号常量不同：P1 为旋转 `FSA_TYPE_60_20_120B` × 4、直线 `FSA_TYPE_36_11_50` × 4；T1 为旋转 `FSA_TYPE_8029E` × 4、直线 `FSA_TYPE_36_14_80Z` × 4。型号映射见[类型与型号](/fourier-grx-M4/docs/hardware/actuation/types)。T2 使用另一组基线，固件与 P1/T1 不可交叉刷写。
 
-T2 实测固件/驱动均为 `3.104.225.222`，响应中的 `protocol_version` 为 3，与 `v3_async` 配置一致。本次查询时右腿拆修未装配，右腿按同左腿版本记录；复装后可补一次 8/8 实测。
+T2 实测固件/驱动均为 `3.104.225.222`，响应中的 `protocol_version` 为 3，与 `v3_async` 配置一致。本次查询时右腿拆修未装配，右腿按同左腿版本记录；复装后可补一次 8/8 实测。固件对象、文件大小和 SHA256 见[执行器固件](/fourier-grx-M4/docs/release/actuator)。
 
 ## 版本历史
 
@@ -101,5 +101,6 @@ print(info["firmware_version"], info["driver_version"])
 - [类型与型号](/fourier-grx-M4/docs/hardware/actuation/types)
 - [传动与换算](/fourier-grx-M4/docs/hardware/actuation/transmission)
 - [协议与速度前馈](/fourier-grx-M4/docs/hardware/actuation/protocol)
+- [执行器固件（下载与校验）](/fourier-grx-M4/docs/release/actuator)
 - [机型与设备参数](/fourier-grx-M4/docs/hardware/models)
 - [状态信息接口](/fourier-grx-M4/docs/reference/user)

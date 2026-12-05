@@ -42,6 +42,18 @@ ACTUATOR_CHILDREN_EN = [
     "Protocol and Velocity Feedforward",
     "Version Records",
 ]
+RELEASE_CHILDREN_ZH = [
+    "Fourier-GRX 固件",
+    "Fourier-M4 固件",
+    "IO Board 固件",
+    "执行器固件",
+]
+RELEASE_CHILDREN_EN = [
+    "Fourier-GRX Firmware",
+    "Fourier-M4 Firmware",
+    "IO Board Firmware",
+    "Actuator Firmware",
+]
 IOBOARD_CHILDREN_ZH = [
     "硬件与接口",
     "通信与 UDP 接口",
@@ -581,6 +593,32 @@ class SiteNavLiquidRenderTest(unittest.TestCase):
                 self.assert_current(current, True)
                 self.assertEqual(link_of(current).text().strip(), child_title)
                 self.assertEqual(len(item_children(io_board)), 7)
+
+    def test_release_children_are_listed_both_languages(self):
+        cases = (
+            (
+                "/docs/release.html",
+                "固件发布",
+                "/docs/release.html",
+                "固件发布 子菜单",
+                RELEASE_CHILDREN_ZH,
+            ),
+            (
+                "/docs/en/release.html",
+                "Firmware Releases",
+                "/docs/en/release.html",
+                "Firmware Releases submenu",
+                RELEASE_CHILDREN_EN,
+            ),
+        )
+        for url, title, href, label, children in cases:
+            with self.subTest(url=url):
+                html = self.render(url)
+                release = self.top_item(html, title, href)
+                self.assert_active(release, True, f"{title} active on its landing page")
+                self.assert_current(release, True)
+                self.assert_expander(release, label, True)
+                self.assertEqual(item_titles(release), children)
 
     def test_actuator_child_activates_three_levels_both_languages(self):
         cases = (
