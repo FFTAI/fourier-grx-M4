@@ -19,6 +19,16 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.89 (2026-12-05)
+
+**Documentation Update**
+
+- 🔍 **Source consistency pass**: compared against the `fourier-grx` 4.4.98 and `fourier-core` sources and corrected the decimal value of the `OPDFault` actuator error (`0x800` = **2048**, previously 2049), the effective prismatic PD gains used by the leg-length task (`algo_prismatic_pd_kp/kd` = 10 / 1, not the 100 / 1 algorithm-class default), and assist-PD pages that described the soft tier as the softest (soft has higher Kp/Kd than buttery)
+- 🧭 **Baselines**: hardware pages now use `fourier-grx` **4.4.98** as their implementation baseline; the task lifecycle and runtime architecture pages are re-based on 4.4.98, and the safety override table now includes the per-actuator 0.2 s communication timeout protection
+- 🧾 **Configuration defaults**: the startup configuration reference now distinguishes bundled release / sdk defaults from the code fallbacks used when a field is absent, so release / sdk values are not mistaken for code defaults
+- 🗂 **Reference sidebar completion**: adds a “Runtime & Tasks” group containing Runtime Architecture and Task Lifecycle and Switching, fixing their absence from the sidebar
+- 🏷 **Site version**: `doc_version` is now v1.2.89
+
 ### v1.2.88 (2026-12-04)
 
 **Release type**: `fourier-grx` **v4.4.98 internal build (`blaze` channel, not an official release)**; the current official release remains **4.4.78**, and this build does not replace it.

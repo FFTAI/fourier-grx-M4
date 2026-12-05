@@ -37,6 +37,8 @@ run_type="custom"
 
 The Startup Configuration File is a YAML-formatted file that contains various robot configuration parameters. The following sections describe the available options.
 
+> ℹ️ The “Default” column follows the bundled release / sdk configurations. When a field is entirely absent, the code applies its own fallback: for example `log_level` falls back to `"error"`, `peripheral.use_virtual_panel` / `peripheral.use_virtual_user` fall back to `false`, and `communication.period` / `record.period` fall back to `1.0 s`. Write the required values explicitly in custom configurations instead of relying on code fallbacks.
+
 ### Logging
 
 | Parameter  | Description                                                                              | Type    | Default  | Options                                          | User-editable |

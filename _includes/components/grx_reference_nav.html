@@ -10,27 +10,33 @@
 
 {% if is_en %}
   {% assign label_interfaces = 'Interfaces' %}
+  {% assign label_runtime = 'Runtime &amp; Tasks' %}
   {% assign label_robot_config = 'Robot &amp; Configuration' %}
   {% assign label_tools = 'Tools &amp; Troubleshooting' %}
 {% else %}
   {% assign label_interfaces = '接口参考' %}
+  {% assign label_runtime = '运行时与任务' %}
   {% assign label_robot_config = '机器人与配置' %}
   {% assign label_tools = '工具与排障' %}
 {% endif %}
 
 {% assign interfaces = pages | where_exp: "item", "item.nav_order >= 3.0" | where_exp: "item", "item.nav_order <= 3.2" | sort: "nav_order" %}
+{% assign runtime = pages | where_exp: "item", "item.nav_order >= 3.91" | where_exp: "item", "item.nav_order <= 3.92" | sort: "nav_order" %}
 {% assign robot_config = pages | where_exp: "item", "item.nav_order >= 3.3" | where_exp: "item", "item.nav_order <= 3.6" | sort: "nav_order" %}
 {% assign tools = pages | where_exp: "item", "item.nav_order >= 3.7" | where_exp: "item", "item.nav_order <= 3.9" | sort: "nav_order" %}
 
 {% assign active_interfaces = false %}
+{% assign active_runtime = false %}
 {% assign active_robot_config = false %}
 {% assign active_tools = false %}
 {% if is_reference_detail and no %}
   {% if no >= 3.0 and no <= 3.2 %}{% assign active_interfaces = true %}{% endif %}
+  {% if no >= 3.91 and no <= 3.92 %}{% assign active_runtime = true %}{% endif %}
   {% if no >= 3.3 and no <= 3.6 %}{% assign active_robot_config = true %}{% endif %}
   {% if no >= 3.7 and no <= 3.9 %}{% assign active_tools = true %}{% endif %}
 {% endif %}
 
 {% include components/grx_nav_group.html title=label_interfaces pages=interfaces active=active_interfaces %}
+{% include components/grx_nav_group.html title=label_runtime pages=runtime active=active_runtime %}
 {% include components/grx_nav_group.html title=label_robot_config pages=robot_config active=active_robot_config %}
 {% include components/grx_nav_group.html title=label_tools pages=tools active=active_tools %}

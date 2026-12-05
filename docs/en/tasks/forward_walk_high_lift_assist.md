@@ -20,7 +20,7 @@ Applicable models: M4L (P1 / T1 / T2). Planner counterpart: **4411**. The knee-r
 Task description:
 
 - Uses exactly the same trajectory as [Passive Forward Walking – High-Lift (4134 / 4135)](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift): swing-foot lift compensation on top of normal DSP forward walking. This page covers only the PD assist layer; trajectory generation, parameter meanings and algorithm details are on that page.
-- The assist ratio linearly interpolates joint PD gains between the buttery (most compliant) and soft (softest preset) levels and is latched once at startup, matching [Assisted Forward Walking (PD Mode, 4116)](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_pd).
+- The assist ratio linearly interpolates joint PD gains between the buttery (most compliant) and soft (stiffer preset) levels and is latched once at startup, matching [Assisted Forward Walking (PD Mode, 4116)](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_pd).
 - Start, stop, joystick and Dynalink reporting follow 4116. This task does not read `param_9` (torque protection) and does not provide a pause interface.
 - For the dt variant, see [Assisted Forward Walking – High-Lift (dt Mode)](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift_assist_adjust_dt).
 
@@ -33,7 +33,7 @@ Panel parameters reuse the passive version's step length / velocity / lift targe
 | `param_1` | Step length | 0.5 m | Same as normal forward walk |
 | `param_2` | Walking velocity | 0.5 m/s | Same as normal forward walk |
 | `param_3` | Final actual ground-clearance target | 10 cm | Unit: cm, accepted range 5–25 cm; ≤0 or unsent keeps the current value. The generator solves the raw target so the smoothed actual peak lands within ±5 mm of the goal |
-| `param_4` | Assist ratio | 0 | Range [0.0, 1.0]; unsent is treated as 0. 0 = buttery (most compliant), 1 = soft (softest preset) |
+| `param_4` | Assist ratio | 0 | Range [0.0, 1.0]; unsent is treated as 0. 0 = buttery (most compliant), 1 = soft (stiffer preset) |
 | `param_6` | Base height | Automatic | Same as normal forward walk |
 | `param_7` | Original DSP foot-lift height | 0.10 m | Applies before compensation and differs from the final ground-clearance target on `param_3` |
 | `param_8` | Double-support ratio | 0.2 | Valid range [0.0, 0.3]: an explicit 0.0 produces a trajectory with zero double support (single support only); values above 0.3 are clipped to 0.3; negative values (including -1) restore the default 0.2; if the field has never been sent since controller startup, the default 0.2 also applies; omitting it afterwards does not reset an already-latched value; DSP generation parameter |

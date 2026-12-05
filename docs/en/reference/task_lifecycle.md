@@ -12,7 +12,7 @@ nav_exclude: true
 * TOC
 {:toc}
 
-This page describes how a task is registered, selected, activated, run, and deactivated, and what `fourier-grx` actually does during a task switch. It is based on **v4.4.86**.
+This page describes how a task is registered, selected, activated, run, and deactivated, and what `fourier-grx` actually does during a task switch. It is based on **v4.4.98**.
 
 ## 1. Three layers
 
@@ -169,13 +169,14 @@ Before task update, each cycle checks:
 
 1. host heartbeat timeout;
 2. `flag_emergent_stop`;
-3. actuator errors / torque / velocity / position protection.
+3. actuator errors / communication timeouts / torque / velocity / position protection.
 
 | Condition | Behavior |
 |-----------|----------|
 | Heartbeat timeout | Standard models switch to `TASK_SERVO_OFF`; M4LT2 switches to high damping |
 | Hardware e-stop | Standard models disable; M4LT2 enters high-damping braking |
 | Actuator error | Switch to `TASK_IDLE`, set error flag |
+| Actuator communication timeout (0.2 s per actuator) | M4LT2 switches to high damping; P1 / T1 switch to `TASK_SERVO_OFF`; a partial timeout latches and keeps protection active until cleared |
 | Torque / velocity / position protection | Switch to `TASK_SERVO_OFF`; flags latch until cleared |
 
 A newly sent task can therefore be overridden by safety logic. When diagnosing “task did not run,” check `flag_emergent_stop`, `flag_host_heartbeat_timeout`, `flag_robot_fault`, and protection flags first.

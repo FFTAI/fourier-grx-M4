@@ -45,7 +45,7 @@ Communication follows a **server / client** model:
 | Data port           | `5566` (server listens)            |
 | Auto-discovery port | `9527` (broadcast port)            |
 | Max packet size     | 65,507 bytes (UDP theoretical max) |
-| Default period      | 20 ms (50 Hz), configurable        |
+| Default period      | 20 ms (50 Hz) in bundled configs, configurable; falls back to 1.0 s when absent |
 
 > ℹ️ **Note**: UDP does not guarantee packet ordering or delivery. On a wired LAN with sufficient bandwidth, packet loss is typically negligible.
 

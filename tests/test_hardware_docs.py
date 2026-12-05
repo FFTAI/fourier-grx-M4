@@ -110,7 +110,7 @@ MODEL_CONFIGS = {
     "T2": CORE_ROOT / "config" / "m4l" / "config_M4L_T2_release.yaml",
 }
 
-# Baseline read from the release configs of fourier-grx 4.4.97. Keeping the
+# Baseline read from the release configs of fourier-grx 4.4.98. Keeping the
 # expected values here as well as reading the YAML means a silent change on
 # either side (config or documentation) is reported.
 BASELINE_MODEL_FACTS = {
@@ -645,6 +645,36 @@ class HardwareDocsStructureTest(unittest.TestCase):
                 DOC_PAIRS,
                 f"{chinese_path} and {english_path} must be checked as a pair",
             )
+
+    def test_hardware_pages_track_current_source_version(self):
+        pyproject = CORE_ROOT / "pyproject.toml"
+        self.assertTrue(
+            pyproject.is_file(),
+            f"missing source pyproject {pyproject}; set FOURIER_GRX_ROOT to "
+            "the fourier-grx checkout",
+        )
+        match = re.search(
+            r'^version\s*=\s*"([^"]+)"',
+            pyproject.read_text(encoding="utf-8"),
+            re.MULTILINE,
+        )
+        self.assertIsNotNone(match, "source pyproject has no project version")
+        version = match.group(1)
+
+        for chinese_path, english_path in HARDWARE_PAIRS:
+            for relative_path in (chinese_path, english_path):
+                text = (ROOT / relative_path).read_text(encoding="utf-8")
+                self.assertIn(
+                    version,
+                    text,
+                    f"{relative_path} must declare the current implementation "
+                    f"baseline {version}",
+                )
+                self.assertNotIn(
+                    "4.4.97",
+                    text,
+                    f"{relative_path} still carries the previous 4.4.97 baseline",
+                )
 
     def test_ioboard_keeps_original_paths_and_children(self):
         for prefix, index_parent in (

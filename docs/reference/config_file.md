@@ -34,7 +34,9 @@ run_type="custom"
 
 ## 启动配置文件的内容
 
-启动配置文件是一个 YAML 格式的文件，包含了机器人的各种配置参数。以下是一些常见的配置项：
+启动配置文件是一个 YAML 格式的文件，包含了机器人的各种配置参数。以下是一些常见的配置项。
+
+> ℹ️ 表中的“默认值”以随包 release / sdk 配置为基线。字段完全缺省时，代码有自己的回退值：例如 `log_level` 回退为 `"error"`，`peripheral.use_virtual_panel` / `peripheral.use_virtual_user` 回退为 `false`，`communication.period` 与 `record.period` 回退为 `1.0 s`。自定义配置应显式写入所需值，不要依赖代码回退。
 
 ### 日志相关
 

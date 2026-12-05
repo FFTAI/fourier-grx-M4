@@ -12,7 +12,7 @@ nav_exclude: true
 * TOC
 {:toc}
 
-This page explains how `fourier-grx` processes, threads, control loops, and communication paths fit together. It is based on `fourier-grx` **v4.4.86**. Internal implementation may change; integrate against the stable interfaces described here, not private class or function names.
+This page explains how `fourier-grx` processes, threads, control loops, and communication paths fit together. It is based on `fourier-grx` **v4.4.98**. Internal implementation may change; integrate against the stable interfaces described here, not private class or function names.
 
 > ℹ️ This page is for integrators and developers who need to understand how the program runs. To operate the robot, start with [Quick Start](/fourier-grx-M4/docs/en/quickstart) and the on-site operating instructions.
 
@@ -67,7 +67,7 @@ This page explains how `fourier-grx` processes, threads, control loops, and comm
                       → task availability → task switch
 3. Algorithm          old on_deactivate → new on_activate
                       → current on_enter → on_tick → on_exit
-4. Protection         actuator error / torque / velocity / position
+4. Protection         actuator error / communication timeout / torque / velocity / position
 5. Hardware output    joint or actuator download()
 6. State publish      shared state / Dynalink buffers
 ```

@@ -12,9 +12,9 @@ nav_exclude: true
 * TOC
 {:toc}
 
-This page lists only the P1 / T1 / T2 differences in training tasks and in the calibration tasks that share their parameters. It does not restate task semantics. For the task list, TIDs, panel parameters, and execution flow, see [Task Description](/fourier-grx-M4/docs/en/tasks) and the individual task pages. The implementation baseline is `fourier-grx` **4.4.97** (`pyproject.toml`), with configuration taken from `config/m4l/config_M4L_*_release.yaml`.
+This page lists only the P1 / T1 / T2 differences in training tasks and in the calibration tasks that share their parameters. It does not restate task semantics. For the task list, TIDs, panel parameters, and execution flow, see [Task Description](/fourier-grx-M4/docs/en/tasks) and the individual task pages. The implementation baseline is `fourier-grx` **4.4.98** (`pyproject.toml`), with configuration taken from `config/m4l/config_M4L_*_release.yaml`.
 
-> **Version baseline**: The values on this page come from the 4.4.97 source and configuration. `docs/changelog.md` and the update logs at the bottom of task pages describe the version at the time (for example, the hard set had other tunings in earlier versions); they are not the current parameter truth. Use this page and the 4.4.97 source.
+> **Version baseline**: The values on this page come from the 4.4.98 source and configuration. `docs/changelog.md` and the update logs at the bottom of task pages describe the version at the time (for example, the hard set had other tunings in earlier versions); they are not the current parameter truth. Use this page and the 4.4.98 source.
 
 > **Scope of the numbers**: The Hz, s, J, and torque/force values on this page come from code or configuration. `joint_protect_effort` (140 Nm for rotary joints; 18.0 for prismatic joints, whose source unit comment is `Nm or N`; this is a pass-through actuator-torque quantity, not converted to thrust and not an 18 N thrust limit) and the calibration contact threshold are software limits, not rated or peak torque. URDF values are not used to infer robot mass, inertia, or transmission type. For mechanical specifications, see [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models) and [Actuators and Transmission](/fourier-grx-M4/docs/en/hardware/actuation).
 
@@ -226,4 +226,4 @@ Pending hardware or on-robot confirmation:
 - The actual tracking benefit of POSITION-mode `v_ff`. All three models carry the field at the protocol layer, but whether the actuator firmware uses it in the same way, and how much it helps, requires on-robot validation per model.
 - The relationship between 5.5 / 6.0 Nm and the actual mechanical limit, contact stiffness, and lead-screw condition. The value is a software contact criterion, not a mechanical limit.
 - Emergency-stop behavior depends on the IOBoard firmware version. From v1.0.0.3 onward, the emergency-stop button no longer directly cuts 38 V; verify against the firmware on the actual robot.
-- The 4.4.97 internal build notes do not claim on-robot motion or calibration-write validation; the values on this page are a code baseline, not hardware measurements.
+- The 4.4.98 internal build notes do not claim on-robot motion, adjustment or calibration-write validation; the values on this page are a code baseline, not hardware measurements.

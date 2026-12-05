@@ -19,7 +19,7 @@ has_toc: true
 任务描述：
 
 - 轨迹与[被动前向行走 高抬腿（4134 / 4135）](/fourier-grx-M4/docs/tasks/forward_walk_high_lift)完全一致：在普通 DSP 前向行走的基础上补偿摆动脚抬升高度。本页只说明助力执行部分的差异，轨迹生成、参数含义与算法原理见该页。
-- 助力系数在 buttery（最柔顺）与 soft（最软一档）之间对关节 PD 增益做线性插值，只在启动阶段写入一次；语义与[助力前向行走（PD 模式，4116）](/fourier-grx-M4/docs/tasks/forward_walk_assist_adjust_pd)一致。
+- 助力系数在 buttery（最柔顺）与 soft（刚度较高的一档）之间对关节 PD 增益做线性插值，只在启动阶段写入一次；语义与[助力前向行走（PD 模式，4116）](/fourier-grx-M4/docs/tasks/forward_walk_assist_adjust_pd)一致。
 - 启动、停止、摇杆与 Dynalink 上报沿用 4116。本任务不读取 `param_9`（过力矩保护），也不提供暂停接口。
 - dt 模式见[助力前向行走 高抬腿（dt 模式）](/fourier-grx-M4/docs/tasks/forward_walk_high_lift_assist_adjust_dt)。
 
@@ -32,7 +32,7 @@ has_toc: true
 | `param_1` | 步长 | 0.5 m | 与普通前向行走一致 |
 | `param_2` | 步行速度 | 0.5 m/s | 与普通前向行走一致 |
 | `param_3` | 最终实际离地峰值目标 | 10 cm | 单位 cm，允许范围 5～25 cm；≤0 或未发送时沿用当前值；生成器反解原始目标，使平滑后的实际峰值进入目标 ±5 mm 容差 |
-| `param_4` | 助力系数 | 0 | 范围 [0.0, 1.0]，未发送时按 0 处理。0 = buttery 最柔顺，1 = soft 最软一档 |
+| `param_4` | 助力系数 | 0 | 范围 [0.0, 1.0]，未发送时按 0 处理。0 = buttery（最柔顺），1 = soft（刚度较高，Kp/Kd 更大） |
 | `param_6` | 基座高度 | 自动 | 与普通前向行走一致 |
 | `param_7` | DSP 原始足端抬升高度 | 0.10 m | 作用于补偿前的 DSP 轨迹，与 `param_3` 的最终离地目标不同 |
 | `param_8` | 双支撑期占比 | 0.2 | 有效范围 [0.0, 0.3]：显式 0.0 生成零双支撑（纯单支撑）轨迹；超过 0.3 限幅为 0.3；负值（含 -1）恢复默认值 0.2；控制器启动后从未收到过该字段时同样使用默认值 0.2，之后省略该字段不会重置已锁存的值；仅 DSP 生成参数 |
