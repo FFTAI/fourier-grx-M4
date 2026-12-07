@@ -56,6 +56,8 @@ Task description:
 | 3 | 25.0° | 15.1° | 40.1° | 55.0° | 0° |
 | 4 | 30.0° | 15.1° | 45.1° | 55.0° | 0° |
 
+> Version difference: `fourier-grx` 4.4.97–4.4.98 used the remapped levels; from 4.4.99 the original levels 1–4 listed here are restored.
+
 **Knee restriction level** (the knee swing peak stays at 55° and the hip shifts forward as the restriction grows; mean hip angles are shown for default hip amplitude level 2):
 
 | Level | Knee extension floor | Knee swing peak | Mean hip angle |
