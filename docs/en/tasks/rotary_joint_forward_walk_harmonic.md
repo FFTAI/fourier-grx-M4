@@ -51,21 +51,19 @@ Task description:
 
 | Level | Hip forward peak | Hip backward peak | Hip span | Knee swing peak | Knee extension floor |
 |---|---|---|---|---|---|
-| 1 | 23.0° | 13.1° | 36.1° | 55.0° | 0° |
-| 2 | 25.0° | 15.1° | 40.1° | 55.0° | 0° |
-| 3 | 27.5° | 15.1° | 42.6° | 55.0° | 0° |
+| 1 | 20.1° | 10.0° | 30.1° | 53.0° | 0° |
+| 2 | 23.0° | 13.1° | 36.1° | 55.0° | 0° |
+| 3 | 25.0° | 15.1° | 40.1° | 55.0° | 0° |
 | 4 | 30.0° | 15.1° | 45.1° | 55.0° | 0° |
-
-> Current level mapping: levels 1 / 2 / 4 use the original levels 2 / 3 / 4 respectively, and level 3 is an equal-weight blend of the original level 3 and 4 trajectories. Default level 2 therefore uses the original level 3 data.
 
 **Knee restriction level** (the knee swing peak stays at 55° and the hip shifts forward as the restriction grows; mean hip angles are shown for default hip amplitude level 2):
 
 | Level | Knee extension floor | Knee swing peak | Mean hip angle |
 |---|---|---|---|
 | 1 (0°) | 0° | 55° | −6.6° |
-| 2 (5°) | 5.0° | 55° | −10.3° |
-| 3 (10°) | 10.0° | 55° | −14.1° |
-| 4 (15°) | 15.0° | 55° | −16.6° |
+| 2 (5°) | 5.0° | 55° | −10.7° |
+| 3 (10°) | 10.0° | 55° | −14.8° |
+| 4 (15°) | 15.0° | 55° | −17.3° |
 
 **Cadence level** ("stride" = one left step + one right step = one full left-right cycle; the requirement range is 3.0 ~ 5.25 s per stride):
 
@@ -102,7 +100,7 @@ Task description:
 | Reference trajectory maximum position | `rehab.reference_joint_position_max` |
 | Reference trajectory minimum position | `rehab.reference_joint_position_min` |
 
-> `gait_name` is the key of the coefficient entry for the current levels, in the form `m4_<suffix>_land_<N>`: the suffix x4 / 5x4 / 10x4 / 15x4 encodes the knee restriction 0 / 5 / 10 / 15°, and `land_N` is the hip amplitude level. The original table name is recorded in the entry's `source.table`, with `mean(ys_gait_land_3, ys_gait_land_4)` for the blended level. **It is not intended for end-user display**; hosts should show `gait_amplitude_level`, `gait_knee_restriction_deg`, and `gait_speed_level` instead. These five gait report fields are cleared when the task exits, with `gait_name` as an empty string.
+> `gait_name` is the key used to trace the source table, in the form `m4_<suffix>_land_<N>`: the suffix x4 / 5x4 / 10x4 / 15x4 encodes the knee restriction 0 / 5 / 10 / 15°, and `land_N` is hip amplitude level 1..4, directly matching the original `ys_gait_land_<N>` table. **It is not intended for end-user display**; hosts should show `gait_amplitude_level`, `gait_knee_restriction_deg`, and `gait_speed_level` instead. These five gait report fields are cleared when the task exits, with `gait_name` as an empty string.
 
 ### Command Interface
 
