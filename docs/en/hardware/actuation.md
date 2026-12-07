@@ -13,7 +13,7 @@ nav_exclude: true
 * TOC
 {:toc}
 
-This section describes the actuator types, joint mapping, transmission conversion factors, FSA protocol and velocity-feedforward path for the three M4L variants (M4LP1, M4LT1, M4LT2), and records the observed version baselines. The implementation baseline is `fourier-grx` **4.4.98** source; this section is not a datasheet for the actuators, reducers, or the complete robot.
+This section describes the actuator types, joint mapping, transmission conversion factors, FSA protocol and velocity-feedforward path for the three M4L variants (M4LP1, M4LT1, M4LT2), and records the observed version baselines. The implementation baseline is `fourier-grx` **4.4.99** source; this section is not a datasheet for the actuators, reducers, or the complete robot.
 
 > ⚠️ Do not infer robot payload, rated torque, or peak torque from URDF mass/inertia, joint protection thresholds, or PD gains. These quantities are not interchangeable.
 
@@ -41,7 +41,7 @@ The type constants are code facts; classification conflicts, rating boundaries, 
 | Category | How this section treats it |
 |---|---|
 | Hardware specification | Only data that the hardware team can verify; any value without datasheet support is labeled with its source and pending status |
-| Code/configuration fact | Type constants, parameter arrays, protocol frame fields, and branches directly readable in the 4.4.98 source |
+| Code/configuration fact | Type constants, parameter arrays, protocol frame fields, and branches directly readable in the 4.4.99 source |
 | Verifiable mechanism | Behavior confirmed by a code path or protocol format, such as how protection trips or whether a velocity feedforward value enters the frame |
 | Pending hardware confirmation | Conflicting evidence in the repository, code comments without a datasheet, or design intent that needs confirmation. No definitive conclusion is drawn |
 

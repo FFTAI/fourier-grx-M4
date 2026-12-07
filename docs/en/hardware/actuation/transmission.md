@@ -12,7 +12,7 @@ nav_exclude: true
 * TOC
 {:toc}
 
-This page explains the different "reduction ratio" quantities in code, the conversion from actuator position/velocity to joint units, and the effort pass-through boundary for prismatic joints. The implementation baseline is `fourier-grx` **4.4.98** source; this page is not a datasheet for the actuators, reducers, or the complete robot.
+This page explains the different "reduction ratio" quantities in code, the conversion from actuator position/velocity to joint units, and the effort pass-through boundary for prismatic joints. The implementation baseline is `fourier-grx` **4.4.99** source; this page is not a datasheet for the actuators, reducers, or the complete robot.
 
 > ⚠️ The conversion factors on this page are for kinematics or gain tuning only. They must not be used to infer reducer ratio, rated torque, or robot thrust.
 

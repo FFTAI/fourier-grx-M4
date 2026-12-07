@@ -12,7 +12,7 @@ nav_exclude: true
 * TOC
 {:toc}
 
-This page records the observed actuator firmware versions, driver versions, and model baselines for the three M4L variants, and gives the query method. The implementation baseline is `fourier-grx` **4.4.98**; version data comes from on-robot queries, with the query date and evidence recorded in the tables.
+This page records the observed actuator firmware versions, driver versions, and model baselines for the three M4L variants, and gives the query method. The implementation baseline is `fourier-grx` **4.4.99**; version data comes from on-robot queries, with the query date and evidence recorded in the tables.
 
 > ⚠️ This page records "what version is installed on the robot", not "what version the configuration expects", and not an actuator datasheet. Configuration expectations are in [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models); protocol and transmission background is in [Actuators and Transmission](/fourier-grx-M4/docs/en/hardware/actuation).
 

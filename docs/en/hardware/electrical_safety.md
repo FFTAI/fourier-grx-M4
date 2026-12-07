@@ -12,7 +12,7 @@ nav_exclude: true
 * TOC
 {:toc}
 
-This page describes the M4L electrical and signal chain from the battery and IOBoard through the relays to the main controller, actuators, and host heartbeat, plus the software response after an emergency stop. It is written for integrators, commissioning engineers, and on-site operators. Software behavior is based on the `fourier-grx` **4.4.98** code and release configuration; IO Board behavior follows the IO Board version notes (v1.0.0.4).
+This page describes the M4L electrical and signal chain from the battery and IOBoard through the relays to the main controller, actuators, and host heartbeat, plus the software response after an emergency stop. It is written for integrators, commissioning engineers, and on-site operators. Software behavior is based on the `fourier-grx` **4.4.99** code and release configuration; IO Board behavior follows the IO Board version notes (v1.0.0.4).
 
 > ⚠️ This page describes implementation behavior. It is not a safety-level, certification, or compliance statement; overall machine safety requirements are governed by the product instructions, risk assessment, and on-site operating procedures.
 

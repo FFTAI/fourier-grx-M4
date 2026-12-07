@@ -12,7 +12,7 @@ nav_exclude: true
 * TOC
 {:toc}
 
-This page explains the fast-frame field differences between the `v2_async` protocol used by P1/T1 and the `v3_async` protocol used by T2, and whether velocity feedforward can enter the frame. The implementation baseline is `fourier-grx` **4.4.98** source; this page is not a datasheet for actuator firmware or robot performance.
+This page explains the fast-frame field differences between the `v2_async` protocol used by P1/T1 and the `v3_async` protocol used by T2, and whether velocity feedforward can enter the frame. The implementation baseline is `fourier-grx` **4.4.99** source; this page is not a datasheet for actuator firmware or robot performance.
 
 ## FSA Frames and Velocity Feedforward
 

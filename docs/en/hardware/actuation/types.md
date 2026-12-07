@@ -12,7 +12,7 @@ nav_exclude: true
 * TOC
 {:toc}
 
-This page describes the eight-joint mapping, actuator type constants, and P1 type classification for the three M4L variants, and draws the boundary between protection thresholds and rated torque. The implementation baseline is `fourier-grx` **4.4.98** source; this page is not a datasheet for the actuators, reducers, or the complete robot.
+This page describes the eight-joint mapping, actuator type constants, and P1 type classification for the three M4L variants, and draws the boundary between protection thresholds and rated torque. The implementation baseline is `fourier-grx` **4.4.99** source; this page is not a datasheet for the actuators, reducers, or the complete robot.
 
 > ⚠️ Do not infer robot payload, rated torque, or peak torque from URDF mass/inertia, joint protection thresholds, or PD gains. These quantities are not interchangeable.
 

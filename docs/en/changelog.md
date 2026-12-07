@@ -19,6 +19,24 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.91 (2026-12-07)
+
+**Release type**: `fourier-grx` **v4.4.99 internal build (`blaze` channel, not an official release)**; the current official release remains **4.4.78**, and this build does not replace it.
+
+**User-visible changes**
+
+- **Restore the original Harmonic hip-amplitude levels**: reverts the 4.4.97 remapping, so levels 1 / 2 / 3 / 4 use the original `ys_gait_land_1..4` tables directly again and the hip spans return to 30.1° / 36.1° / 40.1° / 45.1° (0° knee restriction); `land_N` in `gait_name` maps one-to-one to the original tables again, and `param_1` again matches `robot_gait_length_level`
+- Host configurations tuned against the 4.4.97 remapping and relying on the blended old level 3 curve must re-check the amplitude level after upgrading
+
+**Installation and compatibility**
+
+- Package `fourier-grx-4.4.99-linux-arm64-cpu-m4l-blaze.deb` (`linux/arm64`); install with `fourier-grx update` (reads the release index) or `fourier-grx update 4.4.99`
+- Built in an Ubuntu 22.04 environment
+- ⚠️ No real-machine walking was validated; the restored levels still require the usual confirmation of direction, amplitude and left/right symmetry
+- 🏷 **Site version**: `doc_version` is now v1.2.91
+
+**Release page**: [Fourier-GRX firmware 4.4.99](/fourier-grx-M4/docs/en/release/fourier-grx#4499) (internal build · Active)
+
 ### v1.2.90 (2026-12-05)
 
 **Licensing**

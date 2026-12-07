@@ -24,6 +24,7 @@ nav_exclude: true
 
 | Release Date | Version | Download | Release Notes | Release Type | Support |
 |--------------|---------|----------|---------------|--------------|---------|
+| 2026-12-07 | 4.4.99 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.99-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4499) | Internal build | ✅ Active |
 | 2026-12-04 | 4.4.98 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.98-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4498) | Internal build | ✅ Active |
 | 2026-12-03 | 4.4.97 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.97-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4497) | Internal build | ✅ Active |
 | 2026-12-02 | 4.4.96 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.96-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4496) | Internal build | ✅ Active |
@@ -133,6 +134,28 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 ---
 
 ## Release Notes
+
+### 4.4.99
+
+> ⚠️ Release class: **internal build (blaze channel), not an official release** &nbsp;·&nbsp; Support: **Active**. The latest official release at publication time remains 4.4.78, still under long-term support.
+
+> 📅 2026-12-07 &nbsp;·&nbsp; Platform: `linux/arm64`
+
+🎛 **Restore the original Harmonic hip-amplitude levels**
+
+- Reverts the level remapping introduced in 4.4.97: 4131 and its feedforward / assist / knee-restricted / planner variants return to using the original **`ys_gait_land_1..4` tables directly for levels 1 / 2 / 3 / 4**, with no adjacent-level blending.
+- Restores the original hip spans of **30.1° / 36.1° / 40.1° / 45.1°** (0° knee restriction, URDF frame) and each level's original curve shape; the peak knee swing remains 53.0° / 55.0°.
+- `land_N` in `gait_name` again maps one-to-one to the original `ys_gait_land_N` table, `source.table` no longer contains a `mean(...)` blend record, and `param_1` again matches m4's `robot_gait_length_level`.
+- Hosts that tuned training profiles against the 4.4.97 remapping and rely on the blended old level 3 curve must re-check their amplitude level after upgrading.
+
+✅ **Validation**
+
+- All **296** main-repository safe tests and **45** documentation/example tests pass (offline configuration, mocked network, no hardware communication).
+- Harmonic level tests now assert the original levels 1..4, hip spans and one-to-one source tables; the coefficient table is regenerated from the original tables.
+- The release package is built in an Ubuntu 22.04 container, preventing dependencies on glibc newer than 2.35 from entering the package.
+- No real-machine walking was validated; the restored levels come from the existing original coefficient tables, but direction, amplitude and left/right symmetry still need the usual confirmation with mechanical support and an emergency stop ready.
+
+---
 
 ### 4.4.98
 

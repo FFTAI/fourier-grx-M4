@@ -11,7 +11,7 @@ nav_exclude: true
 
 This section describes the hardware composition of the M4L series (P1 / T1 / T2), the assumptions the SDK makes about that hardware, and where those assumptions appear in code and configuration. It is intended for developers and field staff who need to confirm model differences, actuator protocols, training-parameter provenance, and the emergency-stop chain.
 
-> ℹ️ The implementation baseline is `fourier-grx` **4.4.98** and `config/m4l/config_M4L_*_release.yaml`. Hardware specifications are governed by the specification sheet, drawings, and nameplate for the relevant model. This section is not a service manual and does not replace the robot manual.
+> ℹ️ The implementation baseline is `fourier-grx` **4.4.99** and `config/m4l/config_M4L_*_release.yaml`. Hardware specifications are governed by the specification sheet, drawings, and nameplate for the relevant model. This section is not a service manual and does not replace the robot manual.
 
 ## Scope
 
@@ -62,7 +62,7 @@ This section uses four labels so readers can judge whether a statement can be us
 | Label | Meaning | Rule of use |
 |---|---|---|
 | Specification | Manufacturer specification sheet, drawings, robot nameplate, or official manual | Used as a hardware parameter only when a specific document can be cited; otherwise the item is marked pending |
-| Current implementation | `fourier-grx` 4.4.98 code and `config/m4l/*_release.yaml` | Describes what the SDK actually reads, sends, or checks; not a hardware limit |
+| Current implementation | `fourier-grx` 4.4.99 code and `config/m4l/*_release.yaml` | Describes what the SDK actually reads, sends, or checks; not a hardware limit |
 | Design note | Design intent in code comments or task descriptions | Explains mechanisms and rationale; not automatically a hardware fact or a clinical conclusion |
 | Pending confirmation | No authoritative source or no on-robot verification yet | Stated explicitly; never filled in with guesses, URDF values, or protection thresholds |
 
@@ -75,7 +75,7 @@ When using this section:
 
 ## Version and Scope
 
-- Code version: `4.4.98` in `pyproject.toml`. The behavior described here is for that version; `4.4.98` is a software version, not a hardware version or model code.
+- Code version: `4.4.99` in `pyproject.toml`. The behavior described here is for that version; `4.4.99` is a software version, not a hardware version or model code.
 - Configuration baseline: `config/m4l/config_M4L_P1_release.yaml`, `config_M4L_T1_release.yaml`, and `config_M4L_T2_release.yaml`. `debug`, `sdk`, `server`, and `offline` configurations may override control or communication parameters, so the matrix in this section does not automatically apply to them.
 - Model scope: M4LP1, M4LT1, and M4LT2. Other robot families (such as GR3Mini and GRMini3) are out of scope.
 - Hardware scope: only hardware facts relevant to SDK configuration, communication, protection, and task parameters. Structural strength, electrical design, harnesses, and repair procedures are out of scope.

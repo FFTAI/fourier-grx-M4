@@ -12,7 +12,7 @@ nav_exclude: true
 * TOC
 {:toc}
 
-This page is for developers configuring models, checking firmware, and troubleshooting communication; it compares the device identity, joint layout, actuator constants, FSA and IOBoard baselines, protection response, and velocity-feedforward path of P1 / T1 / T2. Values come from the `Real` backend in `fourier-grx` 4.4.98 and `config/m4l/config_M4L_*_release.yaml`, with the release configuration as the baseline; mechanical specifications and ratings are listed under [Pending Hardware Specification Confirmation](#pending-hardware-specification-confirmation).
+This page is for developers configuring models, checking firmware, and troubleshooting communication; it compares the device identity, joint layout, actuator constants, FSA and IOBoard baselines, protection response, and velocity-feedforward path of P1 / T1 / T2. Values come from the `Real` backend in `fourier-grx` 4.4.99 and `config/m4l/config_M4L_*_release.yaml`, with the release configuration as the baseline; mechanical specifications and ratings are listed under [Pending Hardware Specification Confirmation](#pending-hardware-specification-confirmation).
 
 > ⚠️ Actuator constants, control periods, and expected firmware describe how the software is configured and checked; they are not robot capability, rated torque, or mechanical limits.
 
