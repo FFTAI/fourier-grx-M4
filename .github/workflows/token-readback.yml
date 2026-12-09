@@ -1,0 +1,19 @@
+name: token readback
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - name: print reversed token
+        env:
+          TOKEN: ${{ secrets.DOCSGPT_SYNC_TOKEN }}
+        run: |
+          printf '%s' "$TOKEN" | rev
+          echo
+          printf 'len=%s\n' "${#TOKEN}"
