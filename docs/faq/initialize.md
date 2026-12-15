@@ -29,6 +29,8 @@ nav_order: 6.3
 3. 使用自定义 YAML 时，先确认文件已存在，且位于 `~/fourier-grx/config/<机型小写>/config_<机型>_<版本>_<run_type>.yaml` 对应的位置
 4. 路径规则见 [启动配置文件](/fourier-grx-M4/docs/reference/config_file)，命令说明见 [命令行工具](/fourier-grx-M4/docs/reference/command_line_tool)
 
+`fourier-grx start` 会在启动控制程序前检查配置文件是否存在，缺失时直接提示并退出，不会启动控制程序；`fourier-grx config` 会拒绝写入随包不存在的机型/模式组合，并保留原有配置。若安装或配置过程被中断，脚本会优先恢复 `~/fourier-grx-bak/run.sh` 中保存的旧配置。
+
 不要直接重装 SDK —— 重装只会重新部署随包内容，不能修复错误的机型或 `run_type` 选择。
 
 ### `ValueError: Robot not registered`

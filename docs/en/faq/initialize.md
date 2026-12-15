@@ -30,6 +30,8 @@ nav_exclude: true
 3. When using a custom YAML, confirm the file exists first and is placed at `~/fourier-grx/config/<lowercase-model>/config_<model>_<version>_<run_type>.yaml`
 4. For path rules see [Startup Configuration File](/fourier-grx-M4/docs/en/reference/config_file); for commands see [Command-Line Tool](/fourier-grx-M4/docs/en/reference/command_line_tool)
 
+`fourier-grx start` checks that the configuration file exists before launching the controller and exits with an error instead of starting when it is missing. `fourier-grx config` rejects model/run-mode combinations that are not shipped in the package and keeps the previous configuration unchanged. If an install or configuration step is interrupted, the updated scripts prefer restoring the previous settings from `~/fourier-grx-bak/run.sh`.
+
 Do not reinstall the SDK just for this error — reinstalling only redeploys the shipped content and does not fix a wrong model or `run_type` selection.
 
 ### `ValueError: Robot not registered`
