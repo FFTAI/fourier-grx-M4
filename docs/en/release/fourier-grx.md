@@ -24,6 +24,7 @@ nav_exclude: true
 
 | Release Date | Version | Download | Release Notes | Release Type | Support |
 |--------------|---------|----------|---------------|--------------|---------|
+| 2026-12-15 | 4.4.100 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.100-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44100) | Internal build | ✅ Active |
 | 2026-12-07 | 4.4.99 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.99-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4499) | Internal build | ✅ Active |
 | 2026-12-04 | 4.4.98 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.98-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4498) | Internal build | ✅ Active |
 | 2026-12-03 | 4.4.97 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.97-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4497) | Internal build | ✅ Active |
@@ -134,6 +135,29 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 ---
 
 ## Release Notes
+
+### 4.4.100
+
+> ⚠️ Release class: **internal build (blaze channel), not an official release** &nbsp;·&nbsp; Support: **Active**. The latest official release at publication time remains 4.4.78, still under long-term support.
+
+> 📅 2026-12-15 &nbsp;·&nbsp; Platform: `linux/arm64`
+
+🛠 **Installation/configuration interruptions no longer lose `run.sh` settings**
+
+- The bundled `run.sh` now defaults to **M4L / T2 / debug** and checks that the target configuration file exists before launch; when unconfigured or the config file is missing it exits with a clear message (exit code 3) before starting the binary.
+- `config.sh` only accepts configuration files actually shipped in the package and writes `run.sh` atomically through a temporary file, so an interrupted configuration run cannot leave mixed old/new fields; missing or invalid configuration keeps the previous settings and reports an error.
+- `--auto` deployment in a non-interactive terminal with no reusable previous configuration now fails explicitly, telling the operator to run `fourier-grx config` from a terminal instead of hanging or continuing with a partial configuration.
+- On installation/configuration failure, script exit or INT / TERM / HUP, `deb_run.sh` restores the pre-install configuration from `~/fourier-grx-bak/run.sh` first, falling back to the package backup only when no valid previous configuration exists.
+
+✅ **Validation**
+
+- All **306** main-repository safe tests and **55** documentation/example tests pass (offline configuration, mocked network, no hardware communication).
+- Eight new startup / configuration / restore regression tests cover the bundled default configuration, pre-launch config check, atomic writes and missing-config protection, non-interactive `--auto` failure, and previous-config-first restore with package-backup fallback.
+- Harmonic original-coefficient lock tests now also assert the generated table hash and original levels 1..4 source tables / knee-swing peaks; test and comment updates only, with no gait output change.
+- The release package is built in an Ubuntu 22.04 container, preventing dependencies on glibc newer than 2.35 from entering the package.
+- No real-machine installation/configuration was validated; interruption recovery and configuration checks still need the usual confirmation on a target device.
+
+---
 
 ### 4.4.99
 

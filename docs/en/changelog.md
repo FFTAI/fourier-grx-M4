@@ -19,6 +19,24 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.92 (2026-12-15)
+
+**Release type**: `fourier-grx` **v4.4.100 internal build (`blaze` channel, not an official release)**; the current official release remains **4.4.78**, and this build does not replace it.
+
+**User-visible changes**
+
+- **Installation/configuration interruptions no longer lose `run.sh` settings**: the bundled `run.sh` now defaults to M4L / T2 / debug and validates that the config file exists before launch; `config.sh` accepts only shipped configurations and writes atomically, and `--auto` fails explicitly in a non-interactive terminal with no previous config; on install or configuration failure the previous settings in `~/fourier-grx-bak/run.sh` are restored first, falling back to the package backup only when no valid previous configuration exists
+- **Hardware implementation baseline sync**: hardware system pages and task/runtime baselines now use `fourier-grx` 4.4.100
+
+**Installation and compatibility**
+
+- Package `fourier-grx-4.4.100-linux-arm64-cpu-m4l-blaze.deb` (`linux/arm64`); install with `fourier-grx update` (reads the release index) or `fourier-grx update 4.4.100`
+- Built in an Ubuntu 22.04 environment
+- ⚠️ No real-machine installation or configuration was validated; configuration checks and interruption recovery still require the usual confirmation on a target device
+- 🏷 **Site version**: `doc_version` is now v1.2.92
+
+**Release page**: [Fourier-GRX firmware 4.4.100](/fourier-grx-M4/docs/en/release/fourier-grx#44100) (internal build · Active)
+
 ### v1.2.91 (2026-12-07)
 
 **Release type**: `fourier-grx` **v4.4.99 internal build (`blaze` channel, not an official release)**; the current official release remains **4.4.78**, and this build does not replace it.
