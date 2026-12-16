@@ -24,6 +24,7 @@ nav_exclude: true
 
 | Release Date | Version | Download | Release Notes | Release Type | Support |
 |--------------|---------|----------|---------------|--------------|---------|
+| 2026-12-16 | 4.4.101 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.101-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44101) | Internal build | ✅ Active |
 | 2026-12-15 | 4.4.100 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.100-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44100) | Internal build | ✅ Active |
 | 2026-12-07 | 4.4.99 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.99-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4499) | Internal build | ✅ Active |
 | 2026-12-04 | 4.4.98 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.98-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4498) | Internal build | ✅ Active |
@@ -135,6 +136,27 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 ---
 
 ## Release Notes
+
+### 4.4.101
+
+> ⚠️ Release class: **internal build (blaze channel), not an official release** &nbsp;·&nbsp; Support: **Active**. The latest official release at publication time remains 4.4.78, still under long-term support.
+
+> 📅 2026-12-16 &nbsp;·&nbsp; Platform: `linux/arm64`
+
+🛠 **Rotary auto-calibration return target no longer clipped to nominal limits**
+
+- The Phase 3 return target for 4104 border detection/return and 4120 auto-calibration is now "frozen command + `joint_back_offset`" and is no longer clipped to the nominal mechanical limits (hip −1.571…0.698 rad, knee 0…1.919 rad).
+- When the current zero has drifted, the correct return target may lie outside the nominal limits; the old logic clamped it to the boundary and could press against the limit before writing a wrong zero. It now follows the original return offset; a physically unreachable target still fails through the Phase 3 timeout without writing a zero point.
+- Failure paths (Phase 1 timeout, non-finite values, return timeout) are unchanged; normal return and subsequent SetHome behavior for 4104 / 4120 are unchanged.
+
+✅ **Validation**
+
+- All **307** main-repository safe tests and **55** documentation/example tests pass (offline configuration, mocked network, no hardware communication).
+- A new regression test covers a drifted zero where the knee return target lies below the nominal 0 rad lower bound.
+- The release package is built in an Ubuntu 22.04 container, preventing dependencies on glibc newer than 2.35 from entering the package.
+- No real-machine rotary calibration was validated; return behavior and zero writes under a drifted zero still need confirmation with mechanical support and an emergency stop ready.
+
+---
 
 ### 4.4.100
 

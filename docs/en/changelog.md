@@ -19,6 +19,24 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.93 (2026-12-16)
+
+**Release type**: `fourier-grx` **v4.4.101 internal build (`blaze` channel, not an official release)**; the current official release remains **4.4.78**, and this build does not replace it.
+
+**User-visible changes**
+
+- **Rotary return target no longer clipped to nominal limits**: the Phase 3 return target of 4104 / 4120 is now frozen command + return offset; with a drifted zero, the correct target can lie outside the nominal mechanical limits, avoiding clamping at the boundary and writing a wrong zero; unreachable targets still fail through the Phase 3 timeout
+- **Hardware baseline sync**: hardware pages and task/runtime baselines now reference `fourier-grx` 4.4.101
+
+**Installation and compatibility**
+
+- Package `fourier-grx-4.4.101-linux-arm64-cpu-m4l-blaze.deb` (`linux/arm64`); install with `fourier-grx update` (reads the release index) or `fourier-grx update 4.4.101`
+- Built in an Ubuntu 22.04 environment
+- ⚠️ No real-machine rotary calibration was validated; drifted-zero scenarios still require mechanical support and an emergency stop ready
+- 🏷 **Site version**: `doc_version` is now v1.2.93
+
+**Release page**: [Fourier-GRX firmware 4.4.101](/fourier-grx-M4/docs/en/release/fourier-grx#44101) (internal build · Active)
+
 ### v1.2.92 (2026-12-15)
 
 **Release type**: `fourier-grx` **v4.4.100 internal build (`blaze` channel, not an official release)**; the current official release remains **4.4.78**, and this build does not replace it.
