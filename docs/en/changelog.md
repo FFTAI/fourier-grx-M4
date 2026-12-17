@@ -19,6 +19,14 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.95 (2026-12-17)
+
+**Site Update**
+
+- 🖼️ **DocsGPT chat widget supports image uploads**: site config adds `docsgpt.allowed_file_extensions` with `.png` / `.jpg` / `.jpeg` / `.webp`; the widget include passes it as `allowedFileExtensions`, enabling the attach button, drag-and-drop and paste-to-attach
+- 🧪 **Verification**: adds config/template regression tests; uploading a 1×1 PNG to `POST /api/store_attachment` returns `SUCCESS` from the backend `ImageParser` (attachments apply only to the current question and are not added to the knowledge index)
+- 🏷 **Site version**: `doc_version` is now v1.2.95
+
 ### v1.2.94 (2026-12-17)
 
 **Documentation Update**

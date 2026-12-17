@@ -18,6 +18,14 @@ has_toc: true
 
 ## 2026 年 12 月
 
+### v1.2.95 (2026-12-17)
+
+**文档站更新**
+
+- 🖼️ **DocsGPT 聊天窗口支持上传图片**：站点配置新增 `docsgpt.allowed_file_extensions`，开放 `.png` / `.jpg` / `.jpeg` / `.webp`；问答组件把配置传给 `allowedFileExtensions`，聊天窗口启用附件按钮、拖拽上传和粘贴上传
+- 🧪 **验证**：新增配置与模板回归测试；通过 `POST /api/store_attachment` 上传 1×1 PNG，后端 `ImageParser` 返回 `SUCCESS`（附件仅随当前提问使用，不进入知识库索引）
+- 🏷 **站点版本**：`doc_version` 对齐为 v1.2.95
+
 ### v1.2.94 (2026-12-17)
 
 **文档更新**

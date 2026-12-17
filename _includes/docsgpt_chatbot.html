@@ -16,6 +16,7 @@
   {% assign docsgpt_script_src = docsgpt_script_url | relative_url %}
 {% endif %}
 {% assign docsgpt_avatar = docsgpt.avatar | default: "/assets/images/fourier-f-mark.png" | relative_url %}
+{% assign docsgpt_allowed_file_extensions = docsgpt.allowed_file_extensions %}
 <div id="docsgpt-chatbot"></div>
 {% comment %}SRI：改动 script_url 或升级 DocsGPT 时，必须按新文件实际字节同步更新 docsgpt.script_integrity，否则浏览器会拒绝加载脚本。{% endcomment %}
 <script src="{{ docsgpt_script_src }}"{% if docsgpt.script_integrity %} integrity="{{ docsgpt.script_integrity }}" crossorigin="anonymous"{% endif %} defer></script>
@@ -74,7 +75,8 @@
       locale: isEnglish ? "en" : "zh",
       theme: theme,
       showSources: true,
-      collectFeedback: true
+      collectFeedback: true{% if docsgpt_allowed_file_extensions and docsgpt_allowed_file_extensions.size > 0 %},
+      allowedFileExtensions: {{ docsgpt_allowed_file_extensions | jsonify }}{% endif %}
     });
   });
 </script>

@@ -10,6 +10,8 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import yaml
+
 from tests import ROOT
 
 
@@ -141,6 +143,20 @@ class DocsGPTAssetIntegrationTest(unittest.TestCase):
         self.assertTrue(WIDGET.is_file())
         self.assertTrue(KATEX_CSS.is_file())
         self.assertTrue((KATEX_CSS.parent / "fonts" / "KaTeX_Main-Regular.woff2").is_file())
+
+    def test_project_enables_widget_image_attachments(self):
+        config = yaml.safe_load((ROOT / "_config.yaml").read_text(encoding="utf-8"))
+        template = (ROOT / "_includes" / "docsgpt_chatbot.html").read_text(encoding="utf-8")
+        self.assertEqual(
+            config["docsgpt"]["allowed_file_extensions"],
+            [".png", ".jpg", ".jpeg", ".webp"],
+        )
+        self.assertIn("docsgpt_allowed_file_extensions = docsgpt.allowed_file_extensions", template)
+        self.assertIn(
+            "allowedFileExtensions: {{ docsgpt_allowed_file_extensions | jsonify }}",
+            template,
+        )
+        self.assertIn(b"allowedFileExtensions", WIDGET.read_bytes())
 
     def test_script_integrity_matches_vendored_bundle(self):
         integrity = "sha384-" + base64.b64encode(

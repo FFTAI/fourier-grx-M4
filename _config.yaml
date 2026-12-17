@@ -3,7 +3,7 @@ description: 开发文档
 remote_theme: just-the-docs/just-the-docs@v0.12.0
 
 # 文档版本与固件版本（首页与页头版本徽章使用）
-doc_version: "v1.2.94"
+doc_version: "v1.2.95"
 firmware_version: "4.4.78"
 firmware_support: "长期支持"
 support_email: "xin.chen@fftai.com"
@@ -68,6 +68,12 @@ docsgpt:
   script_integrity: "sha384-aucQjT/NLMlBGUMpxuRS4EFF8Z87aI8ewhfbbIa8gQcqh7rHLI05HCMLiYi3ROdf"
   avatar: "/assets/images/fourier-f-mark.png"
   button_color: "#6920d8"
+  # 允许在聊天窗口上传的图片扩展名；留空列表可关闭附件
+  allowed_file_extensions:
+    - ".png"
+    - ".jpg"
+    - ".jpeg"
+    - ".webp"
 
 # 其他配置
 heading_anchors: true
