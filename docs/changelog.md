@@ -18,6 +18,25 @@ has_toc: true
 
 ## 2026 年 12 月
 
+### v1.2.97 (2026-12-17)
+
+**发布性质**：`fourier-grx` **v4.4.102 内测构建（`blaze` 渠道，非正式发布）**；当前正式版本仍为 **4.4.78**，本构建不替代正式版本。
+
+**用户可见变化**
+
+- **旋转关节标定位置保护窗口覆盖回程目标**：4104 / 4120 等标定任务每周期将当前指令目标并入位置保护窗口，且不钳制到标称限位，零点漂移时落在标称限位外的膝回程目标不再误触发位置保护并下电
+- **T1 / T2 旋转自动校准分别注册**：新增 `TaskM4LT2RotaryJointAutoCalibrate`；算法模型回程字段与任务标志整理更名（`allow_position_target_beyond_limits`、`request_global_servo_off_on_failure`），移除未使用的未校准越界开关，行为不变
+- **硬件实现基线同步**：硬件系统各页面与任务 / 运行时基准版本更新为 `fourier-grx` 4.4.102；[自动校准（旋转关节）](/fourier-grx-M4/docs/tasks/rotary_joint_auto_calibrate)兼容性说明同步
+
+**安装与兼容性**
+
+- 安装包 `fourier-grx-4.4.102-linux-arm64-cpu-m4l-blaze.deb`（`linux/arm64`）；安装方式 `fourier-grx update`（读发布索引）或 `fourier-grx update 4.4.102`
+- 在 Ubuntu 22.04 环境构建
+- ⚠️ 本版未做真机旋转标定验证；零点漂移场景仍需在支撑与急停就绪条件下确认
+- 🏷 **站点版本**：`doc_version` 对齐为 v1.2.97
+
+**发布页**：[Fourier-GRX 固件 4.4.102](/fourier-grx-M4/docs/release/fourier-grx#44102)（内测构建 · 支持中）
+
 ### v1.2.96 (2026-12-17)
 
 **文档更新**

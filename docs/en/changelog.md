@@ -19,6 +19,25 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.97 (2026-12-17)
+
+**Release type**: `fourier-grx` **v4.4.102 internal build (`blaze` channel, not an official release)**; the current official release remains **4.4.78**, and this build does not replace it.
+
+**User-visible changes**
+
+- **Rotary calibration position protection window covers return targets**: calibration tasks such as 4104 / 4120 merge the current command target into the protection window each cycle without clamping it to the nominal limits, so a knee return target outside those limits under a drifted zero no longer falsely trips position protection and powers off
+- **T1 / T2 rotary auto-calibration registered separately**: adds `TaskM4LT2RotaryJointAutoCalibrate`; calibration algorithm return fields and task flags are renamed (`allow_position_target_beyond_limits`, `request_global_servo_off_on_failure`), the unused uncalibrated beyond-limits switch is removed, and behavior is unchanged
+- **Hardware baseline sync**: hardware pages and task/runtime baselines now reference `fourier-grx` 4.4.102; the compatibility note in [Auto Calibrate (Rotary Joint)](/fourier-grx-M4/docs/en/tasks/rotary_joint_auto_calibrate) is updated
+
+**Installation and compatibility**
+
+- Package `fourier-grx-4.4.102-linux-arm64-cpu-m4l-blaze.deb` (`linux/arm64`); install with `fourier-grx update` (reads the release index) or `fourier-grx update 4.4.102`
+- Built in an Ubuntu 22.04 environment
+- ⚠️ No real-machine rotary calibration was validated; drifted-zero scenarios still require mechanical support and an emergency stop ready
+- 🏷 **Site version**: `doc_version` is now v1.2.97
+
+**Release page**: [Fourier-GRX firmware 4.4.102](/fourier-grx-M4/docs/en/release/fourier-grx#44102) (internal build · Active)
+
 ### v1.2.96 (2026-12-17)
 
 **Documentation Update**

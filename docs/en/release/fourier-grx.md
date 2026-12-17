@@ -24,6 +24,7 @@ nav_exclude: true
 
 | Release Date | Version | Download | Release Notes | Release Type | Support |
 |--------------|---------|----------|---------------|--------------|---------|
+| 2026-12-17 | 4.4.102 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.102-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44102) | Internal build | ✅ Active |
 | 2026-12-16 | 4.4.101 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.101-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44101) | Internal build | ✅ Active |
 | 2026-12-15 | 4.4.100 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.100-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44100) | Internal build | ✅ Active |
 | 2026-12-07 | 4.4.99 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.99-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4499) | Internal build | ✅ Active |
@@ -136,6 +137,28 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 ---
 
 ## Release Notes
+
+### 4.4.102
+
+> ⚠️ Release class: **internal build (blaze channel), not an official release** &nbsp;·&nbsp; Support: **Active**. The latest official release at publication time remains 4.4.78, still under long-term support.
+
+> 📅 2026-12-17 &nbsp;·&nbsp; Platform: `linux/arm64`
+
+🛠 **Rotary calibration position protection window covers return targets**
+
+- Calibration tasks such as 4104 border detection/return and 4120 auto-calibration now merge the current command target into the position protection window on every control cycle, and no longer clamp that target to the nominal mechanical limits (hip −1.571…0.698 rad, knee 0…1.919 rad). With a drifted zero, a knee return target below the nominal lower bound no longer falsely trips position protection and powers off.
+- The protection window still keeps the union of the hardware limits and the measured position at activation, plus the margin; normal tasks still clamp command targets to the nominal limits before merging them into the window, so their protection bounds are unchanged.
+- Calibration algorithm return fields are now `initial_measured_position` / `sweep_target_position` / `frozen_border_position` / `return_start_position` / `return_target_position`; task flags are renamed to `allow_position_target_beyond_limits` and `request_global_servo_off_on_failure`, and the unused uncalibrated beyond-limits switch is removed.
+- T1 and T2 register rotary auto-calibration separately (new `TaskM4LT2RotaryJointAutoCalibrate`); T1 keeps its existing dedicated implementation with unchanged behavior.
+
+✅ **Validation**
+
+- All **308** main-repository safe tests and **56** documentation/example tests pass (offline configuration, mocked network, no hardware communication).
+- New regression tests cover the position protection window (a return target outside the nominal limits with a drifted zero) and T1/T2 rotary auto-calibration task registration.
+- The release package is built in an Ubuntu 22.04 container, preventing dependencies on glibc newer than 2.35 from entering the package.
+- No real-machine rotary calibration was validated; return behavior and position protection under a drifted zero still need confirmation with mechanical support and an emergency stop ready.
+
+---
 
 ### 4.4.101
 

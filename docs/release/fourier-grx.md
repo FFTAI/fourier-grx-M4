@@ -23,6 +23,7 @@ has_toc: true
 
 | 发布日期 | 版本 | 下载 | 更新内容 | 发布性质 | 支持状态 |
 |----------|------|------|----------|----------|----------|
+| 2026-12-17 | 4.4.102 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.102-linux-arm64-cpu-m4l-blaze.deb) | [详情](#44102) | 内测构建 | ✅ 支持中 |
 | 2026-12-16 | 4.4.101 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.101-linux-arm64-cpu-m4l-blaze.deb) | [详情](#44101) | 内测构建 | ✅ 支持中 |
 | 2026-12-15 | 4.4.100 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.100-linux-arm64-cpu-m4l-blaze.deb) | [详情](#44100) | 内测构建 | ✅ 支持中 |
 | 2026-12-07 | 4.4.99 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.99-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4499) | 内测构建 | ✅ 支持中 |
@@ -135,6 +136,28 @@ has_toc: true
 ---
 
 ## 更新内容
+
+### 4.4.102
+
+> ⚠️ 发布性质：**内测构建（blaze 渠道），非正式发布** &nbsp;·&nbsp; 支持状态：**支持中**。发布当时最新正式版本为 4.4.78，仍保持长期支持。
+
+> 📅 2026-12-17 &nbsp;·&nbsp; 平台：`linux/arm64`
+
+🛠 **旋转关节标定位置保护窗口覆盖回程目标**
+
+- 4104 边界检测与回位、4120 自动校准等标定任务在每个控制周期把当前指令目标并入位置保护窗口，且不再把该目标钳制到标称机械限位（髋 −1.571…0.698 rad、膝 0…1.919 rad）；零点漂移时膝回程目标落在标称下限之外，不再误触发位置保护并下电。
+- 保护窗口仍保留硬件限位与激活时实测位置的并集 + 裕量；普通任务继续把指令目标钳制到标称限位后再并入窗口，位置保护边界不变。
+- 标定算法模型回程字段调整为 `initial_measured_position` / `sweep_target_position` / `frozen_border_position` / `return_start_position` / `return_target_position`；任务标志更名为 `allow_position_target_beyond_limits`、`request_global_servo_off_on_failure`；移除未使用的未校准越界开关。
+- T1 / T2 分别注册旋转关节自动校准任务（新增 `TaskM4LT2RotaryJointAutoCalibrate`）；T1 仍使用原专用实现，行为不变。
+
+✅ **验证**
+
+- 主仓安全测试 **308 项**、文档 / 示例测试 **56 项**全部通过（离线配置、mock 网络、无硬件通信）。
+- 新增位置保护窗口回归测试（覆盖零点漂移时标称限位外的回程目标）与 T1 / T2 旋转自动校准任务注册测试。
+- 发布包在 Ubuntu 22.04 容器内构建，避免构建机 glibc 高于 2.35 的依赖进入包中。
+- 本版未做真机旋转标定验证；零点漂移场景下的回位与位置保护仍需在支撑和急停就绪条件下确认。
+
+---
 
 ### 4.4.101
 
