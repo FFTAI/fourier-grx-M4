@@ -62,7 +62,7 @@ The task executes in the following stages:
 - The task has no adjustable target angle or motion duration.
 - Settle checking can be disabled by setting `flag_settle_check` to False, restoring time-only arrival.
 - Torque protection is an independent branch: once enabled, measured torque must exceed the limit for 0.1 s continuously (5 cycles at 50 Hz, 10 at 100 Hz, 20 at 200 Hz) to trip; any cycle at or below the limit resets the count. It does not resume this task automatically.
-- Version compatibility: the task has been available since `fourier-grx` v3.1.1. This page describes the default behavior of v4.4.85 and later; earlier versions differ in PD tier, torque-protection debounce, settle check, and protection-flag latching. See the [firmware release notes](/fourier-grx-M4/docs/en/release/fourier-grx).
+- Version compatibility: the task has been available since `fourier-grx` v3.1.1. This page describes the default behavior of v4.4.85 and later; earlier versions differ in PD tier, torque-protection debounce, settle check, and protection-flag latching. See the [firmware release notes](/fourier-grx-M4/docs/en/release/fourier-grx). Forwarding the explicit `Kp=0` to the actuator during the damping warm-up takes effect from v4.4.103 (fourier-core 3.3.2); earlier builds skipped the zero and kept the previous `Kp`.
 
 ### Rehabilitation Guidance
 

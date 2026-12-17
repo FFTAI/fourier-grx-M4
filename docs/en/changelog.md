@@ -19,6 +19,25 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.98 (2026-12-17)
+
+**Release type**: `fourier-grx` **v4.4.103 internal build (`blaze` channel, not an official release)**; the current official release remains **4.4.78**, and this build does not replace it.
+
+**User-visible changes**
+
+- **Explicit zero control parameters are now forwarded (fourier-core 3.3.2)**: `JointBase.flash_control_pid()` now tests with `is not None`, so explicit `0.0` values in position / velocity / effort / PD modes are no longer skipped, while `None` still keeps the actuator's existing value
+- **Stand task damping warm-up `Kp=0` takes effect**: the 0.2 s warm-up of Stand Motion Control (4020) and Knee-Restricted Stand (4300) now truly runs with `Kp=0` (only `Kd` damping) and restores the medium tier afterwards; the compatibility notes on the stand task pages are updated
+- **Hardware baseline sync**: hardware pages and task/runtime baselines now reference `fourier-grx` 4.4.103
+
+**Installation and compatibility**
+
+- Package `fourier-grx-4.4.103-linux-arm64-cpu-m4l-blaze.deb` (`linux/arm64`); install with `fourier-grx update` (reads the release index) or `fourier-grx update 4.4.103`
+- Built in an Ubuntu 22.04 environment
+- ⚠️ No real-machine installation or motion was validated; whether `Kp=0` reaches the actuator during warm-up still needs confirmation with support and an emergency stop ready
+- 🏷 **Site version**: `doc_version` is now v1.2.98
+
+**Release page**: [Fourier-GRX firmware 4.4.103](/fourier-grx-M4/docs/en/release/fourier-grx#44103) (internal build · Active)
+
 ### v1.2.97 (2026-12-17)
 
 **Release type**: `fourier-grx` **v4.4.102 internal build (`blaze` channel, not an official release)**; the current official release remains **4.4.78**, and this build does not replace it.

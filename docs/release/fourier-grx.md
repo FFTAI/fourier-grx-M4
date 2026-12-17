@@ -23,6 +23,7 @@ has_toc: true
 
 | 发布日期 | 版本 | 下载 | 更新内容 | 发布性质 | 支持状态 |
 |----------|------|------|----------|----------|----------|
+| 2026-12-17 | 4.4.103 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.103-linux-arm64-cpu-m4l-blaze.deb) | [详情](#44103) | 内测构建 | ✅ 支持中 |
 | 2026-12-17 | 4.4.102 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.102-linux-arm64-cpu-m4l-blaze.deb) | [详情](#44102) | 内测构建 | ✅ 支持中 |
 | 2026-12-16 | 4.4.101 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.101-linux-arm64-cpu-m4l-blaze.deb) | [详情](#44101) | 内测构建 | ✅ 支持中 |
 | 2026-12-15 | 4.4.100 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.100-linux-arm64-cpu-m4l-blaze.deb) | [详情](#44100) | 内测构建 | ✅ 支持中 |
@@ -136,6 +137,28 @@ has_toc: true
 ---
 
 ## 更新内容
+
+### 4.4.103
+
+> ⚠️ 发布性质：**内测构建（blaze 渠道），非正式发布** &nbsp;·&nbsp; 支持状态：**支持中**。发布当时最新正式版本为 4.4.78，仍保持长期支持。
+
+> 📅 2026-12-17 &nbsp;·&nbsp; 平台：`linux/arm64`
+
+🛠 **显式零值控制参数正常下发（fourier-core 3.3.2）**
+
+- `fourier-core` 的 `JointBase.flash_control_pid()` 改为按 `is not None` 判断目标 PID 参数：显式设置的 `0.0` 不再被当作未设置跳过，`None` 仍表示沿用执行器原值。
+- 修复站立类任务把 `Kp` 设为 `0.0` 时执行器仍保留上一档 PD 增益的问题：站立姿态控制（4020）与膝受限站立（4300）的 0.2 s 阻尼预热阶段现在真正以 `Kp=0` 运行（仅保留 `Kd` 阻尼），预热结束后正常恢复 medium 档。
+- 位置 / 速度 / 力矩 / PD 控制模式下的 `kp`、`ki`、`kd` 显式零值均按此规则下发。
+- `fourier-core` 版本 3.3.1 -> 3.3.2，`fourier-grx` 内嵌子模块指针更新到对应提交。
+
+✅ **验证**
+
+- 主仓安全测试 **312 项**、文档 / 示例测试 **56 项**全部通过（离线配置、mock 网络、无硬件通信）。
+- 新增 `test_flash_control_pid.py` 覆盖各控制模式下显式零值、`None` 与零值/空值混合的透传；新增 `test_m4l_stand_warmup_kp.py` 覆盖站立任务预热阶段 `Kp=0` 与 medium 档恢复。
+- 发布包在 Ubuntu 22.04 容器内构建，避免构建机 glibc 高于 2.35 的依赖进入包中。
+- 本版未做真机安装或运动验证；预热阶段 `Kp=0` 到执行器的实际下发仍需在支撑和急停就绪条件下确认。
+
+---
 
 ### 4.4.102
 

@@ -118,4 +118,4 @@ Knee-restricted standing constructs a flexed standing target directly from two-l
 - The standing target is `q_stand=[−α,θ,−α,θ]`; the corresponding geometric base height is `h=L_t·cosα+L_s·cosβ`.
 - A larger `θ` tilts the stance forward and lowers it.
 
-> Compatibility: TID 4300 has been available since `fourier-grx` v4.2.6. This page describes the default behavior of v4.4.85 and later; earlier versions differ in PD tier, torque-protection debounce, settle check, stiffness ramp, and protection-flag latching. See the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.
+> Compatibility: TID 4300 has been available since `fourier-grx` v4.2.6. This page describes the default behavior of v4.4.85 and later; earlier versions differ in PD tier, torque-protection debounce, settle check, stiffness ramp, and protection-flag latching. Forwarding the explicit `Kp=0` to the actuator during the damping warm-up takes effect from v4.4.103 (fourier-core 3.3.2); earlier builds skipped the zero and kept the previous `Kp`. See the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

@@ -24,6 +24,7 @@ nav_exclude: true
 
 | Release Date | Version | Download | Release Notes | Release Type | Support |
 |--------------|---------|----------|---------------|--------------|---------|
+| 2026-12-17 | 4.4.103 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.103-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44103) | Internal build | ✅ Active |
 | 2026-12-17 | 4.4.102 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.102-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44102) | Internal build | ✅ Active |
 | 2026-12-16 | 4.4.101 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.101-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44101) | Internal build | ✅ Active |
 | 2026-12-15 | 4.4.100 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.100-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44100) | Internal build | ✅ Active |
@@ -137,6 +138,28 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 ---
 
 ## Release Notes
+
+### 4.4.103
+
+> ⚠️ Release class: **internal build (blaze channel), not an official release** &nbsp;·&nbsp; Support: **Active**. The latest official release at publication time remains 4.4.78, still under long-term support.
+
+> 📅 2026-12-17 &nbsp;·&nbsp; Platform: `linux/arm64`
+
+🛠 **Explicit zero control parameters are now forwarded (fourier-core 3.3.2)**
+
+- `JointBase.flash_control_pid()` in `fourier-core` now tests target PID values with `is not None`: an explicit `0.0` is no longer skipped as unset, while `None` still keeps the actuator's existing value.
+- Fixes standing tasks keeping the previous PD tier when `Kp` is set to `0.0`: the 0.2 s damping warm-up in Stand Motion Control (4020) and Knee-Restricted Stand (4300) now actually runs with `Kp=0` (only `Kd` damping), then restores the medium tier afterwards.
+- The same rule applies to explicit zeros for `kp`, `ki`, and `kd` in position / velocity / effort / PD control modes.
+- `fourier-core` version 3.3.1 -> 3.3.2; the embedded `fourier-grx` submodule pointer is updated to the matching commit.
+
+✅ **Validation**
+
+- All **312** main-repository safe tests and **56** documentation/example tests pass (offline configuration, mocked network, no hardware communication).
+- New `test_flash_control_pid.py` covers explicit zeros, `None`, and mixed zero/none forwarding in each control mode; new `test_m4l_stand_warmup_kp.py` covers the stand warm-up `Kp=0` and medium-tier restore.
+- The release package is built in an Ubuntu 22.04 container, preventing dependencies on glibc newer than 2.35 from entering the package.
+- No real-machine installation or motion was validated; whether `Kp=0` reaches the actuator during warm-up still needs confirmation with support and an emergency stop ready.
+
+---
 
 ### 4.4.102
 
