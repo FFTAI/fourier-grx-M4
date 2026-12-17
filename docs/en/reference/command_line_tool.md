@@ -77,7 +77,7 @@ The variant is the package's platform/model identifier (the deb `X-Variant` fiel
 | Fallback probe | When the index cannot be fetched (offline, older server), probes version by version over HTTP HEAD: `patch + 1` through `patch + 20` of the current minor version (stops after 5 consecutive 404s), the next `minor` (`patch` 0–10, stops after 3), and `minor 0` of the next `major` (`patch` 0–5, stops after 3) |
 | No newer entry in the index | Additionally spot-checks the immediately next version number with one HEAD request, in case a package was uploaded without being registered in the index |
 
-The fallback probe covers only those windows, so a device on an older release may not see some later patch versions. HEAD confirms only that a package exists, not its release class, so candidates found this way are labeled **release class unknown** rather than being mislabeled as beta or stable.
+The fallback probe covers only those windows, so a device on an older release may not see some later patch versions. HEAD confirms only that a package exists, not its release class, so candidates found this way are labeled **release class unknown** rather than being mislabeled as beta or stable. The message `index unavailable, falling back to probing` usually means the device has no internet access, most often because host internet sharing failed; see [Installation Issues](/fourier-grx-M4/docs/en/faq/install#firmware-update-reports-the-release-index-is-unavailable-and-falls-back-to-probing).
 
 ### Workflow
 

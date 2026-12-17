@@ -114,7 +114,7 @@ built:   2026-11-04T08:26:34Z
 
 | 现象 | 处理 |
 |------|------|
-| `fourier-grx update` 无法读取发布索引或探测失败 | 确认设备可访问外网；仍失败时改用方式二，或按[网络连接与远程登录](/fourier-grx-M4/docs/usage/network_connection)临时共享网络。 |
+| `fourier-grx update` 无法读取发布索引或探测失败 | 确认设备可访问外网；出现「发布索引不可用，退回逐个探测」时多为上位机共享网络未成功，回退候选也无发布性质和 `sha256` 校验。先按[网络连接与远程登录](/fourier-grx-M4/docs/usage/network_connection)恢复网络并重试，详见[发布索引不可用并退回逐个探测](/fourier-grx-M4/docs/faq/install#固件更新提示发布索引不可用并退回逐个探测)；仍失败时改用方式二。 |
 | SSH 会话中断 | 重新连接后先执行 `fourier-grx list` 核对配置；不要因断线直接重跑 `fourier-grx install`。完整步骤见[安装或更新时 SSH 突然断开](/fourier-grx-M4/docs/faq/install#安装或更新时-ssh-突然断开)。 |
 | 提示安装成功但机器人仍运行旧版本 | 若更新只完成了软件包层，先运行 `fourier-grx install`；随后停止并重启控制程序，查看启动日志确认版本。详见[更新显示成功但机器人仍运行旧版本](/fourier-grx-M4/docs/faq/install#更新显示成功但机器人仍运行旧版本)。 |
 | `dpkg` 前端锁被占用 | 重启系统后重新执行 `fourier-grx update`；不要删除 `/var/lib/dpkg/lock-frontend` 等锁文件。详见[固件更新提示 dpkg 前端锁被占用](/fourier-grx-M4/docs/faq/install#固件更新提示-dpkg-前端锁被占用)。 |

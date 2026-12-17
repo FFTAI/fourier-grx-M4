@@ -48,6 +48,37 @@ Stop all robot tasks and provide mechanical support before starting an installat
 3. After reconnecting, run `fourier-grx list` first to confirm the robot model and run type; only if the configuration is confirmed missing or wrong, run `fourier-grx config` to set it again.
 4. Do not reinstall blindly just because the connection dropped: `fourier-grx install` first backs up the existing `~/fourier-grx` to `~/fourier-grx-bak`, overwriting any existing backup. If the previous run already left the only copy of the old configuration there, another install will overwrite it.
 
+## Firmware Update Reports the Release Index Is Unavailable and Falls Back to Probing
+
+**Symptom**: After running `fourier-grx update`, the following appears after `Checking for updates...`:
+
+```text
+发布索引不可用，退回逐个探测 / index unavailable, falling back to probing
+```
+
+**Cause**: Since v4.4.77, the client reads the release index `https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/manifest.json` to obtain the full version list, release class and `sha256` for the installed variant. If the device cannot reach this URL, it prints this message and falls back to the legacy version-by-version HEAD probe. This means **the release index could not be read**; it is not the same as a package download failure, and the command may still list versions found by probing.
+
+**The most common cause is failed internet sharing from the host PC**: the Windows host did not share its internet connection with the LubanCAT controller, the shared adapter stopped working after a restart or network change, or IPv6 / DNS resolution is misconfigured, leaving the controller without internet access. Other possible causes include a device-side proxy or HTTPS certificate problem, an incorrect system clock, or a temporarily unavailable release index.
+
+**Impact**:
+
+- The fallback probe covers only limited version windows, so a device on an older release may not see some later patch versions;
+- Candidates found by probing are labeled `release class unknown`, so official builds, internal builds and pre-releases cannot be distinguished;
+- No `sha256` record is available in the index, so after selection the client prints `no sha256 in index, skipping verification` and skips download verification.
+
+**Solution**:
+
+1. First confirm that host internet sharing works: on the device, run `ping www.baidu.com`. If DNS resolution or connectivity fails, host internet sharing is usually not active; re-enable sharing as described in [Network Connection and Remote Login](/fourier-grx-M4/docs/en/usage/network_connection) (disable IPv6 on the Windows shared adapter if needed), or follow [Domain Name Resolution Fails When Downloading Firmware](#domain-name-resolution-fails-when-downloading-firmware).
+2. Once the device has internet access, check HTTPS access to the release index:
+
+    ```bash
+    curl -I --max-time 10 https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/manifest.json
+    ```
+
+    A healthy response is `HTTP/1.1 200 OK` or `HTTP/2 200`. If `ping` works but the index still cannot be read, check the device proxy, system clock and certificate configuration, or retry later.
+3. Wait for the fallback probe to finish. If it lists the intended version and the version number is confirmed correct, installation can still proceed, but it skips the `sha256` check and is not recommended when the package source cannot be verified. After restoring the network, run `fourier-grx update` again and confirm that the fallback warning is gone and candidates show their release class.
+4. When the target version is known, run `fourier-grx update <version>` directly; if the index is still unavailable, verification is still skipped. For a fully offline device, download the `.deb` on a networked computer, confirm its `sha256` against the release index, copy it to the device, and follow [Firmware Update · Option 2](/fourier-grx-M4/docs/en/quickstart/firmware_update#option-2-manual-package-installation).
+
 ## Update Succeeds but the Robot Still Runs the Old Version
 
 **Symptom**: `fourier-grx update` reports that the installation succeeded and `fourier-grx version` shows the new version number, but the robot still runs the old version.

@@ -19,6 +19,14 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.94 (2026-12-17)
+
+**Documentation Update**
+
+- 🛠 **New update troubleshooting entry**: [Installation Issues](/fourier-grx-M4/docs/en/faq/install) adds "Firmware Update Reports the Release Index Is Unavailable and Falls Back to Probing", explaining that failed host internet sharing is the most common cause, with `ping` / `curl` checks, the impact of fallback probes lacking release class and `sha256` verification, and retry / offline manual-install paths
+- 🔗 **Cross-links updated**: the [Firmware Update](/fourier-grx-M4/docs/en/quickstart/firmware_update) troubleshooting table and the [Command-Line Tool](/fourier-grx-M4/docs/en/reference/command_line_tool) version-source notes now describe the message and link to the troubleshooting entry
+- 🏷 **Site version**: `doc_version` is now v1.2.94
+
 ### v1.2.93 (2026-12-16)
 
 **Release type**: `fourier-grx` **v4.4.101 internal build (`blaze` channel, not an official release)**; the current official release remains **4.4.78**, and this build does not replace it.
