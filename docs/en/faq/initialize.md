@@ -59,6 +59,22 @@ Do not reinstall the SDK just for this error — reinstalling only redeploys the
 
 When `Resource path ... not exists` appears, the program falls back to `resource/<lowercase robot.name>` under the current working directory (for example, `resource/m4lt2` for M4LT2), not to the shipped `resource/m4l` directory. The failure therefore usually reappears as `m4l.urdf does not exist` or `no trajectory files found`.
 
+### Pre-launch Exit Codes and Configuration Validation Errors
+
+`fourier-grx start` checks the deployed files and configuration before launching the controller. The following errors exit before entering the control loop:
+
+| Output / Error | Cause | Resolution |
+|----------------|-------|------------|
+| `fourier-grx is not installed, please install it first` (exit code 2) | `~/fourier-grx/run.bin` is missing; the deployment layer is not installed | Run `fourier-grx install` after `sudo dpkg -i` |
+| `fourier-grx is not configured` / `Please run 'fourier-grx config' first` (exit code 3) | Robot model/version/run type is not configured in `run.sh` | Run `fourier-grx config` and select again |
+| `ERROR: config file not found: ...` (exit code 3) | The model/run-type configuration file does not exist | Follow "Configuration File Not Found" above and [Firmware Installation](/fourier-grx-M4/docs/en/quickstart/firmware_install) |
+| `Config is empty. Please provide a valid config YAML file.` | The configuration is empty or cannot be parsed | Restore the shipped config or choose a shipped combination with `fourier-grx config` |
+| `Config missing required field: 'robot.name'` (or `'robot'` / other required paths) | Custom YAML is missing a required field | Add the field according to [Startup Configuration File](/fourier-grx-M4/docs/en/reference/config_file) |
+| `Config field 'robot.name' must be a non-empty string` / invalid `robot.control_period` type or value | Invalid field type, format or value | Fix the field and restart; `control_period` must be positive |
+| `FourierConfig Error: Invalid file type. Please use .json or .yaml file.` | The `--config` file is not `.yaml` or `.json` | Use a `.yaml` shipped config or restore the matching configuration file |
+
+> Custom configurations missing `robot.backend` or `mode` may only log a default-value warning and continue. If the model or runtime behavior differs from expectation, first check whether these optional fields are set explicitly; `fourier-grx list` confirms the active configuration path.
+
 ## Actuator Self-Check Failure
 
 **Symptom**: `self-check` fails, reporting that the actuator at the specified IP cannot be reached.
@@ -70,3 +86,35 @@ When `Resource path ... not exists` appears, the program falls back to `resource
 1. Check actuator power status (normally it should show a **purple breathing light**)
 2. Confirm the wired network connection and static IP configuration
 3. Check the integrity of all cable connections
+
+The exact startup log line helps locate the node:
+
+| Log | Node | What to check |
+|-----|------|---------------|
+| `Sensor USB IMU init failed!` | USB IMU | USB connection, interface power and whether the system detects the device |
+| `Sensor FI FSE init failed!` | FSE sensor | Sensor cable, power, node ID and communication configuration |
+| `Actuator init failed!` | FSA actuator | Actuator power, communication cable, static-IP subnet; confirm no accidental use of an `offline`/`client` config |
+| `Robot initialize fail!` + `<id> has no response!` | Joint PD parameter download timeout | Identify the actuator by the logged ID; check its power, cable and address, then restart and retry |
+| `Self-check fail! Please check all devices are connected correctly!` | A device still fails after repeated retries | Use the preceding specific log to identify the node; do not only reboot the whole robot and ignore the node ID |
+
+> M4L triggers communication timeout protection **0.2 s** after any single actuator starts timing out (M4LT2 enters high damping; M4LT1/P1 switch to `TASK_SERVO_OFF`). If one leg drops during self-check or operation, restore power/cabling first, then handle the latched flag as described in [Velocity & Position Protection](/fourier-grx-M4/docs/en/reference/protection).
+
+## Firmware Version Mismatch or Node No Response
+
+**Symptom**: During startup, the `Node Version Information:` section may contain:
+
+```text
+[IOBoard 0] ip=... no response
+[FSA Actuator 0] firmware version mismatch: expected=..., actual=...
+[FSE Sensor 0] no response
+```
+
+The result is also published as `flag_version_check_error` and `version_check_error_info` and can be read from `grx/server`.
+
+**Resolution**:
+
+1. Confirm that the node type, index and IP match the current model; see [Version Records](/fourier-grx-M4/docs/en/hardware/actuation/versions) for actuator/IOBoard/FSE version records and query methods.
+2. On `firmware version mismatch`, compare `expected_firmware_version` in the config with the actual `actual` value. If the expectation belongs to another model baseline, do not flash firmware to match it — restore the correct model configuration. P1/T1 (baseline A: `0.3.12.25` / `0.2.10.20`) and T2 (baseline B: `3.104.225.222`) firmware must not be cross-flashed.
+3. If a firmware upgrade is genuinely needed, follow the matching model/baseline [Actuator Firmware](/fourier-grx-M4/docs/en/release/actuator) page and verify the version; record the current firmware, driver and protocol versions before upgrading.
+4. On `no response`, check node power, cabling and network address first. Actuators do not necessarily answer ICMP `ping`; confirm with the ARP table and UDP 2334 query rather than treating failed `ping` as proof that the node is offline.
+5. Version warnings usually do not block startup, but eliminate them before training, and avoid features that depend on firmware semantics (such as velocity feedforward and high damping) while versions are mismatched.

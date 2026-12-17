@@ -775,7 +775,7 @@ class SiteNavLiquidRenderTest(unittest.TestCase):
         for item in item_children(quickstart):
             self.assert_no_expander(item)
         faq = self.top_item(html, "常见问题", "/docs/faq.html")
-        self.assertEqual(len(item_children(faq)), 8)
+        self.assertEqual(len(item_children(faq)), 9)
         for item in item_children(faq):
             self.assert_no_expander(item)
 
@@ -788,7 +788,7 @@ class SiteNavLiquidRenderTest(unittest.TestCase):
         self.assertEqual(len(item_children(quickstart)), 5)
         faq = self.top_item(html, "FAQ", "/docs/en/faq.html")
         self.assert_active(faq, True, "FAQ active on English FAQ child")
-        self.assertEqual(len(item_children(faq)), 8)
+        self.assertEqual(len(item_children(faq)), 9)
         for item in item_children(faq):
             self.assert_no_expander(item)
 

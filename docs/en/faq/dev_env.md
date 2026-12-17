@@ -95,6 +95,24 @@ System requirements:
 - Minimum: glibc 2.34 (the `fourier-grx` environment script checks this version and requires Ubuntu 22.04 or later)
 - Official support for other distributions and unverified versions: to be confirmed
 
+## `setup_uv` / `setup_uv_py310` Failure
+
+**Symptom**: Running `fourier-grx setup_uv` or `fourier-grx setup_uv_py310` reports one of:
+
+- `错误：未找到 $FOURIER_GRX_HOME 目录，请确认 fourier-grx 已正确安装` (directory not found)
+- `错误：uv 安装失败` (uv installation failed)
+- `错误：uv 虚拟环境创建失败` (virtual environment creation failed)
+- `警告：未找到 $FOURIER_GRX_HOME/whl 目录，跳过 whl 包安装` (wheel directory missing; skipping wheel installation)
+- Importing `fourier_grx` still fails after activating the environment (for glibc, see the previous section)
+
+**Troubleshooting**:
+
+1. Confirm that the package and deployment layer are installed first: `~/fourier-grx` must exist and `fourier-grx list` must show a configuration; if not, follow [Firmware Installation](/fourier-grx-M4/docs/en/quickstart/firmware_install).
+2. Confirm network access and tools: `ping www.baidu.com`, `curl -I https://astral.sh/uv/install.sh`, `uv --version`. After the script installs `uv`, the command may live in `~/.local/bin`; log in again or run `source ~/.local/bin/env` before retrying.
+3. Check Python and disk space: `python3 --version` (3.11 or 3.10) and `df -h`. If virtual environment creation fails, confirm whether `~/fourier-grx/.venv/bin/activate` exists; back up and rebuild a partial directory.
+4. Confirm `~/fourier-grx/whl/` contains `fourier_core-*.whl` and `fourier_grx-*.whl`. If the wheel-directory warning appears, the deployed package is incomplete; reinstall the `.deb` and run `fourier-grx install`.
+5. `torch` download or installation failures usually mean the PyTorch package index is unreachable or disk space is insufficient; check proxy/network and disk, then rerun the same `setup_uv` command. If `ImportError: GLIBC_2.34 not found` still appears, use the previous section.
+
 ## Related Links
 
 - [User API Examples](/fourier-grx-M4/docs/en/examples/user): how to run them and expected output

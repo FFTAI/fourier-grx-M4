@@ -19,6 +19,16 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.96 (2026-12-17)
+
+**Documentation Update**
+
+- 📦 **Installation and update troubleshooting expanded**: [Installation Issues](/fourier-grx-M4/docs/en/faq/install) now covers old-configuration recovery after interruption, network/system environment preparation failures, download/checksum/version-selection failures, and missing configuration combinations / unusable old configurations; [Development Environment Issues](/fourier-grx-M4/docs/en/faq/dev_env) adds `setup_uv` / `setup_uv_py310` failure troubleshooting
+- 🚀 **Initialization troubleshooting expanded**: [Initialization Issues](/fourier-grx-M4/docs/en/faq/initialize) adds pre-launch exit codes and configuration validation errors, self-check log classification by node, and firmware mismatch / node no-response guidance
+- 🛡️ **New runtime and protection FAQ**: [Runtime and Protection Issues](/fourier-grx-M4/docs/en/faq/runtime) covers actuator errors, torque/velocity/position protection, actuator communication timeout, program crashes, `fourier-grx web`, and auto-start/uninstall residue
+- 🧭 **FAQ navigation updated**: `docs/en/faq.md` registers the new entries, adds the previously missing "release index unavailable" link, and includes the runtime/protection category
+- 🏷 **Site version**: `doc_version` is now v1.2.96
+
 ### v1.2.95 (2026-12-17)
 
 **Site Update**

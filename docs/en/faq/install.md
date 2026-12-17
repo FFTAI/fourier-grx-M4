@@ -10,9 +10,34 @@ nav_exclude: true
 
 ## Installation Interrupted
 
-**Symptom**: The installer exits due to an accident or misoperation.
+**Symptom**: The installation or configuration process exits due to `Ctrl+C`, an SSH disconnect, an unexpected terminal exit, or a reported error.
 
-**Solution**: Simply re-run the installer. Any previously installed content will be cleaned up automatically.
+**Resolution**:
+
+1. First check whether the current configuration was preserved. Since `fourier-grx` v4.4.100, while the deployment layer runs `config.sh`, if configuration fails, the script exits, or INT / TERM / HUP is received, the script first restores the previous `robot_type`, `robot_version` and `run_type` from `~/fourier-grx-bak/run.sh`; only when no usable old configuration exists does it fall back to the package backup. Run `fourier-grx list` to verify the current configuration.
+2. If the configuration is missing or wrong, run `fourier-grx config` again and choose a combination shipped with the package. If redeployment is needed, rerun `fourier-grx install`; it first backs up the existing `~/fourier-grx` to `~/fourier-grx-bak`.
+3. Do not rerun the installer repeatedly: every `fourier-grx install` overwrites `~/fourier-grx-bak`. If the only usable old configuration exists in that backup, save a copy before retrying.
+4. If the output contains deployment errors such as `ERROR: ... is missing after unzip` or `ERROR: cannot back up/write run.sh`, check disk space, directory permissions and package integrity; reinstall the `.deb` if needed, then run `fourier-grx install` again.
+
+## Network or System Environment Preparation Failed During Installation
+
+**Symptom**: `fourier-grx install` prints one or more of the following, yet may still continue to completion:
+
+- `网络连接不正常，环境软件安装跳过，请检查网络连接。` (network unavailable; environment software installation skipped)
+- `未找到有线网络连接！` (no wired connection found)
+- `apt` / `nmcli` / `sudo` errors
+- After installation, `ip addr` does not show `192.168.137.220/24`, or the interface is still DHCP
+
+**Cause**: The deployment layer's `setup.sh` runs system dependency, IPv6 and static-IP steps on a best-effort basis; failures in child scripts usually do not abort the whole installation. Reaching `fourier-grx installation completed` therefore does not guarantee that every environment step succeeded.
+
+**Resolution**:
+
+1. Read the full installation output and identify whether the failed step was networking, `apt`, IPv6 or static IP configuration.
+2. Check the current network with `ip addr`, `nmcli connection show` and `ping www.baidu.com`; interface names may differ, so use the actual `ip link` output.
+3. Without internet access, `apt` installation and `fourier-grx update` cannot work. Restore host network sharing as described in [Network Connection and Remote Login](/fourier-grx-M4/docs/en/usage/network_connection), then retry or install the missing packages separately.
+4. When there is no wired connection profile, `setup_static_ipv4.sh` / `setup_disable_ipv6.sh` prints `未找到有线网络连接！`. Confirm the interface is recognized and an Ethernet connection exists in NetworkManager, then configure it manually or restore sharing as described in [Network Configuration](/fourier-grx-M4/docs/en/faq/network#external-network-access).
+5. If the static IP did not take effect, use `nmcli` as described in [External Network Access](/fourier-grx-M4/docs/en/faq/network#external-network-access) to switch to DHCP and back to the static address, then reconnect SSH.
+6. Run the whole `fourier-grx` command as the logged-in user; it elevates individual steps itself. Do not run `sudo fourier-grx install`.
 
 ## Firmware Update Reports That the dpkg Frontend Lock Is Held
 
@@ -79,6 +104,28 @@ Stop all robot tasks and provide mechanical support before starting an installat
 3. Wait for the fallback probe to finish. If it lists the intended version and the version number is confirmed correct, installation can still proceed, but it skips the `sha256` check and is not recommended when the package source cannot be verified. After restoring the network, run `fourier-grx update` again and confirm that the fallback warning is gone and candidates show their release class.
 4. When the target version is known, run `fourier-grx update <version>` directly; if the index is still unavailable, verification is still skipped. For a fully offline device, download the `.deb` on a networked computer, confirm its `sha256` against the release index, copy it to the device, and follow [Firmware Update · Option 2](/fourier-grx-M4/docs/en/quickstart/firmware_update#option-2-manual-package-installation).
 
+## Update Package Download, Verification or Version Selection Failed
+
+**Symptom**: Running `fourier-grx update` / `fourier-grx update <version>` reports one or more of the following:
+
+```text
+下载中断，2 秒后断点续传（第 n/5 次）/ download interrupted, resuming in 2 s (attempt n/5)...
+错误：下载失败 / Error: Download failed
+错误：校验和不匹配，已放弃安装 / Error: sha256 mismatch, install aborted
+索引里没有这个版本的 sha256 记录，跳过校验 / no sha256 in index, skipping verification
+错误：版本 X.Y.Z (variant) 不存在或无法访问
+错误：无法读取软件包变体信息（X-Variant 字段不存在）
+错误：未检测到通过 dpkg 安装的 fourier-grx
+```
+
+**Resolution**:
+
+1. **Download interrupted**: the script attempts up to 5 resumed downloads of the `.deb`, each up to 600 s. Check network stability and free disk space; when all attempts fail, retry `fourier-grx update` or use [Firmware Update · Option 2](/fourier-grx-M4/docs/en/quickstart/firmware_update#option-2-manual-package-installation) to install manually.
+2. **Checksum mismatch**: the installer deletes the temporary file and aborts. Do not modify or bypass verification; check the network/proxy and retry, and confirm the package variant matches the current `X-Variant`. If the mismatch persists, keep the expected/actual `sha256` and contact technical support.
+3. **No `sha256` record in index, verification skipped**: this usually appears together with the release index being unavailable. Restore index access as described in [Release Index Unavailable](#firmware-update-reports-the-release-index-is-unavailable-and-falls-back-to-probing) before retrying; do not rely on such candidates for long-term installation.
+4. **Version not found or unreachable**: confirm the version exists and belongs to the current variant; pre-release versions use `<version>-prerelease`. If an old package lacks `X-Variant`, first install a newer `.deb` with `sudo dpkg -i`, then use `fourier-grx update`.
+5. **No dpkg installation detected**: `fourier-grx` is not installed through `.deb` or the `dpkg` record is missing/corrupt; follow [Firmware Installation](/fourier-grx-M4/docs/en/quickstart/firmware_install) to install the package again.
+
 ## Update Succeeds but the Robot Still Runs the Old Version
 
 **Symptom**: `fourier-grx update` reports that the installation succeeded and `fourier-grx version` shows the new version number, but the robot still runs the old version.
@@ -111,6 +158,21 @@ Stop all robot tasks and provide mechanical support before starting an installat
 
 1. Confirm the input matches the prompt: the robot model and sub-version take **numeric IDs**, while the main version and run type also accept the letters **A/B/C**; do not type the option name as text
 2. Restart the installer and reconfigure
+
+## Configuration Combination Missing or Old Configuration Unusable
+
+**Symptom**: Running `fourier-grx config`, `fourier-grx install` or automatic deployment reports:
+
+- `ERROR: 配置文件不存在: <path>` followed by a list of available configurations
+- `旧配置 (<model> <version> <mode>) 在新版本中不存在，请重新配置`
+- `ERROR: 自动部署（--auto）在非交互终端下没有可沿用的旧配置，无法完成配置。`
+
+**Resolution**:
+
+1. Check the "available configurations" listed by the error, then rerun `fourier-grx config` and select a model, version and run-mode combination shipped with the package. For example, an M4L package may not provide a `teleoperation` configuration.
+2. An old configuration that no longer exists is not migrated automatically. Select an actual shipped configuration; the previous directory remains under `~/fourier-grx-bak`.
+3. When automatic deployment runs on a non-interactive terminal (scripts, CI, remote commands without a TTY), complete `fourier-grx config` once on an interactive terminal first, then rerun installation or update; otherwise use the interactive flow in [Firmware Update](/fourier-grx-M4/docs/en/quickstart/firmware_update).
+4. The configuration script writes atomically and keeps the existing `run.sh` on failure. Do not hand-assemble `robot_type` / `robot_version` / `run_type` before starting; prefer `fourier-grx config`.
 
 ## Domain Name Resolution Fails When Downloading Firmware
 

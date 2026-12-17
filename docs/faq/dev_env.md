@@ -94,6 +94,24 @@ sudo apt update && sudo apt install build-essential
 - 最低：glibc 2.34（`fourier-grx` 的环境脚本会校验该版本，并要求 Ubuntu 22.04 或更高）
 - 其他发行版与未验证版本的官方支持范围：待确认
 
+## `setup_uv` / `setup_uv_py310` 失败
+
+**现象**：执行 `fourier-grx setup_uv` 或 `fourier-grx setup_uv_py310` 时出现：
+
+- `错误：未找到 $FOURIER_GRX_HOME 目录，请确认 fourier-grx 已正确安装`
+- `错误：uv 安装失败`
+- `错误：uv 虚拟环境创建失败`
+- `警告：未找到 $FOURIER_GRX_HOME/whl 目录，跳过 whl 包安装`
+- 激活环境后导入 `fourier_grx` 仍失败（glibc 问题见上一节）
+
+**排查步骤**：
+
+1. 确认已先完成软件包和部署层安装：`ls ~/fourier-grx` 应存在，`fourier-grx list` 可输出配置；没有安装时先执行[固件安装](/fourier-grx-M4/docs/quickstart/firmware_install)。
+2. 确认联网和命令可用：`ping www.baidu.com`、`curl -I https://astral.sh/uv/install.sh`、`uv --version`。脚本安装 `uv` 后命令可能在 `~/.local/bin`，重新登录或执行 `source ~/.local/bin/env` 后再试。
+3. 检查 Python 与磁盘空间：`python3 --version`（3.11 或 3.10 版本）、`df -h`。虚拟环境创建失败时确认 `~/fourier-grx/.venv/bin/activate` 是否存在；目录残缺时先备份再重建。
+4. 确认 `~/fourier-grx/whl/` 中存在 `fourier_core-*.whl` 和 `fourier_grx-*.whl`；若出现 whl 目录缺失警告，说明部署包不完整，重新安装 `.deb` 并执行 `fourier-grx install`。
+5. `torch` 下载或安装失败通常是无法访问 PyTorch 软件源或磁盘不足；检查代理/网络和磁盘后重新运行同一 `setup_uv` 命令。若仍显示 `ImportError: GLIBC_2.34 not found`，按上一节处理。
+
 ## 相关链接
 
 - [User 接口示例](/fourier-grx-M4/docs/examples/user)：运行方法与预期输出

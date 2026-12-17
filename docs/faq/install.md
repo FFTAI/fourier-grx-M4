@@ -9,9 +9,34 @@ nav_order: 6.2
 
 ## 安装过程中断
 
-**现象**：安装程序因意外或误操作退出。
+**现象**：安装或配置过程中按 `Ctrl+C`、SSH 断开、终端意外退出，或过程报错退出。
 
-**解决方案**：直接重新运行安装程序，旧有安装内容会自动清理。
+**处理**：
+
+1. 先确认当前配置是否保留。自 `fourier-grx` v4.4.100 起，部署层执行 `config.sh` 期间发生配置失败、脚本退出或收到 INT / TERM / HUP 时，脚本优先从 `~/fourier-grx-bak/run.sh` 恢复安装前的 `robot_type`、`robot_version`、`run_type`；没有可用旧配置时才回退到包内备份。执行 `fourier-grx list` 核对当前配置。
+2. 配置缺失或不正确时，重新执行 `fourier-grx config` 选择随包提供的组合；需要重新部署时可重新运行 `fourier-grx install`，它会先把现有 `~/fourier-grx` 备份为 `~/fourier-grx-bak`。
+3. 不要连续多次重跑安装：每次 `fourier-grx install` 都会覆盖 `~/fourier-grx-bak`。如果唯一可用的旧配置只存在于备份中，请先另存备份再重试。
+4. 若输出包含 `ERROR: ... is missing after unzip`、`ERROR: cannot back up/write run.sh` 等部署错误，检查磁盘空间、目录权限和安装包完整性；必要时重新安装 `.deb` 后再运行 `fourier-grx install`。
+
+## 安装过程中网络或系统环境配置失败
+
+**现象**：`fourier-grx install` 输出以下一种或多种提示，但最后仍可能继续完成：
+
+- 网络连接不正常，环境软件安装跳过，请检查网络连接。
+- `未找到有线网络连接！`
+- `apt` / `nmcli` / `sudo` 相关错误
+- 安装完成后 `ip addr` 显示没有 `192.168.137.220/24`，或网卡仍为 DHCP
+
+**原因**：部署层的 `setup.sh` 会尽力执行系统依赖、IPv6 关闭和静态 IP 配置，但子脚本失败通常不会中止整个安装流程。因此出现 `fourier-grx installation completed` 不代表所有系统环境步骤都已成功。
+
+**处理**：
+
+1. 查看完整安装输出，确认失败的是网络、`apt`、IPv6 还是静态 IP 步骤。
+2. 检查当前网络：`ip addr`、`nmcli connection show`、`ping www.baidu.com`；无线/有线网卡名称以实际 `ip link` 输出为准。
+3. 无外网时无法执行 `apt` 安装和 `fourier-grx update`。先按[网络连接与远程登录](/fourier-grx-M4/docs/usage/network_connection)恢复上位机网络共享，再按需重试安装或单独安装缺失软件包。
+4. 没有有线连接配置时，`setup_static_ipv4.sh` / `setup_disable_ipv6.sh` 会提示 `未找到有线网络连接！`。确认网卡已识别且 NetworkManager 中存在 Ethernet 连接，再按[网络配置](/fourier-grx-M4/docs/faq/network#外网访问配置)手动配置或重新启用共享。
+5. 静态 IP 未生效时，按[外网访问配置](/fourier-grx-M4/docs/faq/network#外网访问配置)使用 `nmcli` 切换到 DHCP 后再切回静态地址，并确认 SSH 已重新连接。
+6. 包含 `sudo` 的步骤以登录用户运行整个 `fourier-grx` 命令，由脚本自身提权；不要使用 `sudo fourier-grx install`。
 
 ## 固件更新提示 dpkg 前端锁被占用
 
@@ -78,6 +103,28 @@ dpkg: 错误: dpkg 前端锁 已被另一个 pid 为 7310 的进程加锁
 3. 先等待回退探测结束。若仍能列出目标版本且版本号确认无误，可以继续安装；但这会跳过 `sha256` 校验，不建议在无法确认来源时安装。网络恢复后重新执行 `fourier-grx update`，确认不再提示回退，且候选版本带有发布性质标注。
 4. 已知目标版本时可直接执行 `fourier-grx update <version>`；若索引仍不可用，同样会跳过校验。设备完全离线时，可在可联网电脑下载 `.deb` 并核对发布索引中的 `sha256` 后拷贝到设备，再按[固件更新 · 方式二](/fourier-grx-M4/docs/quickstart/firmware_update#方式二手动安装软件包)手动安装。
 
+## 更新包下载、校验或版本选择失败
+
+**现象**：执行 `fourier-grx update` / `fourier-grx update <version>` 时出现以下一种或多种提示：
+
+```text
+下载中断，2 秒后断点续传（第 n/5 次）/ download interrupted, resuming in 2 s (attempt n/5)...
+错误：下载失败 / Error: Download failed
+错误：校验和不匹配，已放弃安装 / Error: sha256 mismatch, install aborted
+索引里没有这个版本的 sha256 记录，跳过校验 / no sha256 in index, skipping verification
+错误：版本 X.Y.Z (variant) 不存在或无法访问
+错误：无法读取软件包变体信息（X-Variant 字段不存在）
+错误：未检测到通过 dpkg 安装的 fourier-grx
+```
+
+**处理**：
+
+1. **下载中断**：脚本会对当前 `.deb` 最多尝试 5 次断点续传，每次最多 600 秒。先确认网络稳定、磁盘有足够空间；全部失败后重试 `fourier-grx update`，或改用[固件更新 · 方式二](/fourier-grx-M4/docs/quickstart/firmware_update#方式二手动安装软件包)手动下载。
+2. **校验和不匹配**：安装脚本会删除临时文件并放弃安装。不要修改或绕过校验；重新检查网络/代理后重试，确认安装包变体与当前 `X-Variant` 一致。若持续不匹配，保留期望/实际 `sha256` 联系技术支持。
+3. **索引里没有 `sha256` 记录、跳过校验**：通常与发布索引不可用同时出现，先按[发布索引不可用](#固件更新提示发布索引不可用并退回逐个探测)恢复索引访问再重试；索引恢复前的候选包不要作为长期安装来源。
+4. **版本不存在或无法访问**：确认版本号存在且属于当前变体；预发布版本使用 `<version>-prerelease`。旧版本若缺少 `X-Variant`，先用 `sudo dpkg -i` 安装一个较新的 `.deb`，再使用 `fourier-grx update`。
+5. **未检测到 dpkg 安装**：说明当前系统没有通过 `.deb` 安装 `fourier-grx`，或 `dpkg` 记录损坏；按[固件安装](/fourier-grx-M4/docs/quickstart/firmware_install)重新安装软件包。
+
 ## 更新显示成功但机器人仍运行旧版本
 
 **现象**：`fourier-grx update` 提示安装成功，`fourier-grx version` 也显示新版本号，但机器人实际运行的仍是旧版本。
@@ -110,6 +157,21 @@ dpkg: 错误: dpkg 前端锁 已被另一个 pid 为 7310 的进程加锁
 
 1. 确认输入符合提示：机器人型号、副版本用**数字编号**，主版本与运行模式还可用 **A/B/C 字母**；不要输入选项名称文本
 2. 重启安装程序后重新配置
+
+## 配置组合不存在或旧配置不可用
+
+**现象**：执行 `fourier-grx config`、`fourier-grx install` 或自动部署时出现：
+
+- `ERROR: 配置文件不存在: <路径>`，后面列出可用配置
+- `旧配置 (<型号> <版本> <模式>) 在新版本中不存在，请重新配置`
+- `ERROR: 自动部署（--auto）在非交互终端下没有可沿用的旧配置，无法完成配置。`
+
+**处理**：
+
+1. 查看错误后列出的「可用配置」，重新执行 `fourier-grx config` 选择随包提供的型号、版本和运行模式组合；例如 M4L 可能不提供 `teleoperation` 配置。
+2. 不存在的旧配置不会自动迁移。如果旧配置对应文件已被移除，按实际随包配置重新选择；旧目录仍会保留在 `~/fourier-grx-bak`。
+3. 在非交互终端（脚本、CI、无 TTY 的远程命令）执行自动部署时，必须先在登录终端完成一次 `fourier-grx config`，再重新运行安装或更新；或按[固件更新](/fourier-grx-M4/docs/quickstart/firmware_update)使用交互式终端操作。
+4. 配置脚本使用原子写入；失败时保留原有 `run.sh`。不要手动拼接 `robot_type` / `robot_version` / `run_type` 后启动，优先用 `fourier-grx config`。
 
 ## 下载固件无法解析域名
 
