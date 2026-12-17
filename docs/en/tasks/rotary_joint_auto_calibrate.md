@@ -67,7 +67,7 @@ AutoCalibrate sets the corresponding stage to `INIT` at every Border→ServoOff 
 
 ### Position Protection
 
-During the sweep, the position-protection window is the union of the hardware limits and the measured position at activation, expanded by a margin. Overshoot commands beyond the software limits are retained so the joint can press against the mechanical hard stop. Raw encoder readings on an uncalibrated joint do not trigger protection.
+During the sweep, the position-protection window is the union of the hardware limits and the measured position at activation, expanded by a margin, and the current command target is merged every cycle without clamping to the nominal limits, so a return target outside those limits due to a drifted zero stays inside the protection window. Overshoot commands beyond the software limits are retained so the joint can press against the mechanical hard stop. Raw encoder readings on an uncalibrated joint do not trigger protection.
 
 ### Usage Restrictions
 
@@ -75,7 +75,7 @@ During the sweep, the position-protection window is the union of the hardware li
 - Prismatic joint zero points **must** be recalibrated after every power-on (TID=4210).
 - Do not trigger this task while a motion task is running; exit the current task first.
 
-> Compatibility: this page describes `fourier-grx` v4.4.101 and later. Since v4.4.101 the return target is no longer clipped to the nominal mechanical limits, so with a drifted zero the correct target may lie outside those limits; an unreachable target still fails through the Phase 3 timeout. In v4.4.0–v4.4.90, a border/return timeout still proceeded to SetHome and wrote the zero point; in v4.4.49–v4.4.58, protection bounds were the activation position ± 0.25 rad, so a sweep could falsely trip mid-way and overshoot commands were clamped; in v4.4.59–v4.4.93, an uncalibrated joint could falsely trigger protection on the first sweep step. See [Fourier-GRX firmware](/fourier-grx-M4/docs/en/release/fourier-grx) for version history.
+> Compatibility: this page describes `fourier-grx` v4.4.101 and later (the fix that merges the command target into the protection window each cycle so return targets outside the nominal limits stay covered landed after v4.4.101). Since v4.4.101 the return target is no longer clipped to the nominal mechanical limits, so with a drifted zero the correct target may lie outside those limits; an unreachable target still fails through the Phase 3 timeout. In v4.4.0–v4.4.90, a border/return timeout still proceeded to SetHome and wrote the zero point; in v4.4.49–v4.4.58, protection bounds were the activation position ± 0.25 rad, so a sweep could falsely trip mid-way and overshoot commands were clamped; in v4.4.59–v4.4.93, an uncalibrated joint could falsely trigger protection on the first sweep step. See [Fourier-GRX firmware](/fourier-grx-M4/docs/en/release/fourier-grx) for version history.
 
 ## Failure and Exception Handling
 
