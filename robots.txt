@@ -1,0 +1,3 @@
+# Prevent search engines from indexing the Fourier-GRX-M4 documentation site.
+User-agent: *
+Disallow: /
