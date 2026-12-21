@@ -13,7 +13,7 @@ This section covers connecting third-party devices (EEG, BCI, external sensors, 
 
 ## Pages
 
-- [EEG / BCI Integration Example](/fourier-grx-M4/docs/en/integrations/eeg_bci): the M4 upper-computer EEG TCP protocol and a custom BCI decoder using the User API.
+- [EEG / BCI Integration Example](/fourier-grx-M4/docs/en/integrations/eeg_bci): the EEG TCP protocol of the M4 upper computer (separately delivered; not part of `fourier-grx`), and a research example of controlling the robot from a custom BCI decoder through the `fourier-grx` User API (requires developer mode and the corresponding virtual peripherals).
 
 ## Common requirements
 

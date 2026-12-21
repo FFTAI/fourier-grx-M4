@@ -85,14 +85,13 @@ During installation, you will be prompted to select the robot model. Choose the 
 
 | Robot Model | Robot Version | Tested | [Run Mode](/fourier-grx-M4/docs/en/reference/run_type) | Compatible Robot |
 |-------------|---------------|--------|--------------------------------------------------------|-----------------|
-| M4          | T1            | No     | Developer Mode                                          | M4T1            |
 | M4L         | T1            | No     | Developer Mode                                          | M4LT1           |
 | M4L         | T2            | No     | Developer Mode                                          | M4LT2           |
 | M4L         | P1            | No     | Developer Mode                                          | M4LP1           |
 
 > ℹ️ **Robot Model Notes**
 >
-> Select the model that matches the actual robot. For actuator models, protocols, control periods, and protection behavior, see [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models).
+> The current `fourier-grx` ships only M4L-series configurations (`config/m4l/`); `config.sh` verifies that a config file exists for the selected model, version, and run mode, and rejects combinations that are not shipped (such as M4 / M4T1). Select the model that matches the actual robot. For actuator models, protocols, control periods, and protection behavior, see [Models and Device Parameters](/fourier-grx-M4/docs/en/hardware/models).
 
 ### Run mode notes
 

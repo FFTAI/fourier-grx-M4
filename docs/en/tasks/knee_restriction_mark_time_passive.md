@@ -54,9 +54,11 @@ The two inputs do not form independent per-leg knee floors: the task takes `θ=m
 | Step period `param_2` | 1.0 s, [0.5, 4.0] s | Same |
 | Start / stop / pause flags | false, (true, false) | Same |
 | Enable torque protection `switch_1` | false, (true, false) | Same |
-| Torque-protection limit `param_9` | None, [0.0, 200.0] Nm | Same |
+| Torque-protection limit `param_9` | 0.0 (panel default; None without a panel), [0.0, 200.0] Nm | Same |
 
 Parameter semantics and timing are described under [Passive Marching in Place · Task Parameters](/fourier-grx-M4/docs/en/tasks/mark_time_passive#task-parameters).
+
+> Torque protection: send `param_9` explicitly before enabling `switch_1`. If the panel has never sent it, `param_9` is 0.0 and any joint torque above 0 triggers protection after 0.1 s; without a virtual panel, `param_9` is None and protection is inactive.
 
 ## Interface Info
 
@@ -64,7 +66,7 @@ Parameter semantics and timing are described under [Passive Marching in Place ·
 
 | Parameter | Interface Mapping |
 |---|---|
-| Task start / finish flag | `task.flag_task_start` / `task.flag_task_finish` |
+| Task start / finish / pause flag | `task.flag_task_start` / `task.flag_task_finish` / `task.flag_task_pause` |
 | Motion ratio | `rehab.motion_ratio` |
 | Step frequency (steps/min) | `rehab.step_frequency` |
 | Reference trajectory position / velocity | `rehab.reference_joint_position` / `rehab.reference_joint_velocity` |
@@ -92,7 +94,7 @@ This task has no independent module commands and does not support per-joint cont
 
 ## Current Behavior and Limits
 
-Execution follows 4130: after the start flag the task moves from the current posture to the first trajectory frame in 2.5 s, alternates left/right steps at the step period, and enters the ending segment at a loop boundary when the stop flag arrives, stopping gradually rather than immediately. Phase timing is described under [Passive Marching in Place · Current Behavior and Limits](/fourier-grx-M4/docs/en/tasks/mark_time_passive#current-behavior-and-limits); pause and recovery under [Failure and Exception Handling](#failure-and-exception-handling).
+Execution follows 4130: after the start flag the task moves from the current posture to the first trajectory frame in 2.5 s, alternates left/right steps at the step period, and stops cycling after the current loop window when the stop flag arrives. In-place stepping has no separate ending transition; the task moves to the last trajectory frame over one control cycle, enters `STAGE_FINISH`, and then holds the last-frame target. Phase timing is described under [Passive Marching in Place · Current Behavior and Limits](/fourier-grx-M4/docs/en/tasks/mark_time_passive#current-behavior-and-limits); pause and recovery under [Failure and Exception Handling](#failure-and-exception-handling).
 
 | Item | Behavior |
 |---|---|
@@ -114,7 +116,7 @@ Execution follows 4130: after the start flag the task moves from the current pos
 | Situation | System Behavior | Recovery |
 |---|---|---|
 | Torque protection triggered | When any joint's measured torque exceeds `param_9` continuously for 0.1 s (5 / 10 / 20 cycles at 50 / 100 / 200 Hz; one cycle at or below the limit resets the count), the task exits immediately and switches to `TASK_IDLE`; `flag_robot_torque_protection` is set and latched | Clear the flag by writing `clear_flag_robot_torque_protection` from the host, then check load and limit before dispatching the task again |
-| Pause motion | The task pauses and does not resume on its own | Dispatch the task again and set the start flag |
+| Pause motion | The task pauses and does not resume on its own | Switch out to another task and re-enter this task (deactivation resets the pause flag) or restart the controller, then set the start flag |
 
 Tripping and exit behavior match the base task; field definitions and clearing are in [Passive Marching in Place · Failure and Exception Handling](/fourier-grx-M4/docs/en/tasks/mark_time_passive#failure-and-exception-handling).
 
@@ -135,7 +137,7 @@ The knee limit is applied before the in-place trajectory is generated, in the or
 
 1. **Shared `θ` and base height `h`**: using the shared restriction `θ` from [Task Parameters](#task-parameters), the task derives `α=atan2(L_s·sinθ,L_t+L_s·cosθ)` and `β=θ−α`, and computes `h=L_t·cosα+L_s·cosβ`; the left/right interfaces do not form two independent floors.
 2. **In-place foot trajectory**: the COM does not advance relative to the support point and base height stays `h`; the swing foot follows `z=h_lift·(1−cos(2πτ))/2` vertically and `x=L_max·sin(πτ)` horizontally, returning to its original position each step. The step period sets the alternation rhythm.
-3. **IK and knee clamp**: `d=sqrt(dx²+dz²)` and the law of cosines give the two-link angles, which are converted to URDF before `q_knee=max(q_knee,θ)`; reference velocity comes from differencing the position sequence.
-4. **Loop and stop**: after entering the first frame the task loops over the left and right steps with first-order smoothing and output clipping still applied; stop enters the ending segment at a loop boundary. Neither torque protection nor stop reduces `θ` automatically or moves the joint to a patient-comfortable posture.
+3. **IK and knee clamp**: `d=sqrt(dx²+dz²)` and the law of cosines give the two-link angles, which are converted to URDF before `q_knee=max(q_knee,θ)`. Reference velocity is differenced from the pre-clamp IK positions; clamping the knee does not recompute knee reference velocity.
+4. **Loop and stop**: after entering the first frame the task loops over the left and right steps with first-order smoothing and output clipping still applied; stop switches to the last trajectory frame and enters `STAGE_FINISH` at a loop boundary (no separate ending transition). Neither torque protection nor stop reduces `θ` automatically or moves the joint to a patient-comfortable posture.
 
 > Compatibility: 4302 is available from `fourier-grx` v4.2.6, and this page describes v4.4.76 onwards; earlier versions differ in step-frequency reporting, pause-command support, reference-extrema scope, entry duration, and torque-protection tripping, debounce and flag latching. See the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

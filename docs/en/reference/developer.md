@@ -27,11 +27,16 @@ You must install the `fourier_core` and `fourier_grx` libraries in your Python e
 
 The Fourier-GRX Developer API returns the robot's current state information through a state dictionary. The keys and values are as follows:
 
-| Key              | Description              | Type                         | Unit  | Details                                                                                     |
-|------------------|--------------------------|------------------------------|-------|---------------------------------------------------------------------------------------------|
-| `joint_position` | Robot joint position     | array(float * num_of_joints) | rad   | See [Joint Sequence](/fourier-grx-M4/docs/en/reference/joint_sequence)                      |
-| `joint_velocity` | Robot joint velocity     | array(float * num_of_joints) | rad/s | See [Joint Sequence](/fourier-grx-M4/docs/en/reference/joint_sequence)                      |
-| `joint_effort`   | Robot joint torque       | array(float * num_of_joints) | Nm    | See [Joint Sequence](/fourier-grx-M4/docs/en/reference/joint_sequence)                      |
+| Key                    | Description              | Type                         | Unit   | Details                                                                                     |
+|------------------------|--------------------------|------------------------------|--------|---------------------------------------------------------------------------------------------|
+| `imu_quat`             | IMU quaternion           | array(float)                 |        | Concatenated [x, y, z, w] quaternions; M4L currently has no IMU and returns an empty array    |
+| `imu_euler_angle`      | IMU Euler angles         | array(float)                 | rad    | [roll, pitch, yaw] for each IMU                                                              |
+| `imu_angular_velocity` | IMU angular velocity     | array(float)                 | rad/s  | [x, y, z] angular velocity for each IMU                                                      |
+| `imu_acceleration`     | IMU linear acceleration  | array(float)                 | m/s²   | [x, y, z] linear acceleration for each IMU                                                   |
+| `joint_position`       | Robot joint position     | array(float * num_of_joints) | rad    | See [Joint Sequence](/fourier-grx-M4/docs/en/reference/joint_sequence)                      |
+| `joint_velocity`       | Robot joint velocity     | array(float * num_of_joints) | rad/s  | See [Joint Sequence](/fourier-grx-M4/docs/en/reference/joint_sequence)                      |
+| `joint_effort`         | Robot joint torque       | array(float * num_of_joints) | Nm     | See [Joint Sequence](/fourier-grx-M4/docs/en/reference/joint_sequence)                      |
+| `joint_current`        | Robot joint current      | array(float * num_of_joints) | A      | See [Joint Sequence](/fourier-grx-M4/docs/en/reference/joint_sequence)                      |
 
 ## Control Dictionary (control dict)
 
@@ -39,7 +44,7 @@ The Fourier-GRX Developer API sends control commands to the robot through a cont
 
 | Key                   | Description                            | Type                         | Unit  | Details                                                                                     |
 |-----------------------|----------------------------------------|------------------------------|-------|---------------------------------------------------------------------------------------------|
-| `control_mode`        | Robot control mode                     | int (float * num_of_joints)  |       | 0: no control, 1: current control, 2: torque control, 3: velocity control, 4: position control, 6: PD control |
+| `control_mode`        | Robot control mode                     | array(int * num_of_joints)   |       | 0: no control, 1: current control, 2: torque control, 3: velocity control, 4: position control, 6: PD control, 9: position control (position/velocity gains derived from `pd_control_kp` / `pd_control_kd`) |
 | `position`            | Robot joint position command           | array(float * num_of_joints) | rad   | See [Joint Sequence](/fourier-grx-M4/docs/en/reference/joint_sequence)                      |
 | `velocity`            | Robot joint velocity command           | array(float * num_of_joints) | rad/s | See [Joint Sequence](/fourier-grx-M4/docs/en/reference/joint_sequence)                      |
 | `effort`              | Robot joint torque command             | array(float * num_of_joints) | Nm    | See [Joint Sequence](/fourier-grx-M4/docs/en/reference/joint_sequence)                      |
@@ -49,3 +54,5 @@ The Fourier-GRX Developer API sends control commands to the robot through a cont
 | `velocity_control_ki` | I gain for joint velocity control      | array(float * num_of_joints) |       | See [Joint Sequence](/fourier-grx-M4/docs/en/reference/joint_sequence)                      |
 | `pd_control_kp`       | P gain for joint PD control            | array(float * num_of_joints) |       | See [Joint Sequence](/fourier-grx-M4/docs/en/reference/joint_sequence)                      |
 | `pd_control_kd`       | D gain for joint PD control            | array(float * num_of_joints) |       | See [Joint Sequence](/fourier-grx-M4/docs/en/reference/joint_sequence)                      |
+
+> ℹ️ `control_mode` is evaluated per joint; unlisted values (such as `0x0A`) do not run control. `POSITION` uses `position` / `velocity` and `position_control_kp` / `velocity_control_kp` / `velocity_control_ki`; `PD` uses `position` / `velocity` / `effort` and `pd_control_kp` / `pd_control_kd`.

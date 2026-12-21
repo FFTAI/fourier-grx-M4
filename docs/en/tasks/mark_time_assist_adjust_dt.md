@@ -32,7 +32,7 @@ Task Parameters:
 | Thigh length | `float` | 0.5 | [0.3, 0.6] | The robot's thigh length, in m. |
 | Shank length | `float` | 0.5 | [0.3, 0.6] | The robot's shank length, in m. |
 | Step lift height | `float` | 0.1 | [0.1, 0.4] | The leg lift height for each step, in m. |
-| Step cycle | `float` | 1.0 | [0.5, 4.0] | The single-step cycle for mark time — the time required to complete one full stepping cycle, in s. A smaller value means a higher step frequency; a larger value means slower stepping. |
+| Step cycle | `float` | 1.0 | [0.5, 4.0] | The single-step period for mark time — the time for one step with one leg supporting while the other swings, in s. A smaller value means a higher step frequency; a larger value means slower stepping. |
 | Assist ratio | `float` | 0.0 | [0.0, 1.0] | The adjustment coefficient for trajectory playback speed, in the range [0.0, 1.0]. A higher value plays the trajectory faster (closer to normal step frequency); a lower value plays more slowly, giving the patient more time to follow the motion. |
 | Assist trigger force upper | `float` | 2.0 | [-∞, +∞] | Torque threshold that triggers an **increase** in assist ratio in auto assist mode, in Nm. When measured joint torque exceeds this value, the assist ratio automatically increases at +2.0/s (equivalent to 0.04 per cycle at 50 Hz). |
 | Assist trigger force lower | `float` | 1.0 | [-∞, +∞] | Torque threshold that triggers a **decrease** in assist ratio in auto assist mode, in Nm. When measured joint torque falls below this value, the assist ratio automatically decreases at -0.05/s (equivalent to 0.001 per cycle at 50 Hz). |
@@ -50,6 +50,7 @@ Task Parameters:
 > - An unsent virtual-panel value defaults to 0.0. Only an actual `None` input, when neither panel nor joystick supplies a value, falls back to 1.0.
 > - **play\_speed** = 0.5 + assist\_ratio × 0.5, so play\_speed ∈ [0.5, 1.0]
 > - Trajectory time advance per control cycle: Δt_motion = `control_period` × play\_speed
+> - During the start transition, `play_speed` is fixed at 0.5; the loop segment uses `0.5 + 0.5 × assist ratio`
 >
 > | Assist Ratio | play\_speed | Effect |
 > |-------------|-------------|--------|
@@ -67,9 +68,11 @@ Task Parameters:
 >
 > | Condition | Effect |
 > |-----------|--------|
-> | Measured torque > `assist_trigger_force_upper` | assist\_ratio += 0.04 (patient is actively pushing → increase assist) |
-> | Measured torque < `assist_trigger_force_lower` | assist\_ratio -= 0.001 (patient is not contributing → decrease assist) |
+> | Measured torque > `assist_trigger_force_upper` | assist\_ratio += 2.0/s (equivalent to 0.04 per cycle at 50 Hz; patient is actively pushing → increase assist) |
+> | Measured torque < `assist_trigger_force_lower` | assist\_ratio -= 0.05/s (equivalent to 0.001 per cycle at 50 Hz; patient is not contributing → decrease assist) |
 > | Otherwise | assist\_ratio unchanged |
+>
+> **Panel-default note**: when the virtual panel is connected but `param_4` / `param_5` were never sent, the panel default 0.0 is passed by the task and overrides the algorithm defaults 2.0 / 1.0; set both thresholds explicitly before enabling automatic assist.
 
 ## Module Info
 
@@ -117,6 +120,8 @@ Command Interface:
 - The assist ratio only changes the reference-trajectory playback clock; it does not change Kp/Kd, step lift height, or joint stiffness.
 - Kp/Kd stay on the medium tier throughout, with load detection and automatic stiffness ramping disabled. Current values are P1 kp `[350×4]` / kd `[25×4]` and T1/T2 kp `[500×4]` / kd `[30×4]`; see [Training Parameter Differences by Model](/fourier-grx-M4/docs/en/hardware/task_parameters).
 - The M4LT2 control rate is 200 Hz (`control_period` = 0.005 s); timing parameters defined in seconds, such as debouncing and gait smoothing, keep their durations when converted to control cycles.
+- This task does not read the pause flag (`grx.virtual_panel_command_pause`) or the torque-protection limit (`grx.virtual_panel_command_param_9`), and it does not run task-level torque protection; `grx.virtual_panel_command_switch_1` only enables automatic assist and is not a torque-protection switch.
+- Once the automatic-assist flag is set by `grx.virtual_panel_command_switch_1`, it is not reset while running or on task exit (setting `switch_1` to false has no effect); to return to manual assist, restart the controller and enter the task again.
 
 ## Principle Explanation
 

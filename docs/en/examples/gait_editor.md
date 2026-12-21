@@ -47,12 +47,12 @@ Validation runs before export: red errors block export; amber warnings (loop sea
 | Frequency | 1–1000 Hz, 200 Hz default; affects the sample count and file only, not curves or animation refresh. |
 | Joints and units | Exactly four rotary joints in the order left hip, left knee, right hip, right knee; JSON `units` is `{ "rotary": "rad" }` and CSV is `time_s` + 4 joint columns. |
 | File name | `gait-<model>-<freq>hz.json` / `.csv`, for example `gait-m4l-200hz.json`. |
-| `model.id` | `m4` for M4 and `m4l` for M4L. The M4L playback task accepts JSON with `model.id` `m4l` and rejects `m4`; JSON and CSV without `model` are accepted but log a missing-model warning. |
+| `model.id` | `m4` for M4 and `m4l` for M4L. The M4L playback task accepts JSON with `model.id` `m4l` and rejects `m4`; JSON, NPZ, and CSV without `model` are accepted but log a missing-model warning. |
 | Limits | `joints[]` records each joint's `min` / `max`: all four M4 joints are ±1.57 rad; M4L hips are −1.57–0.698 rad and knees 0–1.919 rad. Curves outside the limits fail validation. |
 | Looping | JSON `loop` follows the loop switch; CSV carries no loop metadata and plays once. |
 | Model ambiguity | CSV has no `model` or `loop` metadata, and M4 and M4L CSV files share column names; the M4L playback task plays an M4 CSV with M4L limits. Do not put M4 CSV files in the M4L trajectory directory; use JSON when the model or loop setting matters. |
 
-M4 JSON can be read by the generic loader `fourier_grx.tool.fi_trajectory.load_trajectory` (which accepts `model.id` `m4`) but cannot be used by the current M4L playback task.
+M4 JSON can be read by the generic loader `fourier_grx.tool.fi_trajectory.load_trajectory` (which accepts `model.id` `m4` and validates samples against the file's `joints[].min/max`) but cannot be used by the current M4L playback task. The editor's M4 model is for offline editing, export, and generic loader reads only; the current `fourier-grx` provides M4L robot implementation only.
 
 In JSON, `joints[].name` is the SDK joint name and the keys of `samples[].positions` are `joints[].key`; every joint in a v1 export carries `kind: "rotary"` and `unit: "rad"`.
 

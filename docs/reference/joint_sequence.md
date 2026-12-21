@@ -13,22 +13,7 @@ has_toc: true
 
 在获取关节信息或是发送控制指令时，需要整体发送所有关节的信息。因此需要按照机器人的关节序列进行操作。
 
-Fourier-GRX SDK 提供的关节序列与机器人 URDF 模型文件中的关节序列一致。用户在使用时需要注意关节序列的顺序。
-
-Fourier-GRX SDK 中对于关节序列的定义如下。
-
-## M4
-
-- 总数：2 + 2 = 4
-- 左腿：2
-- 右腿：2
-
-| 序号 | 关节名称                   | 具体描述        | IP 地址          |
-|----|------------------------|-------------|----------------|
-| 0  | left_hip_pitch_joint   | 左髋 pitch 关节 | 192.168.137.70 |
-| 1  | left_knee_pitch_joint  | 左膝 pitch 关节 | 192.168.137.71 |
-| 2  | right_hip_pitch_joint  | 右髋 pitch 关节 | 192.168.137.50 |
-| 3  | right_knee_pitch_joint | 右膝 pitch 关节 | 192.168.137.51 |
+当前 `fourier-grx` 仅提供 M4L 系列（`M4LP1` / `M4LT1` / `M4LT2` / `M4LZenoh`）的机器人定义与配置（`config/m4l/`），不包含 M4 机器人实现。SDK 实际使用的关节顺序如下，与 `RobotM4L._init_actuator()` 和 `RobotM4LParam` 中的数组顺序一致；用户在使用时需要注意关节序列的顺序。
 
 ## M4L
 

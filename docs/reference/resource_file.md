@@ -17,7 +17,7 @@ has_toc: true
 
 资源文件通常存储在 `~/fourier-grx/resource/` 目录下。不同机器人的资源文件存储在不同的子目录中。
 
-例如，`FourierM4L` 机器人的资源文件存储在 `~/fourier-grx/resource/m4l/` 目录下。
+例如，M4L 系列机器人（M4LP1 / M4LT1 / M4LT2 / M4LZenoh）的资源文件存储在 `~/fourier-grx/resource/m4l/` 目录下。
 
 ## 轨迹资源
 

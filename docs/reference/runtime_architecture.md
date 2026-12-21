@@ -33,10 +33,10 @@ has_toc: true
 │  │ → Robot → Hardware    │  │
 │  └───────────────────────┘  │
 │  ┌───────────────────────┐  │
-│  │ 通信循环（50 Hz）      │  │
+│  │ 通信循环（随包 50 Hz） │  │
 │  └───────────────────────┘  │
 │  ┌───────────────────────┐  │
-│  │ 子进程                 │  │
+│  │ 子进程（按配置启用）    │  │
 │  │ sync / dds / record    │  │
 │  │ rerun / teleoperation  │  │
 │  └───────────────────────┘  │
@@ -75,6 +75,8 @@ has_toc: true
 | M4L T2 | 5 ms | 200 Hz |
 | 通信发布 | 20 ms | 50 Hz |
 
+> 各机型的 `config_M4L_*_server.yaml` 使用 400 Hz（2.5 ms）控制周期。
+
 一个控制周期的顺序可以简化为：
 
 ```text
@@ -95,20 +97,22 @@ has_toc: true
 │ 5. 硬件输出                                                 │
 │    关节或执行器 download()                                   │
 ├─────────────────────────────────────────────────────────────┤
-│ 6. 状态发布                                                 │
-│    写入共享状态 / Dynalink 通信缓存                          │
+│ 6. 共享状态                                                 │
+│    Developer API 共享缓冲 / Zenoh PubSub（pubsub.enable）    │
 └─────────────────────────────────────────────────────────────┘
 ```
+
+> Dynalink 通信缓存的更新与发布在独立的通信循环中完成（`communication_loop_update_buffer` / `communication_loop_publish`），不在控制循环里；`communication.enable=false` 时不会调度通信循环。
 
 对应的主要入口：
 
 - 控制循环入口：`ControlSystem.robot_control_loop_run()`；
 - 状态更新：`control_loop_intf_update_state()`；
 - 命令更新：`control_loop_intf_update_state()` 中的 `control_loop_update_command()`；
-- 任务执行：`control_loop_intf_algorithm()` → `RobotBase.execute()` → `FSMManager.execute()`；
+- 任务执行：`control_loop_intf_algorithm()` → `FSMManager.execute()`（`RobotBase` 继承 `FSMManager`）；
 - 保护：`control_loop_intf_algorithm()` 中的 `control_loop_protection()`；
 - 输出：`control_loop_intf_output_control()`；
-- 通信：独立的 `communication_loop_intf_run()`，默认 50 Hz。
+- 通信：独立的 `communication_loop_intf_run()`（`communication.enable=true` 时调度，随包配置 50 Hz）。
 
 > ℹ️ 通信循环和控制循环是两套调度。通信周期为 50 Hz，不代表控制频率只有 50 Hz；M4L T1 / T2 的控制循环分别可以到 100 / 200 Hz。
 
@@ -144,7 +148,7 @@ has_toc: true
 1. `@TaskRegistry.register(RobotName.M4LT1, ...)` 把任务类登记到机型；
 2. 机器人初始化时遍历本机型任务，通过 `TaskBase.add_task()` 转成 `FSMItem` 放入 `FSMManager.tasks`。
 
-因此“任务枚举里有 TID”不等于“当前机型已注册该任务”。未注册的 TID 通常不会切换任务，并可能只在日志中留下错误信息。跨机型开发时要以实际注册表为准。
+因此“任务枚举里有 TID”不等于“当前机型已注册该任务”。未注册的 TID 会被忽略并记录错误日志；跨机型开发时要以实际注册表为准。
 
 任务和模块的生命周期、切换顺序和常见误区，见[任务生命周期与切换](/fourier-grx-M4/docs/reference/task_lifecycle)。
 
@@ -157,7 +161,7 @@ has_toc: true
 | `robot/server` | 机器人 → 客户端 | 关节、IMU、执行器、保护标志 | 关节位置 / 速度 / 力矩 |
 | `robot/client` | 客户端 → 机器人 | 清除保护标志 | 锁存标志需要显式清除 |
 | `grx/server` | 机器人 → 客户端 | 版本、电量、错误码 | 通用机器人信息 |
-| `grx/client` | 客户端 → 机器人 | 虚拟摇杆、虚拟面板、虚拟用户 | 高层控制输入 |
+| `grx/client` | 客户端 → 机器人 | 虚拟摇杆、虚拟键盘、虚拟鼠标、虚拟遥操作、虚拟用户、虚拟面板 | 高层控制输入（虚拟鼠标当前无法通过配置启用，虚拟遥操作当前 M4L 任务未读取） |
 | `comm` | 双向 | 上位机心跳、连接状态 | 超时会触发保护 |
 | `rehab/server` | 机器人 → 客户端 | 助力、步频、参考轨迹、进度 | 康复训练常用 |
 | `rehab/client` | 客户端 → 机器人 | 当前版本未开放 | 不要向该 topic 写指令 |
@@ -170,7 +174,7 @@ has_toc: true
 
 - **User API**：跨进程、跨电脑，使用 UDP 和 Dynalink topic；
 - **Developer API**：同机、同进程，直接使用 `ControlSystem`；
-- **任务枚举**：用 `TaskCommand` 或 `TaskMenuM4L` 取值，不硬编码来历不明的数字；
+- **任务枚举**：用 `TaskMenuM4L` / `TaskMenuRobotReal` / `TaskMenuGRX` 取值，不硬编码来历不明的数字；
 - **状态字典**：以实际返回的 key 为准，不要把字段名当作永久不变的协议；
 - **保护标志**：速度 / 位置 / 力矩 / 过载标志是锁存的，需要显式清除。
 
@@ -187,11 +191,11 @@ has_toc: true
 | 组件 | 职责 |
 |------|------|
 | 主程序启动 | 程序入口；完成初始化后进入控制循环 |
-| 控制循环 | 按机型周期执行状态更新、命令更新、算法执行、保护检查、硬件输出与状态发布 |
+| 控制循环 | 按机型周期执行状态更新、命令更新、算法执行、保护检查、硬件输出与共享状态 / Zenoh PubSub 发布；Dynalink 缓存更新与发布位于独立通信循环 |
 | 状态 / 命令 / 输出步骤 | 承载控制周期中的状态更新、命令更新与硬件输出阶段 |
 | 任务管理器 | 维护已注册任务表、待执行与当前 TID，以及当前任务的模块表 |
 | 任务注册 | 把任务类登记到机型，初始化时转换为任务管理器中的条目 |
-| 子进程初始化 | 启动 sync / dds / record / rerun / teleoperation 等辅助子进程 |
+| 子进程初始化 | 当对应配置段 `enable=true` 时启动 sync / dds / record / rerun / teleoperation 等辅助子进程 |
 | 外设线程 | 采集手柄与键盘输入 |
 | Web 上位机 | 以独立进程提供局域网网页调试界面，经 UDP 与主程序通信 |
 

@@ -34,10 +34,13 @@ This task has no independent module commands and does not support per-joint cont
 
 State Interface:
 
+This is a generic `TaskRobotReal` actuator task; it does not write `task.flag_task_start` or `task.flag_task_finish` and only clears `task.flag_task_finish` on activation. The state machine returns to `TASK_IDLE` within a few control cycles; confirm completion through `task.robot_task_state` returning to 1 (`TASK_IDLE`).
+
 | Parameter | Interface Mapping | Description |
 |-----------|------------------|-------------|
-| Task start flag | `task.flag_task_start` | SET while the Servo Off process is in progress. |
-| Task finish flag | `task.flag_task_finish` | SET after all actuators have been disabled. |
+| Task state | `task.robot_task_state` | 36 (`TASK_SERVO_OFF`) while running; returns to `TASK_IDLE` (1) afterwards |
+| Actuator enable state | `robot.flag_actuator_enables` | Target actuators clear their enable latch on `SERVO_OFF` |
+| Robot servo-on flag | `robot.flag_robot_servo_on` | SET only when every actuator enable latch is SET; CLEAR after disabling |
 
 Command Interface:
 

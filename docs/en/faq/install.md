@@ -37,7 +37,7 @@ nav_exclude: true
 3. Without internet access, `apt` installation and `fourier-grx update` cannot work. Restore host network sharing as described in [Network Connection and Remote Login](/fourier-grx-M4/docs/en/usage/network_connection), then retry or install the missing packages separately.
 4. When there is no wired connection profile, `setup_static_ipv4.sh` / `setup_disable_ipv6.sh` prints `未找到有线网络连接！`. Confirm the interface is recognized and an Ethernet connection exists in NetworkManager, then configure it manually or restore sharing as described in [Network Configuration](/fourier-grx-M4/docs/en/faq/network#external-network-access).
 5. If the static IP did not take effect, use `nmcli` as described in [External Network Access](/fourier-grx-M4/docs/en/faq/network#external-network-access) to switch to DHCP and back to the static address, then reconnect SSH.
-6. Run the whole `fourier-grx` command as the logged-in user; it elevates individual steps itself. Do not run `sudo fourier-grx install`.
+6. Run the whole `fourier-grx` command as the logged-in user; the sudo steps inside the scripts prompt for a password as needed. Do not run `sudo fourier-grx install`.
 
 ## Firmware Update Reports That the dpkg Frontend Lock Is Held
 
@@ -147,7 +147,7 @@ Stop all robot tasks and provide mechanical support before starting an installat
 **Solution**:
 
 1. Only system-level steps need `sudo`: `fourier-grx update` prompts for the password itself when it runs `dpkg`, and the deployment scripts elevate individual system operations on their own. Never put `sudo` in front of the whole command.
-2. Run `install`, `config`, `list`, `start`, `stop`, `background`, `enable_service`, `disable_service`, `setup_uv`, and `web` as the logged-in user.
+2. Run `install`, `config`, `list`, `start`, `stop`, `background`, `enable_service`, `disable_service`, `setup_uv`, `setup_uv_py310`, `uninstall`, `version`, and `web` as the logged-in user.
 3. If `sudo` was already used by mistake, start with read-only checks: `ls ~/fourier-grx`, `sudo ls /root/fourier-grx`, `crontab -l`, and `sudo crontab -l` to see where the configuration and the auto-start entry went. If `/root/fourier-grx` exists, back it up with `sudo cp -a /root/fourier-grx ~/fourier-grx-sudo-bak`, then rerun `fourier-grx install` as the logged-in user and run `fourier-grx enable_service` again if needed. Until the state is clear and backed up, do not delete `/root/fourier-grx` or edit root's `crontab`.
 
 ## Robot Model Configuration Failure
@@ -171,7 +171,7 @@ Stop all robot tasks and provide mechanical support before starting an installat
 
 1. Check the "available configurations" listed by the error, then rerun `fourier-grx config` and select a model, version and run-mode combination shipped with the package. For example, an M4L package may not provide a `teleoperation` configuration.
 2. An old configuration that no longer exists is not migrated automatically. Select an actual shipped configuration; the previous directory remains under `~/fourier-grx-bak`.
-3. When automatic deployment runs on a non-interactive terminal (scripts, CI, remote commands without a TTY), complete `fourier-grx config` once on an interactive terminal first, then rerun installation or update; otherwise use the interactive flow in [Firmware Update](/fourier-grx-M4/docs/en/quickstart/firmware_update).
+3. When automatic deployment runs on a non-interactive terminal (scripts, CI, remote commands without a TTY) and no usable old configuration exists, complete `fourier-grx config` once on an interactive terminal first, then rerun installation or update; otherwise use the interactive flow in [Firmware Update](/fourier-grx-M4/docs/en/quickstart/firmware_update).
 4. The configuration script writes atomically and keeps the existing `run.sh` on failure. Do not hand-assemble `robot_type` / `robot_version` / `run_type` before starting; prefer `fourier-grx config`.
 
 ## Domain Name Resolution Fails When Downloading Firmware

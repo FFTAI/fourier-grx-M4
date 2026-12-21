@@ -32,7 +32,7 @@ The three protections are independent and stop motion on over-speed, position ou
 - Velocity protection monitors only the 4 rotary joints by default; prismatic joints (leg-length adjustment) are not covered.
 - A partial actuator loss (not all actuators) latches `flag_robot_actuator_timeout`, and the protection state persists until cleared.
 - If all actuators time out for ≥ **1.0 s**, the controller uses the e-stop button / total power-loss path, sets `flag_emergent_stop`, and does not latch `flag_robot_actuator_timeout`.
-- An actuator that is offline or has `comm_enable=false` is excluded from timeout counting.
+- Actuators with `comm_enable=false` are excluded from timeout counting.
 
 **Threshold basis**
 
@@ -49,16 +49,16 @@ In closed-loop simulation with 33 gait-parameter groups × walk / stop (includin
 
 Position protection does not use a fixed angle window. Each participating task publishes and maintains the range:
 
-1. On task activation, the range is initialized to **current joint position ± margin** (default 0.25 rad).
-2. Every control cycle, the **reference trajectory extremes** and the **current commanded target position** are clamped to the hardware limits (`joint_max/min_position`) and then merged into the range.
+1. On task activation, the range is initialized to **current joint position ± margin** (default 0.25 rad); calibration sweep tasks (`allow_position_target_beyond_limits`, such as 4104 / 4204 / 4205) instead start with the **union of the hardware limits and the current measured position, ± margin**.
+2. Every control cycle, the **reference trajectory extremes** and the **current commanded target position** are clamped to the hardware limits (`joint_max/min_position`) and then merged into the range; calibration sweep task targets are not clamped to the nominal limits.
 3. Merging is grow-only; when gait parameters change mid-run, the range expands automatically with the new command, so mark-time and forward-walk have different ranges.
 4. On task exit, the range is reset to ±inf (disabled).
 
 Position protection triggers only when the measured position leaves this range. The range covers the activation position and every position the task has commanded, plus the margin, so normal tracking error and start-up transients do not trigger it; a trigger means the joint has departed far from the task command — a genuine runaway.
 
-- **Participating tasks**: stand, mark time, forward walk, and their derived tasks (knee-restriction, application, and assist_adjust series).
+- **Participating tasks**: stand, mark time, forward walk, and their derived tasks (knee-restriction, high-lift, application, and assist_adjust series), plus sine wave (4128) and rotary test joint (4100).
 - **Planner and playback**: Planner previews (4401–4412, 4501–4511, 4704) and trajectory playback (4700–4703) merge their reference-trajectory range into the protection envelope in a grow-only manner; the Planner only publishes references and does not drive joints.
-- **Not currently included**: calibration and test tasks; sweep calibrations use their own dedicated protection bounds.
+- **Calibration and sweeps**: auto/manual calibration and set-home tasks do not update the range from the regular reference trajectory; sweep tasks (4104, 4204, 4205, `allow_position_target_beyond_limits=True`) use the dedicated window initialized at activation as the **union of hardware limits and measured position, ± margin**, with 4104 continuing to grow it from the actual command target each cycle.
 
 ---
 

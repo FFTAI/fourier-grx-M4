@@ -14,7 +14,7 @@ nav_exclude: true
 
 The User API lets host-application developers build high-level control programs that exchange state and commands with the robot main control program over a UDP socket.
 
-`key` is one of `comm`, `robot`, `task`, `grx`, or `rehab`: communication, robot state, tasks, the fourier-grx library and general robot data (primarily humanoid), and rehabilitation. State topics are `fourier-grx/dynalink_interface/{key}/server`, published by the robot main control program with the robot as server; command topics are `fourier-grx/dynalink_interface/{key}/client`, received by the main control program with the host as client.
+`key` is one of `comm`, `robot`, `task`, `grx`, or `rehab`: communication, robot state, tasks, the fourier-grx library and general robot data (primarily humanoid), and rehabilitation. With the UDP socket backend (`communication.type: "socket"`, set explicitly in the shipped Real M4L release/debug/sdk/offline/dev configs; `config_M4L_Zenoh_debug.yaml` omits `type` and falls back to Zenoh, while `*_server.yaml` / `*_client.yaml` omit the `communication` section entirely so the communication loop does not start), packets are msgpack `{"key": "<key>", "data": {...}}`; state data is published by the robot main control program (server), and command data is received by it (client). With `communication.type: "zenoh"`, the key expressions are `fourier-grx/dynalink_interface/{key}/server` (state) and `fourier-grx/dynalink_interface/{key}/client` (commands). See [Communication Interface](/fourier-grx-M4/docs/en/reference/communication) for the link and packet format.
 
 **Prerequisite**: `fourier-grx` must run in developer mode; see [Run Modes](/fourier-grx-M4/docs/en/reference/run_type). For the UDP link, auto-discovery, and heartbeat, see [Communication Interface](/fourier-grx-M4/docs/en/reference/communication).
 
@@ -31,7 +31,11 @@ The User API lets host-application developers build high-level control programs 
 | `host_heartbeat_timeout` | Host heartbeat timeout threshold | float | Unit: seconds; default 6.0 s |
 | `host_heartbeat_connection_lost` | Host disconnect flag | bool | 0: connected, 1: disconnected after timeout (triggers an emergent stop) |
 
+The `host_heartbeat_counter` timeout countdown starts at the first received heartbeat write; before any heartbeat arrives, disconnect protection does not trigger.
+
 ### robot/server Interface Protocol (State Information)
+
+These are the complete `DynalinkRobot` protocol fields; fields marked "reserved field" are only initialized and not updated by the current code, so the server returns an empty array or 0.
 
 #### Sensor Information
 
@@ -42,11 +46,13 @@ The User API lets host-application developers build high-level control programs 
 | `sensor_imus_angular_velocity_value` | IMU angular velocity | array(float) | Angular velocity [x, y, z] for each IMU, unit: rad/s |
 | `sensor_imus_linear_acceleration_value` | IMU linear acceleration | array(float) | Linear acceleration [x, y, z] for each IMU, unit: m/s² |
 
+The M4L series currently has no IMU (`number_of_sensor_imu=0`), so these arrays are empty.
+
 #### Actuator Flags
 
 | Key | Description | Type | Details |
 |---|---|---|---|
-| `flag_actuator_installed` | Actuator installation status | array(bool) | Whether each actuator is installed |
+| `flag_actuator_installed` | Actuator installation status | array(bool) | Whether each actuator is installed; the current implementation initializes all configured actuators to 1 and does not update this at runtime |
 | `flag_actuator_accessible` | Actuator accessibility status | array(bool) | Whether each actuator is accessible via communication; false when the actuator is offline or `comm_enable=false` |
 | `flag_actuator_enables` | Actuator enable status | array(bool) | Whether each actuator is enabled |
 | `flag_actuator_error` | Actuator error status | array(bool) | Whether each actuator has an error |
@@ -57,10 +63,10 @@ The User API lets host-application developers build high-level control programs 
 
 | Key | Description | Type | Details |
 |---|---|---|---|
-| `actuator_measured_control_mode` | Actuator control mode | array(int) | Current control mode of each actuator |
+| `actuator_measured_control_mode` | Actuator control mode | array(int) | Reserved field; not populated in the current version (empty array) |
 | `actuator_measured_position` | Actuator measured position | array(float) | Measured position, unit: radians or meters |
 | `actuator_measured_velocity` | Actuator measured velocity | array(float) | Measured velocity, unit: rad/s or m/s |
-| `actuator_measured_acceleration` | Actuator measured acceleration | array(float) | Measured acceleration, unit: rad/s² |
+| `actuator_measured_acceleration` | Actuator measured acceleration | array(float) | Reserved field; not populated in the current version (empty array) |
 | `actuator_measured_effort` | Actuator measured torque | array(float) | Measured torque, unit: Nm |
 | `actuator_measured_current` | Actuator measured current | array(float) | Measured current, unit: A |
 
@@ -68,10 +74,10 @@ The User API lets host-application developers build high-level control programs 
 
 | Key | Description | Type | Details |
 |---|---|---|---|
-| `actuator_output_control_mode` | Actuator command control mode | array(int) | Command control mode of each actuator |
+| `actuator_output_control_mode` | Actuator command control mode | array(int) | Reserved field; not populated in the current version (empty array) |
 | `actuator_output_position` | Actuator command position | array(float) | Command position, unit: radians or meters |
 | `actuator_output_velocity` | Actuator command velocity | array(float) | Command velocity, unit: rad/s or m/s |
-| `actuator_output_acceleration` | Actuator command acceleration | array(float) | Command acceleration, unit: rad/s² |
+| `actuator_output_acceleration` | Actuator command acceleration | array(float) | Reserved field; not populated in the current version (empty array) |
 | `actuator_output_effort` | Actuator command torque | array(float) | Command torque, unit: Nm |
 | `actuator_output_current` | Actuator command current | array(float) | Command current, unit: A |
 
@@ -82,6 +88,8 @@ The User API lets host-application developers build high-level control programs 
 | `joint_mode_of_operation` | Joint operation mode | array(int) | Current operation mode of each joint |
 | `joint_control_word` | Joint control word | array(int) | Control word of each joint |
 | `joint_status_word` | Joint status word | array(int) | Status word of each joint |
+
+These fields are reserved and not populated in the current version (always empty arrays).
 
 #### Joint Application-Layer Information
 
@@ -95,10 +103,10 @@ The User API lets host-application developers build high-level control programs 
 
 | Key | Description | Type | Details |
 |---|---|---|---|
-| `joint_measured_control_mode` | Joint measured control mode | array(int) | Current control mode of each joint |
+| `joint_measured_control_mode` | Joint measured control mode | array(int) | Reserved field; not populated in the current version (empty array) |
 | `joint_measured_position` | Joint measured position | array(float) | Measured position, unit: radians |
 | `joint_measured_velocity` | Joint measured velocity | array(float) | Measured velocity, unit: rad/s |
-| `joint_measured_acceleration` | Joint measured acceleration | array(float) | Measured acceleration, unit: rad/s² |
+| `joint_measured_acceleration` | Joint measured acceleration | array(float) | Reserved field; not populated in the current version (empty array) |
 | `joint_measured_effort` | Joint measured torque | array(float) | Measured torque, unit: Nm |
 | `joint_measured_current` | Joint measured current | array(float) | Measured current, unit: A |
 
@@ -106,10 +114,10 @@ The User API lets host-application developers build high-level control programs 
 
 | Key | Description | Type | Details |
 |---|---|---|---|
-| `joint_output_control_mode` | Joint command control mode | array(int) | Command control mode of each joint |
+| `joint_output_control_mode` | Joint command control mode | array(int) | Reserved field; not populated in the current version (empty array) |
 | `joint_output_position` | Joint command position | array(float) | Command position, unit: radians |
 | `joint_output_velocity` | Joint command velocity | array(float) | Command velocity, unit: rad/s |
-| `joint_output_acceleration` | Joint command acceleration | array(float) | Command acceleration, unit: rad/s² |
+| `joint_output_acceleration` | Joint command acceleration | array(float) | Reserved field; not populated in the current version (empty array) |
 | `joint_output_effort` | Joint command torque | array(float) | Command torque, unit: Nm |
 | `joint_output_current` | Joint command current | array(float) | Command current, unit: A |
 
@@ -122,6 +130,8 @@ The User API lets host-application developers build high-level control programs 
 | `end_effector_measured_acceleration` | End-effector measured acceleration | array(float) | Measured acceleration, unit: m/s² |
 | `end_effector_measured_effort` | End-effector measured torque | array(float) | Measured torque, unit: Nm |
 
+M4L currently has no end effector and the communication loop does not write these fields, so they return empty arrays (reserved fields).
+
 #### Robot Status Flags
 
 | Key | Description | Type | Details |
@@ -130,11 +140,11 @@ The User API lets host-application developers build high-level control programs 
 | `flag_robot_calibration` | Robot calibration complete flag | bool | 0: calibration failed, 1: calibration passed |
 | `flag_robot_servo_on` | Robot servo enable flag | bool | 0: servo not enabled, 1: servo enabled |
 | `flag_robot_emergent_stop` | Robot emergency stop flag | bool | 0: not e-stopped, 1: e-stopped |
-| `flag_robot_fault` | Robot fault flag | bool | 0: no fault, 1: fault present |
-| `flag_robot_error` | Robot error flag | bool | 0: no error, 1: error present |
-| `flag_robot_pinched` | Robot pinch flag | bool | 0: not pinched, 1: pinched |
-| `flag_robot_over_load` | Robot overload flag | bool | 0: not overloaded, 1: overloaded (latched) |
-| `flag_robot_torque_protection` | Robot torque protection flag | bool | 0: not triggered, 1: triggered (latched) |
+| `flag_robot_fault` | Robot fault flag | bool | 0: no fault, 1: fault present (reserved field; never set by the current implementation, always 0) |
+| `flag_robot_error` | Robot error flag | bool | 0: no error, 1: error present (M4L sets it to 1 when an actuator error is detected) |
+| `flag_robot_pinched` | Robot pinch flag | bool | 0: not pinched, 1: pinched (reserved field; never set by the current implementation, always 0) |
+| `flag_robot_over_load` | Robot overload flag | bool | 0: not overloaded, 1: overloaded (latched; triggered on M4L when a measured joint torque exceeds `joint_protect_effort` for 0.1 s continuously) |
+| `flag_robot_torque_protection` | Robot torque protection flag | bool | 0: not triggered, 1: triggered (latched; triggered by task-level torque protection after 0.1 s continuously above the task limit) |
 | `flag_robot_velocity_protection` | Robot velocity protection flag | bool | 0: not triggered, 1: triggered (latched) |
 | `flag_robot_position_protection` | Robot position protection flag | bool | 0: not triggered, 1: triggered (latched) |
 | `flag_robot_actuator_timeout` | Actuator communication timeout protection flag | bool | 0: not triggered, 1: latched |
@@ -147,7 +157,7 @@ See [Flag Latching and Clearing](#flag-latching-and-clearing) for the clear fiel
 |---|---|---|---|
 | `robot_name` | Robot name | string | Current robot model name |
 | `robot_serial_number` | Robot serial number | int | Current robot serial number |
-| `robot_work_space` | Robot workspace | int | Current robot workspace index |
+| `robot_work_space` | Robot workspace | int | Reserved field; not written by the current implementation (stays 0) |
 | `robot_control_period` | Control period | float | Robot control period in seconds |
 
 ### task/server Interface Protocol (State Information)
@@ -160,12 +170,16 @@ See [Flag Latching and Clearing](#flag-latching-and-clearing) for the clear fiel
 | `flag_task_running` | Task running flag | bool | 0: task not running, 1: task running |
 | `flag_task_finish` | Task finish flag | bool | 0: task not finished, 1: task finished |
 | `flag_task_pause` | Task pause flag | bool | 0: task not paused, 1: task paused |
-| `robot_task_state` | Robot task state | int | Current task state (TID); updated to `robot_task_command` when `flag_task_command_update` in task/client is 1 |
+| `robot_task_state` | Robot task state | int | Currently executing task state (TID); written by the control loop from `task_state` after algorithm execution (`TASK_IDLE`=1 when no task executes). Writes through `task/client` only request a switch and take effect after the task availability check |
 | `robot_task_state_data` | Robot task state data | dict | Additional state data for the current task; content varies by task |
 
-The trajectory playback tasks (4700–4704) additionally publish `trajectory_playlist`, `trajectory_playlist_count`, `trajectory_playlist_revision`, `trajectory_requested_index`, `trajectory_active_index`, `trajectory_active_file`, and `trajectory_playback_error` in `robot_task_state_data`; see [Joint Trajectory Playback](/fourier-grx-M4/docs/en/tasks/trajectory_playback).
+The trajectory playback tasks (4700–4704) additionally publish `trajectory_playlist`, `trajectory_playlist_count`, `trajectory_playlist_revision`, `trajectory_requested_index`, `trajectory_active_index`, `trajectory_active_file`, and `trajectory_playback_error` in `robot_task_state_data`; see [Joint Trajectory Playback](/fourier-grx-M4/docs/en/tasks/trajectory_playback). Other tasks report `{}` (cleared on task exit).
+
+`flag_task_start`, `flag_task_finish`, and `flag_task_pause` are written by each task implementation (most M4L tasks set them in `function_on_exit` from the algorithm stage; `flag_task_pause` is published only by some gait / playback tasks); tasks that do not publish them leave them at 0.
 
 #### Module State Information
+
+The module / component state fields (`flag_component_*`, `robot_component_state`, `robot_component_state_data`) are reserved fields: the current code does not write them to Dynalink, so they stay 0 / an empty dict; module commands can still be sent through `task/client`.
 
 | Key | Description | Type | Details |
 |---|---|---|---|
@@ -181,7 +195,7 @@ The trajectory playback tasks (4700–4704) additionally publish `trajectory_pla
 |---|---|---|---|
 | `fourier_core_version` | Core library version | string | Core library version number |
 | `fourier_grx_version` | GRX library version | string | GRX library version number |
-| `robot_error_codes` | Robot error codes | array(int) | Robot error code list; 0: no error, other: specific error code |
+| `robot_error_codes` | Robot error codes | array(int) | Reserved field; not written by the current version and always an empty list (actuator errors are reported by `flag_actuator_error` in `robot/server`) |
 | `robot_battery_percentage` | Battery percentage | float | Current battery level, range [0.0, 1.0]; 1.0 = fully charged |
 | `robot_charging_level` | Battery level grade | int | Battery level grade, range 1–3; 3 is the highest |
 | `robot_charging_state` | Battery charging state | float | 0.0: not charging, 1.0: charging |
@@ -231,6 +245,8 @@ The host writes its heartbeat on this channel; see [Communication Interface - He
 |---|---|---|---|
 | `host_heartbeat_counter` | Host heartbeat counter | int | Keep writing to maintain the connection; a fixed value or an incrementing counter both work |
 
+The countdown starts at the first write of `host_heartbeat_counter`; no timeout is triggered before any heartbeat is received.
+
 ### robot/client Interface Protocol (Command Information)
 
 | Key | Description | Type | Details |
@@ -274,12 +290,12 @@ High-level control inputs are encapsulated as virtual peripherals. Enable a peri
 |---|---|---|
 | Virtual joystick | `peripheral/use_virtual_joystick` | Stick direction and button input |
 | Virtual keyboard | `peripheral/use_virtual_keyboard` | Key input |
-| Virtual mouse | `peripheral/use_virtual_mouse` | Coordinate and button input |
-| Virtual teleoperation | `peripheral/use_virtual_teleoperation` | Head pose, both handle poses, and button input |
+| Virtual mouse | `peripheral/use_virtual_mouse` | Reserved protocol fields; the current `fourier_core` config parser drops this key, so it cannot be enabled through the startup config |
+| Virtual teleoperation | `peripheral/use_virtual_teleoperation` | Head pose, both handle poses, and button input (current M4L tasks do not read this virtual peripheral) |
 | Virtual user | `peripheral/use_virtual_user` | User limb lengths and knee restrictions |
 | Virtual panel | `peripheral/use_virtual_panel` | General parameters, switches, and picker input |
 
-A task may enable several virtual peripherals; input data is a single shared set, so the peripherals overwrite each other and a higher-priority peripheral wins. Priorities are described on each task page.
+A task may enable several virtual peripherals; input data is a single shared set, so the peripherals overwrite each other and a higher-priority peripheral wins. Priorities are described on each task page. Virtual peripheral fields are latched on the server: only keys present in a write are updated, and omitted fields or task switches do not clear them automatically.
 
 #### Virtual Joystick
 
@@ -326,6 +342,8 @@ A task may enable several virtual peripherals; input data is a single shared set
 | `virtual_mouse_button_middle` | Virtual mouse middle button state | int | 0: not pressed, 1: pressed |
 | `virtual_mouse_axis` | Virtual mouse coordinate state | array(float, float) | Mouse coordinates in [x, y] format |
 
+> ⚠️ The current config parser does not retain `peripheral/use_virtual_mouse`, so this peripheral cannot be enabled through the startup config in the current version; the fields remain in the protocol.
+
 #### Virtual Teleoperation
 
 | Key | Description | Type | Details |
@@ -335,6 +353,8 @@ A task may enable several virtual peripherals; input data is a single shared set
 | `virtual_teleoperation_right_handle_pose` | Virtual teleoperation right handle pose | array(float, float, float, float, float, float, float) | Right handle pose [x, y, z, qw, qx, qy, qz] |
 | `virtual_teleoperation_button_left` | Virtual teleoperation left handle button | int | 0: not pressed, 1: pressed |
 | `virtual_teleoperation_button_right` | Virtual teleoperation right handle button | int | 0: not pressed, 1: pressed |
+
+> ℹ️ Current M4L tasks do not read the virtual teleoperation peripheral; the teleoperation subprocess (`teleoperation.enable`) can write these fields.
 
 #### Virtual User
 
@@ -376,6 +396,8 @@ A task may enable several virtual peripherals; input data is a single shared set
 | `virtual_panel_command_stop` | Panel command stop flag | bool | 0: do not stop, 1: stop; meaning defined by task |
 | `virtual_panel_command_pause` | Panel command pause flag | bool | 0: do not pause, 1: pause; meaning defined by task |
 
+> ℹ️ Numeric fields start at 0.0, except `virtual_panel_command_param_8`, which starts at -1.0 (unset sentinel); panel fields are also latched, and omitted fields do not clear them.
+
 ### rehab/client Interface Protocol (Command Information)
 
 > ℹ️ **This interface is not yet open.** The `rehab/client` command channel is not implemented in the current version. Do not send commands to this topic.
@@ -392,7 +414,7 @@ Protection flags are latched: once triggered they stay set, and task exit does n
 | `flag_robot_torque_protection` | Task-level torque protection: limit exceeded continuously for 0.1 s | `clear_flag_robot_torque_protection` | — |
 | `flag_robot_velocity_protection` | Velocity protection triggered | `clear_flag_robot_velocity_protection` | — |
 | `flag_robot_position_protection` | Position protection triggered | `clear_flag_robot_position_protection` | — |
-| `flag_robot_actuator_timeout` | Any actuator timing out continuously for 0.2 s triggers the same protection task as an emergency stop (high damping on M4LT2, `TASK_SERVO_OFF` on M4LT1/P1); the flag latches when only some actuators time out, while all actuators timing out at once follows the e-stop / total power-loss path and does not latch | `clear_flag_robot_actuator_timeout` or the clear-fault task (TID 34) | Actuators have recovered; the clear is rejected while any actuator is still timing out |
+| `flag_robot_actuator_timeout` | Any actuator timing out continuously for 0.2 s triggers the same protection task as an emergency stop (high damping on M4LT2, `TASK_SERVO_OFF` on M4LT1/P1); the flag latches when only some actuators time out, while all actuators timing out at once for ≥ 1.0 s follows the e-stop / total power-loss path and does not latch | `clear_flag_robot_actuator_timeout` or the clear-fault task (TID 34) | Actuators have recovered; the clear is rejected while any actuator is still timing out |
 
 Compatibility: as of `fourier-grx` v4.4.74, `flag_robot_torque_protection` is no longer cleared automatically on task exit, matching the other protection flags.
 

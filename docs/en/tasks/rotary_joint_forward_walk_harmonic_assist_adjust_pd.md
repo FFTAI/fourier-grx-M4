@@ -24,9 +24,10 @@ Task Description:
 
 - The gait source is identical to [Passive Forward Walking – Harmonic Fitting (4131)](/fourier-grx-M4/docs/en/tasks/rotary_joint_forward_walk_harmonic): a periodic joint curve sampled from pre-stored Fourier (harmonic) coefficients of the main walking tables. The **curve shape is fixed** (selected from 16 curves by the amplitude level and the knee restriction level); the **timing** is set by the cadence level.
 - The assist semantics are identical to [Assisted Forward Walking (PD Mode, 4116)](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_pd): the assist ratio linearly interpolates the PD control gains between buttery (most compliant) and soft (stiffer than buttery). A smaller ratio makes the joints more compliant and leaves more room for the patient to actively contribute torque.
-- Difference from 4116: **4118 generates its trajectory online with the LIPM model from step length / walking speed, while this task replays a fixed curve from the coefficient table**. Consequently there are no step-length / walking-speed / base-height / step-height / double-support-ratio parameters; the first three panel levels are exactly the same as 4131 (amplitude / knee restriction / cadence), and the assist ratio moves to `param_4`.
+- Difference from 4116: **4116 generates its trajectory online with DSP (LIPM + double support) from step length / walking speed, while this task replays a fixed curve from the coefficient table**. Consequently there are no step-length / walking-speed / base-height / step-height / double-support-ratio parameters; the first three panel levels are exactly the same as 4131 (amplitude / knee restriction / cadence), and the assist ratio moves to `param_4`.
 - Load detection and automatic PD ramping are disabled in this task (the assist level is set directly by the host).
 - This task **commands joint angles only, not translation**: the forward travel of the base (pelvis) is not produced by the algorithm, so the actual distance covered depends on the user plus the exoskeleton as a whole.
+- This task provides no pause interface and does not perform `switch_1` / `param_9` torque protection.
 
 Task Parameters:
 
@@ -39,7 +40,7 @@ Task Parameters:
 | Start motion flag | `bool` | false | (true, false) | Whether to start motion. true = start; false = do not start (has no effect if motion is already running). |
 | Stop motion flag | `bool` | false | (true, false) | Whether to stop motion. true = stop after the current loop window. |
 
-> **Parameters with no effect here**: upper/lower leg length, step length, walking speed, base height, step lift height and double-support ratio. This task replays a pre-computed coefficient table and performs no kinematic/dynamic inversion; pushing the joystick axes does not change the trajectory either, it only triggers start/stop.
+> **Parameters with no effect here**: upper/lower leg length, step length, walking speed, base height, step lift height and double-support ratio. This task replays a pre-computed coefficient table and performs no kinematic/dynamic inversion; the joystick axes do not change the curve shape either, joystick buttons trigger start/stop, and in a joystick-only configuration without the virtual panel the axes still map the assist ratio by the 4116 rules.
 
 > When it takes effect:
 >

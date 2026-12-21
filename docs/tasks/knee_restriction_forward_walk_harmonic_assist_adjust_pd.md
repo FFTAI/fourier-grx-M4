@@ -34,7 +34,7 @@ has_toc: true
 | 左腿膝关节受限角度 | `grx.virtual_user_knee_restriction_left` | 0.0 rad | 与右腿输入取较大值，作为额外共同下限 |
 | 右腿膝关节受限角度 | `grx.virtual_user_knee_restriction_right` | 0.0 rad | 与左腿输入取较大值，作为额外共同下限 |
 
-> `param_1`～`param_3` 与虚拟用户膝限在启动前生效；`param_4` 需重新启动任务后更新。`rehab.gait_knee_restriction_deg` 回显 `param_2` 的系数表档位，不包含额外虚拟用户膝限。
+> `param_1`～`param_3` 与虚拟用户膝限在启动前生效；`param_4` 只影响启动阶段写入的 PD 增益，需重新启动任务后更新刚度。`rehab.gait_knee_restriction_deg` 回显 `param_2` 的系数表档位，不包含额外虚拟用户膝限。虚拟用户参数未发送时左右膝限默认均为 0.0；未接入虚拟用户输入源时缺失值回退为 0.2 rad（约 10°）。
 
 ## 接口信息
 

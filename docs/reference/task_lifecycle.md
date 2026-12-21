@@ -19,7 +19,7 @@ has_toc: true
 
 | 层次 | 对象 | 作用 |
 |------|------|------|
-| 指令层 | `TaskMenuM4L` / `TaskCommand` | 对外暴露的 TID，例如 4020、4129、4210 |
+| 指令层 | `TaskMenuM4L` / `TaskMenuRobotReal` / `TaskMenuGRX` | 对外暴露的 TID，例如 4020、4129、4210；通用任务（如 1、34–36、960）来自 `TaskMenuRobotBase` / `TaskMenuRobotReal` / `TaskMenuGRX` |
 | 管理层 | `FSMManager` / `FSMItem` | 保存已注册任务、待执行 TID、当前 TID、模块表 |
 | 实现层 | `TaskBase` 子类 / Algorithm 模型 | 真正计算关节目标、写状态、处理保护 |
 
@@ -62,7 +62,7 @@ RobotM4LT1._init_task()
 
 - TID 在枚举里存在，**不代表**当前机型注册了该任务；
 - 同一 TID 在不同机型上可能对应不同实现；
-- 未注册 TID 可能被静默忽略，或在日志中打印“not registered for the current robot/FSM instance”。
+- 未注册 TID 会被忽略并记录错误日志：`set_task_command` 返回 `FunctionResult.FAIL`，`task/client` 中写入未注册的 TID 时打印 `Task command value ... is not supported.`。
 
 ## 3. 回调语义
 
@@ -129,14 +129,14 @@ FSMManager.flag_task_command_update = SET
 
 | 情况 | stage | 含义 |
 |------|-------|------|
+| 首次启动（无已执行任务 → B） | `STAGE_INIT` | 首次进入任务，需要完整初始化 |
 | A → B | `STAGE_INIT` | 从其他任务切入，需要完整初始化 |
 | A → A | `STAGE_START` | 同一任务再次触发，通常表示重新开始 / 重新播放 |
-| A → A（首次启动） | `STAGE_START` | 同上，不重新执行 `on_activate` |
 
 这解释了两个常见现象：
 
-- 重复发送当前 TID 不会重新走 `on_activate`，但会把算法 stage 复位到 `STAGE_START`；
-- 某些任务（例如助力 PD）修改助力系数后需要“重启任务”，实际依赖的就是这次 stage 复位和 `on_activate` 的初始化路径。
+- 首次启动和 A → B 都进入 `STAGE_INIT`；重复发送当前 TID 不会重新走 `on_activate`，但会把任务模型 stage 复位到 `STAGE_START`（不会重置组件 stage）；
+- 某些任务（例如助力 PD）修改助力系数后需要“重启任务”，实际依赖的是这次模型 stage 复位到 `STAGE_START` 后重新应用参数，而不是重新调用 `on_activate`。
 
 ## 6. 任务与模块
 
@@ -153,7 +153,7 @@ FSMManager.flag_task_command_update = SET
 
 - 任务切换时 `components` 被清空；
 - 新任务的 `task_component` 列表被递归注册；
-- 模块可以有自己的 `stage` 和 `on_tick`；
+- 组件对象也是任务对象，可以保存自己的 stage；组件的执行由组合任务调用，FSM 只执行当前任务；
 - 手柄用 `R1` 选择模块、`R2` 双击确认；
 - 模块值（MID）与机型、版本绑定，不能假设跨版本不变。
 
@@ -179,23 +179,24 @@ FSMManager.flag_task_command_update = SET
 
 ## 8. 安全覆盖的优先级
 
-任务命令不是最高优先级。每个控制周期在任务更新之前，会先检查：
+任务命令不是最高优先级。安全逻辑分两个阶段生效：
 
-1. 上位机心跳是否超时；
-2. `flag_emergent_stop` 是否置位；
-3. 是否有执行器错误 / 通信超时 / 力矩 / 速度 / 位置保护。
+- 状态更新与命令更新阶段（`control_loop_update_state` / `control_loop_update_command`）：检查上位机心跳超时和 `flag_emergent_stop`（硬件急停或执行器通信超时置位），先于手柄 / 键盘与外部任务命令处理。
+- 算法阶段之后（`control_loop_protection`）：检查执行器错误、关节力矩过载、速度保护、位置保护；触发后排队切换任务，下一控制周期生效。任务级力矩保护在任务自身的 `_function_meta` 中检查，连续超限 0.1 s 后切回 `TASK_IDLE`。
 
 处理方式：
 
 | 条件 | 行为 |
 |------|------|
 | 心跳超时 | 常规机型切换到 `TASK_SERVO_OFF`；M4LT2 切换到高阻尼任务 |
-| 硬件急停 | 常规机型失能；M4LT2 进入高阻尼软制动 |
-| 执行器错误 | 切换到 `TASK_IDLE` 并置错误标志 |
-| 执行器通信超时（逐执行器 0.2 s） | M4LT2 切换高阻尼；P1 / T1 切换 `TASK_SERVO_OFF`；仅部分执行器超时时锁存，清错前保持保护 |
-| 力矩 / 速度 / 位置保护 | 切换到 `TASK_SERVO_OFF`，标志锁存，需显式清除 |
+| 硬件急停 / 全部执行器同时超时 ≥ 1.0 s | 置 `flag_emergent_stop`；M4LT1 / P1 切 `TASK_SERVO_OFF`，M4LT2 进入高阻尼软制动 |
+| 执行器错误 | 置 `flag_error` 并切换到 `TASK_IDLE` |
+| 执行器通信超时（逐执行器 0.2 s） | 置 `flag_emergent_stop`；M4LT2 切换高阻尼，M4LT1 / P1 切换 `TASK_SERVO_OFF`；仅部分执行器超时时锁存 `flag_robot_actuator_timeout`，清错前保持保护 |
+| 关节力矩过载（实测力矩超过 `joint_protect_effort` 连续 0.1 s） | 置 `flag_robot_over_load` 并切换到 `TASK_SERVO_OFF` |
+| 任务级力矩保护（连续 0.1 s 超过任务限值） | 置 `flag_robot_torque_protection`，暂停当前任务并切回 `TASK_IDLE`，锁存至显式清除 |
+| 速度 / 位置保护 | 切换到 `TASK_SERVO_OFF`，标志锁存，需显式清除 |
 
-因此，客户端刚发送的任务可能被安全逻辑覆盖。排查“任务为什么没执行”时，要先看 `flag_emergent_stop`、`flag_host_heartbeat_timeout`、`flag_robot_fault` 和保护标志。
+因此，客户端刚发送的任务可能被安全逻辑覆盖。排查“任务为什么没执行”时，要先看 `flag_emergent_stop`、`flag_host_heartbeat_timeout`、`flag_robot_error`、`flag_robot_over_load`、`flag_robot_torque_protection` 和保护标志。
 
 ## 9. 手柄行为
 
@@ -261,7 +262,7 @@ class MyTask(TaskBase):
 - TID 是否在当前机型注册；
 - 任务 `available` 是否返回 `False`；
 - 是否被心跳超时、急停或保护覆盖；
-- 是否在错误的运行模式（例如 release 模式不接受某些调试任务）。
+- 当前启动模式与初始任务状态：`mode: debug` 启动后任务会被设为 `TASK_IDLE`，`mode: release` 进入 `ready_state` 流程；运行模式本身不按任务做过滤。
 
 ### 修改参数后不生效
 

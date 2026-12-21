@@ -36,7 +36,7 @@ Gains are set in the high-damping algorithm implementation: `kp = 0.001` (it can
 
 | Parameter | Interface Mapping | Description |
 |-----------|------------------|-------------|
-| Emergency stop flag | `robot.flag_robot_emergent_stop` | Remains SET while the high-damping task is active |
+| Emergency stop flag | `robot.flag_robot_emergent_stop` | Mirrors `flag_emergent_stop`: SET on the emergency-stop button, all-actuator timeout, or latched per-actuator timeout; it is not necessarily set for heartbeat-timeout or manually triggered 4600, and it can clear after the emergency stop is released while the task stays in high damping |
 
 Field definitions are in the [User API](/fourier-grx-M4/docs/en/reference/user#robotserver-interface-protocol-state-information).
 
@@ -48,7 +48,7 @@ This task has no independent module commands and does not support per-joint cont
 
 ## Current Behavior and Limitations
 
-This task is not a disable flow: the rotary joints stay enabled and dissipate joint kinetic energy in a high-damping, zero-spring PD mode, reducing the risk of uncontrolled limb motion after an emergency stop.
+This task does not issue `SERVO_OFF`: the control program keeps sending a high-damping, zero-spring PD target for the rotary joints (`q_ref = q_meas`) so reachable actuators dissipate joint kinetic energy, reducing the risk of uncontrolled limb motion after an emergency stop.
 
 > ⚠️ **High damping is soft braking, not mechanical holding or fall protection, and it does not recognize patient posture**: staff must still support the patient and device immediately and keep a physical power-disconnect method independent of `fourier-grx`, the IOBoard, and the network.
 
@@ -57,9 +57,9 @@ This task is not a disable flow: the rotary joints stay enabled and dissipate jo
 | Trigger Source | Trigger Condition | Description |
 |----------------|-------------------|-------------|
 | ioboard emergency switch | `ioboard.emergency_state == True` (sets `flag_emergent_stop`) | User presses the hardware emergency stop button on the robot backpack |
-| All-actuator communication timeout | All actuators time out for ≥ 1.0 s (cycle count derived from the control period; sets `flag_emergent_stop`) | All actuators lost simultaneously; does not latch `flag_robot_actuator_timeout` |
-| Partial actuator communication timeout | Any actuator times out for ≥ 0.2 s (cycle count derived from the control period; sets `flag_emergent_stop`) | A partial actuator loss latches `flag_robot_actuator_timeout`; a simultaneous loss of all actuators follows the row above |
-| Host heartbeat timeout | `flag_host_heartbeat_timeout` is set | Software-level liveness check, not a physical safety input |
+| All-actuator communication timeout | All actuators time out for ≥ 1.0 s (cycle count derived from the control period; sets `flag_emergent_stop`) | All actuators lost simultaneously; does not latch `flag_robot_actuator_timeout`. The per-actuator 0.2 s timeout criterion also applies to all actuators, so a simultaneous loss normally sets `flag_emergent_stop` earlier, at 0.2 s |
+| Any-actuator communication timeout | Any actuator times out for ≥ 0.2 s (cycle count derived from the control period; sets `flag_emergent_stop`) | If not all actuators are timing out at that point, `flag_robot_actuator_timeout` is latched and `flag_emergent_stop` stays SET until cleared; a simultaneous loss of all actuators does not latch the independent timeout flag (see the row above) |
+| Host heartbeat timeout | `flag_host_heartbeat_timeout` is set | Software-level liveness check, not a physical safety input; switches M4LT2 to 4600 without setting `flag_emergent_stop` |
 
 ### Behavior and Safety Boundaries
 
@@ -92,15 +92,15 @@ See the [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide) for the
 | Condition | System behavior | Handling |
 |-----------|-----------------|----------|
 | The limb still drops or cannot be supported after the trigger | Damping torque is proportional to speed and near zero at rest; no position support | Support the limb immediately and prepare an independent physical power disconnect; do not continue training in this state |
-| Partial actuator loss | Sets `flag_emergent_stop` and latches `flag_robot_actuator_timeout`; the protective state persists until cleared | After the actuators recover, write `clear_flag_robot_actuator_timeout` on `robot/client` or run the clear-fault task (TID 34); the request is rejected while any actuator is still timing out |
+| Partial actuator loss | Sets `flag_emergent_stop` and latches `flag_robot_actuator_timeout`; the protective state persists until cleared | After the actuators recover, write `clear_flag_robot_actuator_timeout` on `robot/client` or run the clear-fault task (TID 34); while any actuator is still timing out the latch is not cleared (`clear ignored` in the log), so restore communication first |
 | All actuators unreachable | Switches to this task, but no actuator can be assumed to have received the command | Treat it as a total communication loss and use an independent physical power disconnect; do not rely on the UI or task state |
 | The robot does not respond to motion commands after the emergency stop is released | Remains in high damping; does not recover automatically | Manually switch to the target motion task (for example TID 4020) |
-| The trigger cause must be identified | The activation log distinguishes emergency-stop or all-actuator timeout, per-actuator timeout, heartbeat timeout, and manual activation | Check the log together with the `flag_*` fields; `flag_emergent_stop` is shared by the button and the all-actuator timeout, and the log reports both when they may coincide rather than asserting a single cause |
+| The trigger cause must be identified | The activation log distinguishes emergency-stop or all-actuator timeout, per-actuator timeout, heartbeat timeout, and manual activation | Check the log together with the `flag_*` fields; `flag_emergent_stop` is shared by the button, all-actuator timeout, and latched per-actuator timeout: if `flag_actuator_timeout` is SET the log prints `Actuator communication timeout`; otherwise all-actuator timeout prints `Emergency stop or all-actuator communication timeout`, and a backpack-button-only event prints `Emergency stop (ioboard button)`. Heartbeat timeout is appended as `Host heartbeat timeout` and joined with `and` when it coincides with another reason; do not assert a single cause from this log alone |
 
 ## Related Tasks
 
 - [Servo Off TID=36](/fourier-grx-M4/docs/en/tasks/servo_off): stops torque output while commands are reachable.
-- [Clear Fault TID=34](/fourier-grx-M4/docs/en/tasks/clear_fault): clears alarms on all joints and releases the `flag_robot_actuator_timeout` latch.
+- [Clear Fault TID=34](/fourier-grx-M4/docs/en/tasks/clear_fault): clears alarms on all joints and attempts to release the `flag_robot_actuator_timeout` latch (ignored while any actuator is still timing out).
 - [Standing Posture Control TID=4020](/fourier-grx-M4/docs/en/tasks/stand_motion_control): a common target task for restoring motion control after an emergency stop is released.
 - [Velocity & Position Protection](/fourier-grx-M4/docs/en/reference/protection): per-actuator timeout criteria and the clearing flow.
 - [Electrical and Safety Chain](/fourier-grx-M4/docs/en/hardware/electrical_safety): emergency-stop chain, 38 V switching, and independent power-disconnect requirements.

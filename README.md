@@ -1,6 +1,6 @@
 # Fourier-GRX-M4
 
-Fourier-GRX-M4 SDK 的中英文开发文档与示例代码仓库，面向傅利叶智能 M4 和 M4L 系列机器人。内容涵盖设备安装、User / Developer 接口、运动与标定任务、配置、日常运维和固件发布。
+Fourier-GRX-M4 SDK 的中英文开发文档与示例代码仓库，面向傅利叶智能 M4L 系列机器人；M4 相关页面仅保留已停止维护的旧版 `fourier-m4` 资料。内容涵盖设备安装、User / Developer 接口、运动与标定任务、配置、日常运维和固件发布。
 
 > 本仓库提供文档和示例，不包含 `fourier-grx` SDK 的核心实现。正式固件及安装方式请查看[固件发布](docs/release.md)。
 
@@ -33,6 +33,7 @@ Fourier-GRX-M4 SDK 的中英文开发文档与示例代码仓库，面向傅利�
 | [`demo/user/`](demo/user) | User API 高层控制与状态读取 | 需要 `fourier_grx` 开发环境；机器人主程序保持运行，可在主控电脑或同一局域网内的电脑上执行 |
 | [`demo/developer/`](demo/developer) | Developer API 底层硬件控制 | 需要 `fourier_grx` 开发环境；只能在机器人主控电脑上执行，运行前需停止机器人主程序 |
 | [`demo/udp/`](demo/udp) | 纯 Python socket 通信 | Python 3.10+，无第三方依赖；需要机器人主程序启用 UDP 通信 |
+| [`demo/gait-editor/`](demo/gait-editor) | 离线步态轨迹编辑与导出 | 纯前端、无第三方依赖；浏览器直接打开 `index.html` |
 
 获取仓库：
 
@@ -41,14 +42,14 @@ git clone https://github.com/FFTAI/fourier-grx-M4.git
 cd fourier-grx-M4
 ```
 
-不同示例的启动顺序、配置要求和安全注意事项并不相同，运行前请阅读[示例代码文档](docs/examples.md)及对应接口页面。更多机型示例位于 [Wiki-GRx-Deploy](https://github.com/FFTAI/Wiki-GRx-Deploy) 仓库的 `FourierM4`（M4）和 `FourierM4L`（M4L）分支。
+不同示例的启动顺序、配置要求和安全注意事项并不相同，运行前请阅读[示例代码文档](docs/examples.md)及对应接口页面。更多 M4L 机型示例位于 [Wiki-GRx-Deploy](https://github.com/FFTAI/Wiki-GRx-Deploy) 仓库的 `FourierM4L` 分支；`FourierM4` 分支属于旧版 `fourier-m4`（已停止维护）。
 
 ## 仓库结构
 
 ```text
 ├── index.md          # 中文文档首页
 ├── docs/             # 中文文档及 docs/en/ 英文文档
-├── demo/             # User、Developer 与 UDP 示例
+├── demo/             # User、Developer、UDP 示例与步态轨迹编辑器
 ├── assets/           # 文档图片、脚本和视频
 ├── _includes/        # 文档站自定义组件
 ├── _config.yaml      # Jekyll 与 just-the-docs 配置

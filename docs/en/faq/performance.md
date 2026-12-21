@@ -12,7 +12,7 @@ nav_exclude: true
 
 | Interface | Data Update | Command Reception | Notes |
 |-----------|-------------|-------------------|-------|
-| User API | 50 Hz | 50 Hz | Fixed frequency |
+| User API | 50 Hz | 50 Hz | Set by `communication.period`; `0.02 s` in the shipped configs (falls back to 1.0 s when absent) |
 | Developer API | Default 400 Hz (up to 500 Hz) | Configurable | Algorithm rate should not exceed the data update rate |
 
 ## Timeout Warning

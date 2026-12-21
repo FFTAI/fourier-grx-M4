@@ -30,7 +30,7 @@ Task Parameters:
 |---|---|---|---|
 | `param_1` | Step length | 0.5 m | Same as normal forward walk |
 | `param_2` | Walking velocity | 0.5 m/s | Same as normal forward walk |
-| `param_3` | Final actual ground-clearance target | 10 cm | Unit: cm, accepted range 5–25 cm; ≤0 or unsent keeps the current value |
+| `param_3` | Final actual ground-clearance target | 10 cm | Unit: cm, valid range 5–25 cm (non-zero values outside the range are clipped to 5 cm or 25 cm); ≤0 or unsent keeps the current value |
 | `param_4` | Assist ratio | 0 | Range [0.0, 1.0]; 0 = 0.5× speed, 1 = 1.0× speed |
 | `param_6` | Base height | — | No effect; computed from the restriction and leg lengths |
 | `param_7` | Original DSP foot-lift height | 0.10 m | Applies before high-lift compensation |
@@ -39,7 +39,7 @@ Task Parameters:
 | Left knee restriction angle | `grx.virtual_user_knee_restriction_left` | 0.0 rad | The larger left/right value is used; 0.0 means no restriction |
 | Right knee restriction angle | `grx.virtual_user_knee_restriction_right` | 0.0 rad | The larger left/right value is used; 0.0 means no restriction |
 
-> Trajectory parameters apply before start; assist ratio and automatic assist update during walking. A larger knee restriction can keep the actual lift below the target.
+> Trajectory parameters apply before start; assist ratio and automatic assist update during walking. A larger knee restriction can keep the actual lift below the target. Unsent virtual-user values default to 0.0 on both sides; when no virtual-user input source is connected, missing values fall back to 0.2 rad (about 10°). Once the automatic-assist flag is set by `switch_1`, it is not reset while running or on task exit (setting `switch_1` to false has no effect); restart the controller to return to manual assist.
 
 ## Interface Info
 

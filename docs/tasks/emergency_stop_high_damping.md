@@ -35,7 +35,7 @@ has_toc: true
 
 | 接口参数 | 接口映射关系 | 说明 |
 |----------|--------------|------|
-| 急停标志 | `robot.flag_robot_emergent_stop` | 高阻尼任务运行期间始终为 SET |
+| 急停标志 | `robot.flag_robot_emergent_stop` | 反映 `flag_emergent_stop`：急停按钮、全执行器超时或已锁存的逐执行器超时时为 SET；心跳超时或手动进入 4600 时不一定置位，急停解除后也可能自行清零而任务仍保持高阻尼 |
 
 字段定义见 [User 接口](/fourier-grx-M4/docs/reference/user#robotserver-接口协议-状态信息)。
 
@@ -47,7 +47,7 @@ has_toc: true
 
 ## 当前行为与限制
 
-本任务不是失能流程：旋转关节保持使能，以高阻尼、零弹簧力的 PD 模式耗散关节动能，降低急停后肢体无控运动的风险。
+本任务不执行 `SERVO_OFF`：控制程序持续对旋转关节下发高阻尼、零弹簧力的 PD 目标（`q_ref = q_meas`），由命令可达的执行器耗散关节动能，降低急停后肢体无控运动的风险。
 
 > ⚠️ **高阻尼是软制动，不是机械保持或防跌倒保护，也不具备姿态识别功能**：触发后仍须立即承托患者与设备，并保留独立于 `fourier-grx`、IOBoard 和网络的物理断电手段。
 
@@ -56,9 +56,9 @@ has_toc: true
 | 触发源 | 触发条件 | 说明 |
 |--------|---------|------|
 | ioboard 急停开关 | `ioboard.emergency_state == True`（置位 `flag_emergent_stop`） | 用户按下机器人背包上的硬件急停按钮 |
-| 全执行器通信超时 | 全部执行器连续超时 ≥ 1.0 s（拍数按控制周期折算；置位 `flag_emergent_stop`） | 全部执行器同时掉线；不锁存 `flag_robot_actuator_timeout` |
-| 部分执行器通信超时 | 任一执行器连续超时 ≥ 0.2 s（拍数按控制周期折算；置位 `flag_emergent_stop`） | 部分执行器掉线时锁存 `flag_robot_actuator_timeout`；全部执行器同时超时按上一行处理 |
-| 上位机心跳超时 | `flag_host_heartbeat_timeout` 置位 | 软件层存活检测，不是物理安全输入 |
+| 全执行器通信超时 | 全部执行器连续超时 ≥ 1.0 s（拍数按控制周期折算；置位 `flag_emergent_stop`） | 全部执行器同时掉线；不锁存 `flag_robot_actuator_timeout`。逐执行器的 0.2 s 连续超时判据对全部执行器同样生效，全部同时超时时通常会在 0.2 s 先置位 `flag_emergent_stop` |
+| 任一执行器通信超时 | 任一执行器连续超时 ≥ 0.2 s（拍数按控制周期折算；置位 `flag_emergent_stop`） | 此时若并非全部执行器都超时，则锁存 `flag_robot_actuator_timeout`，锁存期间 `flag_emergent_stop` 保持 SET 直到清除；全部执行器同时超时不锁存独立超时标志（见上一行） |
+| 上位机心跳超时 | `flag_host_heartbeat_timeout` 置位 | 软件层存活检测，不是物理安全输入；M4LT2 切到 4600，但不置位 `flag_emergent_stop` |
 
 ### 行为与安全边界
 
@@ -91,15 +91,15 @@ has_toc: true
 | 情况 | 系统行为 | 处理 |
 |------|----------|------|
 | 触发后肢体仍下垂或无法支撑 | 阻尼力矩与速度成正比，静止时接近零，不提供位置支撑 | 立即承托并准备独立物理断电，不要在此状态下继续训练 |
-| 部分执行器掉线 | 置位 `flag_emergent_stop` 并锁存 `flag_robot_actuator_timeout`，保护状态持续到清错 | 执行器恢复后向 `robot/client` 写入 `clear_flag_robot_actuator_timeout`，或执行清错任务（TID 34）；仍有执行器超时时清错被拒绝 |
+| 部分执行器掉线 | 置位 `flag_emergent_stop` 并锁存 `flag_robot_actuator_timeout`，保护状态持续到清错 | 执行器恢复后向 `robot/client` 写入 `clear_flag_robot_actuator_timeout`，或执行清错任务（TID 34）；仍有执行器处于超时时清错锁存不会被解除（日志打印 `clear ignored`），需先恢复通信 |
 | 全部执行器失联 | 切换到本任务，但不能假定任一执行器收到命令 | 按整机失联处置，使用独立物理断电；不要只依赖界面或任务状态 |
 | 急停解除后机器人不响应运动指令 | 保持高阻尼，不自动恢复 | 手动切换到目标运动任务（如 TID 4020） |
-| 需要判断触发原因 | 激活日志区分急停或全执行器超时、逐执行器超时、心跳超时与手动进入 | 结合日志与 `flag_*` 标志排查；`flag_emergent_stop` 由急停按钮与全执行器超时共用，日志会在二者可能同时成立时并报，不能据此断定单一成因 |
+| 需要判断触发原因 | 激活日志区分急停或全执行器超时、逐执行器超时、心跳超时与手动进入 | 结合日志与 `flag_*` 标志排查；`flag_emergent_stop` 由急停按钮、全执行器超时和已锁存的逐执行器超时共用：若 `flag_actuator_timeout` 置位，日志打印 `Actuator communication timeout`；否则全执行器超时打印 `Emergency stop or all-actuator communication timeout`，只有背包急停打印 `Emergency stop (ioboard button)`。心跳超时另以 `Host heartbeat timeout` 附加，与上述原因同时成立时用 `and` 连接；不能仅凭该日志断定单一成因 |
 
 ## 相关任务
 
 - [执行器失能 TID=36](/fourier-grx-M4/docs/tasks/servo_off)：命令可达时停止输出力矩。
-- [清除错误 TID=34](/fourier-grx-M4/docs/tasks/clear_fault)：清除全关节报警，解除 `flag_robot_actuator_timeout` 锁存。
+- [清除错误 TID=34](/fourier-grx-M4/docs/tasks/clear_fault)：清除全关节报警，并尝试解除 `flag_robot_actuator_timeout` 锁存（仍有执行器超时时忽略清除）。
 - [站立姿态控制 TID=4020](/fourier-grx-M4/docs/tasks/stand_motion_control)：急停解除后恢复运动控制的常用目标任务。
 - [速度保护与位置保护](/fourier-grx-M4/docs/reference/protection)：逐执行器通信超时判据与清错流程。
 - [电气与安全链路](/fourier-grx-M4/docs/hardware/electrical_safety)：急停链路、38V 通断与独立断电要求。

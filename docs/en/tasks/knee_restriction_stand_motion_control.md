@@ -30,9 +30,11 @@ Applicable model: M4L. The task has no independent module commands and does not 
 | Lower leg length | `float` | 0.5 | [0.3, 0.6] | Shank length in m; left and right values are averaged, and the algorithm uses a single value. |
 | Left knee restriction angle | `float` | 0.0 | [0.0, 1.0] | Left restriction input in rad; 0.0 means no restriction (full extension allowed). |
 | Right knee restriction angle | `float` | 0.0 | [0.0, 1.0] | Right restriction input in rad; 0.0 means no restriction (full extension allowed). |
-| Enable torque protection | `bool` | false | (true, false) | Enables torque protection; when on, each joint's measured torque is monitored against the torque protection limit. |
-| Torque protection limit | `float` | None | [0.0, 200.0] | Maximum output torque allowed on any joint during standing, in Nm; effective only when torque protection is enabled. |
+| Enable torque protection | `bool` | false | (true, false) | Enables torque protection; when on, measured torques of the four rotary joints are monitored against the torque protection limit. Read from virtual-panel `switch_1`; requires virtual-panel support to be enabled. |
+| Torque protection limit | `float` | 0.0 | [0.0, 200.0] | Maximum torque allowed on any of the four rotary joints during standing, in Nm; effective only when torque protection is enabled. The code clamps the value to 0.0–200.0; the virtual-panel default is 0.0, so send a limit greater than 0 before enabling protection. |
 
+> The leg-length and restriction ranges in the table are Web debug host input limits; the task code does not validate them further: leg lengths are averaged left/right and `θ` takes the larger left/right input.
+>
 > **How the restriction is combined**: The left and right inputs are candidates; the task uses `θ=max(θ_left,θ_right)` as the common minimum flexion reference for both legs, so the larger side sets the stance for both. When virtual-user parameters are not provided, both inputs default to 0.0; when no virtual-user input source is connected, the task falls back to 0.2 rad (about 10°) for missing values. This angle shapes the algorithmic reference, not independent mechanical stops on the joints.
 >
 > | Restriction angle | Effect |
@@ -78,10 +80,10 @@ The task reuses the TID 4020 state machine and replaces the standing target with
 
 - Medium-tier gains: M4LP1 kp `[350×4]` / kd `[25×4]`; M4LT1 / M4LT2 kp `[500×4]` / kd `[30×4]`.
 - `motion_ratio` stays capped at 99.9% until rock is reached, and `flag_task_finish` is delayed to match; 100% and the finish flag are reported only at rock.
-- Setting `flag_settle_check` to False, or having no position feedback, restores time-only arrival.
-- Torque protection is an independent branch: with the switch on and a limit configured, measured torque on any joint must remain above the limit for 0.1 s continuously (5 cycles at 50 Hz, 10 at 100 Hz, 20 at 200 Hz); any cycle at or below the limit resets the count.
+- Setting the algorithm model's `flag_settle_check` to False in code (there is no external interface), or having no position feedback, restores time-only arrival.
+- Torque protection is an independent branch: with the switch on and a valid limit, measured torque on any of the four rotary joints must remain above the limit for 0.1 s continuously (5 cycles at 50 Hz, 10 at 100 Hz, 20 at 200 Hz); any cycle at or below the limit resets the count. Panel switch `switch_1` and limit `param_9` are read every control cycle, so changes take effect immediately.
 - On trip the task exits immediately to `TASK_IDLE`; `flag_robot_torque_protection` is set and latched and is not cleared when the task exits. Recovery steps are in [Failure and Exception Handling](#failure-and-exception-handling).
-- Protection reads actual actuator feedback, not reference angles; `θ` cannot restrict additional motion caused by external forces and does not replace mechanical stops or clinical supervision.
+- Torque protection reads the measured torques of the four rotary joints, not reference angles; `θ` cannot restrict additional motion caused by external forces and does not replace mechanical stops or clinical supervision.
 - The knee restriction is the only input that changes the knee angle; the task has no other adjustable target angle or motion duration.
 
 ### Rehabilitation Guidance
@@ -97,7 +99,7 @@ The task reuses the TID 4020 state machine and replaces the standing target with
 
 | Condition | System behavior | Recovery |
 |-----------|-----------------|----------|
-| Torque protection trips (`switch_1` on, measured torque above `param_9`) | Exits the task immediately and switches to `TASK_IDLE`; `flag_robot_torque_protection` is set and latched | Write `clear_flag_robot_torque_protection` from the host (see [robot/server State Information](/fourier-grx-M4/docs/en/reference/user#robotserver-interface-protocol-state-information)), check the load and limit, then re-issue the task |
+| Torque protection trips (`switch_1` on, any rotary-joint measured torque above `param_9`) | Exits the task immediately and switches to `TASK_IDLE`; `flag_robot_torque_protection` is set and latched | Write `clear_flag_robot_torque_protection` from the host (see [robot/server State Information](/fourier-grx-M4/docs/en/reference/user#robotserver-interface-protocol-state-information)), check the load and limit, then re-issue the task |
 | Settle check timeout (2.5 s) | Logs a warning and enters the hold stage; the task does not abort | Check for joint sticking, excessive load, or mismatched PD parameters |
 
 ## Related Tasks

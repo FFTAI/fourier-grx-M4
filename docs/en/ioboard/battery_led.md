@@ -53,7 +53,7 @@ Each of the two strips has 17 LEDs. For display percentage `p`:
 | LED count 1–2 (low) | Red |
 | LED count 3–4 (mid) | Yellow |
 | LED count 5–17 (high) | Green |
-| Emergency button pressed | Red |
+| Emergency button pressed (system on) | Red; while the system is off, the shutdown-delay / off state still applies |
 | Shutdown delay (5 V still on) | Purple |
 | OTA in progress | Gray |
 | System off and shutdown complete | Off |

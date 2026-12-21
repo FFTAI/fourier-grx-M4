@@ -29,7 +29,7 @@ Task Parameters:
 | Thigh length | `float` | 0.5 | [0.3, 0.6] | The robot's thigh length, in m. |
 | Shank length | `float` | 0.5 | [0.3, 0.6] | The robot's shank length, in m. |
 | Step lift height | `float` | 0.1 | [0.1, 0.4] | The leg lift height for each step, in m. |
-| Step cycle | `float` | 1.0 | [0.5, 4.0] | The single-step cycle for mark time — the time required to complete one full stepping cycle, in s. A smaller value means a higher step frequency; a larger value means slower stepping. |
+| Step cycle | `float` | 1.0 | [0.5, 4.0] | The single-step period for mark time — the time for one step with one leg supporting while the other swings, in s. A smaller value means a higher step frequency; a larger value means slower stepping. |
 | Assist ratio | `float` | 0.0 | [0.0, 1.0] | The adjustment coefficient for joint PD control stiffness, in the range [0.0, 1.0]. A smaller value makes the joints more compliant, giving the patient more room for active effort; a larger value increases joint stiffness and trajectory-tracking capability. |
 | Base height (pelvis height) | `float` | None | [0.6, 1.2] | The height of the base (pelvis) above the ground while stepping, in m. When ≤ 0 or not sent, it is automatically set to the sum of the thigh and shank lengths. Values outside the range are clipped. Takes effect at the next start of stepping (trajectory regeneration); changes made while stepping do not affect the trajectory currently being executed. |
 | Start motion flag | `bool` | false | (true, false) | Whether to start the motion. true = start; false = do not start (has no effect if already started). |

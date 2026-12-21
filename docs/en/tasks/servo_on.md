@@ -34,10 +34,13 @@ This task has no independent module commands and does not support per-joint cont
 
 State Interface:
 
+This is a generic `TaskRobotReal` actuator task; it does not write `task.flag_task_start` or `task.flag_task_finish` and only clears `task.flag_task_finish` on activation. The state machine returns to `TASK_IDLE` within a few control cycles; confirm completion through `task.robot_task_state` returning to 1 (`TASK_IDLE`).
+
 | Parameter | Interface Mapping | Description |
 |-----------|------------------|-------------|
-| Task start flag | `task.flag_task_start` | SET while the Servo On process is in progress. |
-| Task finish flag | `task.flag_task_finish` | SET after all actuators have been enabled. |
+| Task state | `task.robot_task_state` | 35 (`TASK_SERVO_ON`) while running; returns to `TASK_IDLE` (1) afterwards |
+| Actuator enable state | `robot.flag_actuator_enables` | Per-actuator enable latch; set by `SERVO_ON` and cleared by `SERVO_OFF` |
+| Robot servo-on flag | `robot.flag_robot_servo_on` | SET only when every actuator enable latch is SET |
 
 Command Interface:
 
@@ -58,8 +61,8 @@ This task is an **actuator control-mode state machine**, with no trajectory gene
 ### Rehabilitation and Clinical Use
 
 - This is a preparation or shutdown step, not a rehabilitation exercise in itself. Before enabling, complete the patient assessment and check straps and joint alignment. Stabilize the device with suspension, a support frame, or manual guarding to prevent sudden movement as torque is established.
-- Enter a standing or gait task only after this task finishes. For abnormal noise, pain, visible misalignment, or an alarm during enabling, stop using the facility's emergency procedure rather than repeatedly retrying.
-- The finish flag only confirms actuator enablement; it does not establish that the patient can bear weight or begin training.
+- Enter a standing or gait task only after confirming `flag_robot_servo_on` / `flag_actuator_enables` are set. For abnormal noise, pain, visible misalignment, or an alarm during enabling, stop using the facility's emergency procedure rather than repeatedly retrying.
+- The enable state fields only confirm the actuator enable latch is set; they do not establish that the patient can bear weight or begin training.
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
 

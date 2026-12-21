@@ -39,7 +39,7 @@ communication:
 - `communication.enable` 必须为 `true`；User API 使用 socket 后端，`communication.type` 为 `"socket"`。
 - 机器人监听 UDP `5566`（数据），自动发现使用 UDP `9527`（广播）；本机与机器人的防火墙需放行这两个端口。
 
-M4L 随包的 `release`、`debug`、`sdk` 配置已启用通信；自定义配置缺少 `communication` 段时需补上。字段含义与数据流见[通信接口](/fourier-grx-M4/docs/reference/communication#配置文件参数)。
+M4L Real 后端（P1 / T1 / T2）随包的 `release`、`debug`、`sdk` 配置已启用通信；自定义配置缺少 `communication` 段时需补上。字段含义与数据流见[通信接口](/fourier-grx-M4/docs/reference/communication#配置文件参数)。
 
 ### 3. 配置与服务状态
 
@@ -64,7 +64,7 @@ M4L 随包的 `release`、`debug`、`sdk` 配置已启用通信；自定义配�
 
 **现象**：导入 `fourier_grx` 时报 `ImportError: GLIBC_2.34 not found`。
 
-**原因**：`$HOME/fourier-grx/whl` 中的 wheel 面向 Ubuntu 22.04 构建基线，运行环境要求 glibc 2.34 及以上；低于该版本时无法加载。
+**原因**：`fourier_grx` 相关 wheel / 二进制面向 Ubuntu 22.04 构建基线，运行环境要求 glibc 2.34 及以上；低于该版本时无法加载。
 
 ### 确认 glibc 版本
 
@@ -88,11 +88,11 @@ sudo apt update && sudo apt install build-essential
 
 `build-essential` 只提供编译工具链，不会升级 glibc，不能修复该导入错误。
 
-系统要求：
+系统要求（以 `fourier-grx` 仓库 README 为准）：
 
 - 推荐：Ubuntu 22.04 LTS
-- 最低：glibc 2.34（`fourier-grx` 的环境脚本会校验该版本，并要求 Ubuntu 22.04 或更高）
-- 其他发行版与未验证版本的官方支持范围：待确认
+- 最低：glibc 2.34（`fourier-grx setup_uv` 使用的部署脚本 `release/setup_uv_env.sh` / `release/setup_uv_env_py310.sh` 不校验发行版或 glibc 版本，需自行确认；源码仓的 `shells/setup_uv_env.sh`（由 `install_env.sh` 调用）会通过 `ldd --version` 检查，低于 2.34 时提示 `请在 Ubuntu 22.04 或更高版本系统上进行开发。` 并退出 1）
+- 其他发行版与未验证版本：未验证
 
 ## `setup_uv` / `setup_uv_py310` 失败
 
@@ -109,7 +109,7 @@ sudo apt update && sudo apt install build-essential
 1. 确认已先完成软件包和部署层安装：`ls ~/fourier-grx` 应存在，`fourier-grx list` 可输出配置；没有安装时先执行[固件安装](/fourier-grx-M4/docs/quickstart/firmware_install)。
 2. 确认联网和命令可用：`ping www.baidu.com`、`curl -I https://astral.sh/uv/install.sh`、`uv --version`。脚本安装 `uv` 后命令可能在 `~/.local/bin`，重新登录或执行 `source ~/.local/bin/env` 后再试。
 3. 检查 Python 与磁盘空间：`python3 --version`（3.11 或 3.10 版本）、`df -h`。虚拟环境创建失败时确认 `~/fourier-grx/.venv/bin/activate` 是否存在；目录残缺时先备份再重建。
-4. 确认 `~/fourier-grx/whl/` 中存在 `fourier_core-*.whl` 和 `fourier_grx-*.whl`；若出现 whl 目录缺失警告，说明部署包不完整，重新安装 `.deb` 并执行 `fourier-grx install`。
+4. 确认 `~/fourier-grx/whl/` 是否存在。`setup_uv_env.sh` / `setup_uv_env_py310.sh` 只在该目录存在时安装其中的 `fourier_core-*.whl` 和 `fourier_grx-*.whl`，目录缺失时打印警告并跳过 wheel 安装（当前 `Makefile` 生成的 zip 不包含 `whl/` 目录）。出现该警告时，需要自行将匹配版本的 wheel 放入 `~/fourier-grx/whl/`，或按 `fourier-grx` 源码仓库从源码安装 `fourier-core` / `fourier-grx`；仅重装 `.deb` 不会生成该目录。
 5. `torch` 下载或安装失败通常是无法访问 PyTorch 软件源或磁盘不足；检查代理/网络和磁盘后重新运行同一 `setup_uv` 命令。若仍显示 `ImportError: GLIBC_2.34 not found`，按上一节处理。
 
 ## 相关链接

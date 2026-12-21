@@ -70,11 +70,12 @@ This task has no independent module commands and does not support per-joint cont
 
 - The assist ratio scales reference playback speed only; it does not change the knee restriction `θ`, PD gains, or the trajectory's angular envelope. For the mapping and value table, see [Assist Ratio and Playback Speed](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_dt#assist-ratio-and-playback-speed).
 - Automatic assist adjusts the ratio from measured hip torque; the gating rule, update rates, and clamping are in [Automatic Assist Decision](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_dt#automatic-assist-decision).
+- This task does not read the pause flag (`grx.virtual_panel_command_pause`) or the torque-protection limit (`grx.virtual_panel_command_param_9`), and it does not run task-level torque protection; once the automatic-assist flag is set by `switch_1`, it is not reset automatically.
 
 ### Rehabilitation Guidance
 
 - Set the restriction from the clinical range first, then start with shorter steps, lower foot lift, and a slower rhythm. Lowering the assist ratio only adds following time; it does not relax the restriction or reduce joint stiffness.
-- Automatic assist cannot distinguish voluntary effort, spasticity, or mechanical resistance. With restricted patients, monitor knee angle and rhythm continuously. On unexpected acceleration, asymmetry, or torque, stop the task immediately; to continue, set `switch_1` to false and use `param_3` manually.
+- Automatic assist cannot distinguish voluntary effort, spasticity, or mechanical resistance. With restricted patients, monitor knee angle and rhythm continuously. On unexpected acceleration, asymmetry, or torque, stop the task immediately. In the current implementation, once the automatic-assist flag is set by `switch_1`, it is not reset while running or on task exit (setting `switch_1` to false has no effect); to continue, restart the controller and enter the task again with `switch_1` false to use `param_3` manually.
 - Fall protection and clinical supervision remain necessary; see the [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide) for the training workflow and stop criteria.
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.

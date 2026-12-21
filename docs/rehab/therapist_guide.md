@@ -13,6 +13,8 @@ has_toc: true
 
 本页面向康复治疗师和现场治疗团队，说明 M4L 一次站立 / 步行训练的准备、模式选择、参数解释、监护和记录。任务参数、接口字段和底层行为以工程师文档为准。
 
+本页的参数与状态字段以 `fourier-grx` 的 User 接口和各任务页为准；患者管理、训练报告和上位机界面由现场 M4 上位机另行提供，不属于 `fourier-grx` 仓库，本页不依赖这些界面或导出功能。
+
 > ⚠️ **使用边界**
 >
 > 机器人是训练设备，不是诊断设备。本页说明设备能做什么，不构成处方；患者是否适用、训练强度、禁忌证和停止标准，由有资质的临床人员结合患者情况、产品说明书和机构规范判断。硬件急停可用、受过训练的人员在场，始终优先于软件操作。
@@ -80,14 +82,14 @@ has_toc: true
 | 预生成步态、档位化调节 | [被动前向行走 谐波拟合](/fourier-grx-M4/docs/tasks/rotary_joint_forward_walk_harmonic) | 4131 | 回放固定步态曲线，按档调整幅度、伸膝限制和步频 |
 | 主动参与、调节关节刚度 | [助力前向行走（PD）](/fourier-grx-M4/docs/tasks/forward_walk_assist_adjust_pd) / [助力原地踏步（PD）](/fourier-grx-M4/docs/tasks/mark_time_assist_adjust_pd)；[谐波版](/fourier-grx-M4/docs/tasks/rotary_joint_forward_walk_harmonic_assist_adjust_pd) | 4116 / 4117；4132 | 关节跟随刚度可调 |
 | 主动参与、调节节奏 | [助力前向行走（dt）](/fourier-grx-M4/docs/tasks/forward_walk_assist_adjust_dt) / [助力原地踏步（dt）](/fourier-grx-M4/docs/tasks/mark_time_assist_adjust_dt)；[谐波版](/fourier-grx-M4/docs/tasks/rotary_joint_forward_walk_harmonic_assist_adjust_dt) | 4118 / 4119；4133 | 轨迹播放速度可调 |
-| 伸膝受限 | [膝限任务](/fourier-grx-M4/docs/tasks/knee_restriction_forward_walk_passive) | 4301–4306 | 在参考轨迹层限制膝伸展 |
-| 训练前预览轨迹 | [规划器](/fourier-grx-M4/docs/tasks/planner) | 4401–4409 | 只计算并上报参考，不驱动关节 |
+| 伸膝受限 | [膝限任务](/fourier-grx-M4/docs/tasks/knee_restriction_forward_walk_passive) | 4300–4311 | 在参考轨迹层限制膝伸展；含站立、前向行走、原地踏步、高抬腿与谐波变体 |
+| 训练前预览轨迹 | [规划器](/fourier-grx-M4/docs/tasks/planner) | 4401–4412、4501–4511 | 只计算并上报参考，不驱动关节 |
 
 > ⚠️ 具体任务选择必须结合患者情况和机构方案；规划器只用于预览，不作为训练输出。
 
 ## 5. 参数解释
 
-下表把界面参数和 `rehab` 状态字段翻译为治疗语言。`assist_ratio` 回显当前实际生效的助力系数，表中按任务类型解释其含义；默认值、范围和参数映射见各任务页，字段定义见 [User 接口 · rehab 字段](/fourier-grx-M4/docs/reference/user#rehabserver-接口协议-状态信息)。
+下表把任务参数和 `rehab` 状态字段翻译为治疗语言。`assist_ratio` 回显当前实际生效的助力系数，表中按任务类型解释其含义；默认值、范围和参数映射见各任务页，字段定义见 [User 接口 · rehab 字段](/fourier-grx-M4/docs/reference/user#rehabserver-接口协议-状态信息)。
 
 | 参数 / 字段 | 治疗师理解 | 不要理解为 |
 |-------------|------------|------------|
@@ -95,7 +97,7 @@ has_toc: true
 | 助力系数（DT 任务，`assist_ratio`） | 轨迹播放速度；0 为 50% 速度，1 为正常速度 | 力矩或刚度调节 |
 | 步长 / 步速 / 步频 / 抬腿高度 | 步幅、前进节奏和摆动脚抬升高度 | 患者肌力或步行能力指标 |
 | 伸膝限制 | 参考轨迹的膝伸展下限 | 机械硬限位 |
-| 力矩保护阈值（过载保护） | 启用保护后允许的关节输出力矩上限；超过后触发保护 | 训练强度目标 |
+| 任务级力矩保护阈值（`param_9` / `switch_1`，部分任务支持） | 启用保护后允许的关节输出力矩上限；任一受控关节的实测力矩连续超过限值 0.1 s 会退出任务并锁存 `flag_robot_torque_protection` | 过载保护（`flag_robot_over_load`）或训练强度目标 |
 | `active_ratio` | 预留字段，当前固定为 0 | 患者主动用力占比 |
 | `motion_ratio` | 运动完成比例 | 训练效果或功能性步行能力 |
 | `step_frequency` | 当前步频 | 训练效果或功能性步行能力 |
@@ -136,7 +138,7 @@ has_toc: true
 - 上位机报错、断连、保护触发或急停。
 - 治疗师对安全性有任何不确定。
 
-出现 `grx.robot_error_codes`、保护标志（`flag_robot_*_protection`）或断连提示时，先停止训练；保护标志为锁存状态，按对应保护流程清除，速度与位置保护见[速度保护与位置保护](/fourier-grx-M4/docs/reference/protection)。
+出现 `grx.robot_error_codes`、保护标志（`flag_robot_*_protection`、`flag_robot_over_load`、`flag_robot_actuator_timeout`）或上位机心跳断连标志（`comm.host_heartbeat_connection_lost`）时，先停止训练；保护标志为锁存状态，按对应保护流程清除，速度与位置保护见[速度保护与位置保护](/fourier-grx-M4/docs/reference/protection)。
 
 停止后先保持支撑，再按流程切换至站立或失能，确认患者稳定后再处理报警。
 
@@ -152,7 +154,7 @@ has_toc: true
 | 患者反馈 | 主观感受、疼痛 / 疲劳评分 |
 | 结束 | 停止原因和处理结果 |
 
-上位机的训练报告可以导出 PDF / Excel；导出前核对患者、日期和参数是否与实际训练一致。
+以上是通用的手工记录清单。`fourier-grx` 本身不提供患者管理、训练报告或 PDF / Excel 导出；需要电子记录时，由现场上位机或机构现有系统按同样字段保存，并在结束前核对患者、日期、任务和参数与实际训练一致。
 
 ## 8. 常见问题
 
@@ -168,9 +170,9 @@ DT 任务优先降低助力系数，让轨迹播放变慢；检查步速或步�
 
 停止训练，检查伸膝限制、腿长、绑带和足托；观察实际膝角与参考轨迹的差异。不要用提高助力系数掩盖疼痛或代偿。
 
-### 界面显示 ERR 或没有角度
+### 没有角度数据或出现错误提示
 
-确认任务已进入并已收到 `rehab` 数据；核对固件和上位机版本是否支持当前任务。记录错误信息并联系现场工程师，不要用本地估算值替代设备数据。
+确认当前任务已激活，并检查 `rehab` 字段是否上报（例如步态任务发布的 `rehab.reference_joint_position`；并非所有任务都发布步态字段，规划器只上报参考轨迹）。同时查看 `task.robot_task_state`、`grx.robot_error_codes`、保护标志（如 `flag_robot_torque_protection`、`flag_robot_position_protection`、`flag_robot_velocity_protection`）和固件版本检测标志（`grx.flag_version_check_error`）。若终端或现场上位机显示错误，记录错误信息并联系现场工程师，不要用本地估算值替代设备数据。
 
 ## 相关页面
 

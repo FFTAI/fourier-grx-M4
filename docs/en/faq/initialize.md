@@ -30,7 +30,7 @@ nav_exclude: true
 3. When using a custom YAML, confirm the file exists first and is placed at `~/fourier-grx/config/<lowercase-model>/config_<model>_<version>_<run_type>.yaml`
 4. For path rules see [Startup Configuration File](/fourier-grx-M4/docs/en/reference/config_file); for commands see [Command-Line Tool](/fourier-grx-M4/docs/en/reference/command_line_tool)
 
-`fourier-grx start` checks that the configuration file exists before launching the controller and exits with an error instead of starting when it is missing. `fourier-grx config` rejects model/run-mode combinations that are not shipped in the package and keeps the previous configuration unchanged. If an install or configuration step is interrupted, the updated scripts prefer restoring the previous settings from `~/fourier-grx-bak/run.sh`.
+`fourier-grx start` checks that the configuration file exists before launching the controller and exits with an error instead of starting when it is missing. `fourier-grx config` rejects model/run-mode combinations that are not shipped in the package and keeps the previous configuration unchanged. Since `fourier-grx` v4.4.100, an interrupted install restores the previous settings automatically from `~/fourier-grx-bak/run.sh` only during the `config.sh` phase (on configuration failure, script exit, or INT / TERM / HUP); an interruption during extraction or `setup.sh` does not restore `run.sh`, and the previous settings remain in `~/fourier-grx-bak/run.sh` (see [Installation Issues](/fourier-grx-M4/docs/en/faq/install)). A failed `fourier-grx config` write keeps the existing `run.sh`.
 
 Do not reinstall the SDK just for this error — reinstalling only redeploys the shipped content and does not fix a wrong model or `run_type` selection.
 
@@ -47,9 +47,9 @@ Do not reinstall the SDK just for this error — reinstalling only redeploys the
 
 `M4L` is only the series name and is not a valid `name`; `backend` must not be left empty, and values such as `real` or `zenoh` with different casing do not match. See [Startup Configuration File · Robot](/fourier-grx-M4/docs/en/reference/config_file#robot).
 
-### Resource Path Errors: `Resource path ... not exists` / `m4l.urdf does not exist` / `no trajectory files found`
+### Resource Path Errors: `path ... not exists` / `m4l.urdf does not exist` / `no trajectory files found`
 
-**Symptom**: Startup reports `Resource path <path> not exists`, model loading reports `m4l.urdf does not exist`, or the trajectory playback task reports `no trajectory files found`.
+**Symptom**: Startup reports `Resource path <path> not exists! Set to use current dir path.`, model loading reports `m4l.urdf does not exist`, or the trajectory playback task reports `trajectory load failed: no trajectory files found in <dir>`.
 
 **Resolution**:
 
@@ -57,7 +57,7 @@ Do not reinstall the SDK just for this error — reinstalling only redeploys the
 2. Confirm that both `m4l.urdf` and the `trajectory/` directory exist under `~/fourier-grx/resource/m4l`; copying only the trajectories and omitting the URDF breaks model loading
 3. See [Resource Files](/fourier-grx-M4/docs/en/reference/resource_file) for the resource directory, and [Startup Configuration File · Resource Files](/fourier-grx-M4/docs/en/reference/config_file#resource-files) for the setting
 
-When `Resource path ... not exists` appears, the program falls back to `resource/<lowercase robot.name>` under the current working directory (for example, `resource/m4lt2` for M4LT2), not to the shipped `resource/m4l` directory. The failure therefore usually reappears as `m4l.urdf does not exist` or `no trajectory files found`.
+When the `path ... not exists!` warning appears, the program falls back to `resource/<lowercase robot.name>` under the current working directory (for example, `resource/m4lt2` for M4LT2), not to the shipped `resource/m4l` directory. The failure therefore usually reappears as `m4l.urdf does not exist` or `no trajectory files found`.
 
 ### Pre-launch Exit Codes and Configuration Validation Errors
 

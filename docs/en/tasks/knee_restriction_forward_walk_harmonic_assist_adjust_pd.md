@@ -35,7 +35,7 @@ Task Parameters:
 | Left knee restriction angle | `grx.virtual_user_knee_restriction_left` | 0.0 rad | The larger left/right value becomes an additional shared floor |
 | Right knee restriction angle | `grx.virtual_user_knee_restriction_right` | 0.0 rad | The larger left/right value becomes an additional shared floor |
 
-> `param_1`–`param_3` and the virtual-user restriction apply before start; restart to update `param_4`. `rehab.gait_knee_restriction_deg` echoes only the table level from `param_2`, not the additional virtual-user floor.
+> `param_1`–`param_3` and the virtual-user restriction apply before start; `param_4` only sets the PD gains written during startup, and restarting the task is required to update stiffness. `rehab.gait_knee_restriction_deg` echoes only the table level from `param_2`, not the additional virtual-user floor. Unsent virtual-user values default to 0.0 on both sides; when no virtual-user input source is connected, missing values fall back to 0.2 rad (about 10°).
 
 ## Interface Info
 

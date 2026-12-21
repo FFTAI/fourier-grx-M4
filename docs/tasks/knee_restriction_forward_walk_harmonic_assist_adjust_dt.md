@@ -35,7 +35,7 @@ has_toc: true
 | 左腿膝关节受限角度 | `grx.virtual_user_knee_restriction_left` | 0.0 rad | 与右腿输入取较大值，作为额外共同下限 |
 | 右腿膝关节受限角度 | `grx.virtual_user_knee_restriction_right` | 0.0 rad | 与左腿输入取较大值，作为额外共同下限 |
 
-> `param_1`～`param_3` 与虚拟用户膝限在启动前生效；助力系数与自动助力在行走过程中实时生效。`rehab.gait_knee_restriction_deg` 回显 `param_2` 的系数表档位，不包含额外虚拟用户膝限。
+> `param_1`～`param_3` 与虚拟用户膝限在启动前生效；助力系数与自动助力在行走过程中实时生效。`rehab.gait_knee_restriction_deg` 回显 `param_2` 的系数表档位，不包含额外虚拟用户膝限。虚拟用户参数未发送时左右膝限默认均为 0.0；未接入虚拟用户输入源时缺失值回退为 0.2 rad（约 10°）。自动助力标志由 `switch_1` 置位后，运行及任务退出时均不会自动复位（`switch_1` 置 false 无效），需重启控制器后才能恢复手动助力。
 
 ## 接口信息
 

@@ -37,7 +37,7 @@ The task generates a marching-in-place joint trajectory online from step lift he
 | Base height (pelvis height) | `float` | None | [0.6, 1.2] | Height of the base (pelvis) above the ground while stepping, in m. When ≤ 0 or not sent, the sum of the thigh and shank lengths is used; values outside the range are clipped. Takes effect at the next start (trajectory regeneration); changes during stepping do not affect the current trajectory. |
 | Start motion flag | `bool` | false | (true, false) | true starts motion; false does not start and has no effect once started. |
 | Stop motion flag | `bool` | false | (true, false) | true stops motion; false continues stepping. |
-| Pause motion flag | `bool` | false | (true, false) | true pauses motion; the task must be re-issued to continue stepping. |
+| Pause motion flag | `bool` | false | (true, false) | true pauses motion; after pausing, leave to another task and re-enter this task (deactivation resets the flag) or restart the controller to continue stepping. |
 | Enable torque protection | `bool` | false | (true, false) | Enables torque protection; disabled by default. |
 | Torque protection limit | `float` | None | [0.0, 200.0] | Maximum allowable output torque for any joint during stepping, in Nm; effective only when torque protection is enabled. See [Failure and Exception Handling](#failure-and-exception-handling) for the trigger condition and recovery. |
 
@@ -101,7 +101,7 @@ The task holds the measured joint positions after activation. Once the start fla
 |-------|----------|
 | Entry | Moves from the current posture to the first trajectory frame over 2.5 s; the duration is defined in seconds and is the same at 50 / 100 / 200 Hz |
 | Loop | Steps alternately at the step cycle, with cadence reported as `60/cycle` steps/min; 4130 / 4112 run load detection in this stage, 4126 does not |
-| Ending | After the stop flag, enters the ending phase at a cycle boundary and stops gradually |
+| Ending | After the stop flag, the task stops cycling after the current loop window (2 step cycles). In-place stepping has no separate ending transition; the task moves to the last trajectory frame over one control cycle, enters `STAGE_FINISH`, and then holds the last-frame target |
 
 - 4112's reference velocity feedforward has no effect on P1 / T1: the FSA v2 fast PD frame has no velocity field, so the feedforward is dropped at the protocol layer; T2's v3 PD frame can carry `v_radps`, but the firmware semantics and actual effect remain to be confirmed. Use 4126 when feedforward must be sent on all models: POSITION frames carry `velocity_ff` on both v2 and v3, and the actual tracking benefit depends on actuator firmware and robot tuning. See [Training Parameter Differences by Model](/fourier-grx-M4/docs/en/hardware/task_parameters) for the per-model matrix.
 
@@ -116,7 +116,7 @@ The task holds the measured joint positions after activation. Once the start fla
 | Condition | System behavior | Recovery |
 |-----------|-----------------|----------|
 | Torque protection trips | After the measured torque of any joint exceeds the torque protection limit continuously for 0.1 s (5 cycles at 50 Hz, 10 at 100 Hz, 20 at 200 Hz; any cycle at or below the limit resets the count), the task exits immediately and switches to `TASK_IDLE`; `flag_robot_torque_protection` is set and latched | Write `clear_flag_robot_torque_protection` from the host, check the load and limit, then re-issue the task |
-| Pause | The task pauses and `flag_task_pause` is set; it does not resume by itself | Re-issue the task and set the start flag |
+| Pause | The task pauses and `flag_task_pause` is set; it does not resume by itself | Leave to another task and re-enter this task (deactivation resets the pause flag) or restart the controller, then set the start flag |
 | Base-height change has no effect | Base height is read when the trajectory is regenerated, so changes during stepping do not affect the current trajectory | Stop and start again |
 
 ## Related Tasks

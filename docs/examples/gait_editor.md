@@ -46,12 +46,12 @@ has_toc: false
 | 频率 | 1–1000 Hz，默认 200 Hz；只影响采样帧数与文件，不改变曲线或动画刷新。 |
 | 关节与单位 | 固定四个旋转关节，顺序为左髋、左膝、右髋、右膝；JSON `units` 为 `{ "rotary": "rad" }`，CSV 为 `time_s` + 4 个关节列。 |
 | 文件名 | `gait-<model>-<freq>hz.json` / `.csv`，例如 `gait-m4l-200hz.json`。 |
-| `model.id` | M4 为 `m4`，M4L 为 `m4l`。M4L 回放任务接受 `model.id` 为 `m4l` 的 JSON、拒绝 `m4`；缺少 `model` 的 JSON 与 CSV 会被接受，但记录一次型号元数据缺失警告。 |
+| `model.id` | M4 为 `m4`，M4L 为 `m4l`。M4L 回放任务接受 `model.id` 为 `m4l` 的 JSON、拒绝 `m4`；缺少 `model` 的 JSON、NPZ 与 CSV 会被接受，但记录一次型号元数据缺失警告。 |
 | 限位 | `joints[]` 写入各关节 `min` / `max`：M4 四个关节均为 ±1.57 rad；M4L 髋为 −1.57–0.698 rad、膝为 0–1.919 rad。超出限位的曲线会被校验阻止导出。 |
 | 循环 | JSON 的 `loop` 来自循环开关；CSV 不携带循环信息，按单次播放。 |
 | 型号歧义 | CSV 不含 `model`、`loop` 等元数据，M4 与 M4L 列名相同；M4L 回放任务会把 M4 CSV 按 M4L 限位回放。不要把 M4 CSV 放入 M4L 轨迹目录；需要型号或循环信息时使用 JSON。 |
 
-M4 JSON 可被通用加载器 `fourier_grx.tool.fi_trajectory.load_trajectory` 读取（允许 `model.id` 为 `m4`），但不能用于当前 M4L 回放任务。
+M4 JSON 可被通用加载器 `fourier_grx.tool.fi_trajectory.load_trajectory` 读取（允许 `model.id` 为 `m4`，并按文件中的 `joints[].min/max` 校验样本），但不能用于当前 M4L 回放任务。编辑器中的 M4 型号仅用于离线编辑、导出与通用加载器读取；当前 `fourier-grx` 只提供 M4L 机器人实现。
 
 JSON 的 `joints[].name` 为 SDK 关节名，`samples[].positions` 的键为 `joints[].key`；v1 导出的每个关节都带 `kind: "rotary"` 与 `unit: "rad"`。
 

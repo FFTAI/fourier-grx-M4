@@ -21,7 +21,7 @@ Task description:
 
 - Uses exactly the same trajectory as [Passive Forward Walking – High-Lift (4134 / 4135)](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift): swing-foot lift compensation on top of normal DSP forward walking. This page covers only the PD assist layer; trajectory generation, parameter meanings and algorithm details are on that page.
 - The assist ratio linearly interpolates joint PD gains between the buttery (most compliant) and soft (stiffer preset) levels and is latched once at startup, matching [Assisted Forward Walking (PD Mode, 4116)](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_pd).
-- Start, stop, joystick and Dynalink reporting follow 4116. This task does not read `param_9` (torque protection) and does not provide a pause interface.
+- Start, stop, joystick and Dynalink reporting follow 4116. This task does not read `switch_1` / `param_9` (torque protection) and does not provide a pause interface.
 - For the dt variant, see [Assisted Forward Walking – High-Lift (dt Mode)](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift_assist_adjust_dt).
 
 Task Parameters:
@@ -32,13 +32,13 @@ Panel parameters reuse the passive version's step length / velocity / lift targe
 |---|---|---|---|
 | `param_1` | Step length | 0.5 m | Same as normal forward walk |
 | `param_2` | Walking velocity | 0.5 m/s | Same as normal forward walk |
-| `param_3` | Final actual ground-clearance target | 10 cm | Unit: cm, accepted range 5–25 cm; ≤0 or unsent keeps the current value. The generator solves the raw target so the smoothed actual peak lands within ±5 mm of the goal |
+| `param_3` | Final actual ground-clearance target | 10 cm | Unit: cm, accepted range 5–25 cm; ≤0 or unsent keeps the current value, and out-of-range values are clipped to the boundary. The generator solves the raw target so the smoothed actual peak lands within ±5 mm of the goal |
 | `param_4` | Assist ratio | 0 | Range [0.0, 1.0]; unsent is treated as 0. 0 = buttery (most compliant), 1 = soft (stiffer preset) |
 | `param_6` | Base height | Automatic | Same as normal forward walk |
 | `param_7` | Original DSP foot-lift height | 0.10 m | Applies before compensation and differs from the final ground-clearance target on `param_3` |
 | `param_8` | Double-support ratio | 0.2 | Valid range [0.0, 0.3]: an explicit 0.0 produces a trajectory with zero double support (single support only); values above 0.3 are clipped to 0.3; negative values (including -1) restore the default 0.2; if the field has never been sent since controller startup, the default 0.2 also applies; omitting it afterwards does not reset an already-latched value; DSP generation parameter |
 
-`lift_peak_phase` and `lift_smooth_time` are algorithm-development parameters controlling the peak phase within swing and final hip / knee smoothing time; they are not exposed through the panel.
+`lift_peak_phase` (default 0.42) and `lift_smooth_time` (0.10 × T_step automatically when `None`) are algorithm-development parameters on the task model controlling the peak phase within swing and the binomial base smoothing time; they are not exposed through the panel. The Gaussian sigma for the final hip / knee trajectories comes from the generator parameter `lift_smooth_ratio` (default 0.08 × T_step), which the task model does not expose.
 
 > For 4136 the assist ratio is written into joint PD gains only at task start; changing it while walking does not alter the current stiffness and requires a stop and restart (same as 4116).
 
@@ -64,7 +64,7 @@ The state and command interfaces match 4116, with the assist ratio moved to `par
 
 The high-lift trajectory shares the same generator as the passive version: it re-solves hip / knee angles for a target ground clearance during swing, applies zero-phase smoothing (smoothing times are normalized by step time; the angular-acceleration limit is a diagnostic only by default), then enters the normal DSP start/loop/end and PD pipeline. See [Passive Forward Walking – High-Lift · Principle Explanation](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift#principle-explanation). The assist variant changes only the execution layer:
 
-**4136 (PD Mode)**: at startup the assist ratio `r∈[0,1]` interpolates between the buttery and soft PD gain sets (same tier table as 4116), and that stiffness is held for the whole walk; changing `param_4` while running is not re-read. Load detection and automatic PD ramping are explicitly disabled for this task.
+**4136 (PD Mode)**: at startup the assist ratio `r∈[0,1]` interpolates between the buttery and soft PD gain sets (same tier table as 4116), and that stiffness is held for the whole walk; changing `param_4` while running does not update the gains already written to the joints. Load detection and automatic PD ramping are explicitly disabled for this task.
 
 ### Rehabilitation and Clinical Use
 

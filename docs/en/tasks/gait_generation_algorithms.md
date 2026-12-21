@@ -28,7 +28,7 @@ This is an algorithm topic page. It has no task ID (TID) and registers no module
 |---|---|---|---|---|---|
 | VHIP | LIPM + parameterized feet + online IK | Geometric relation from leg length to support distance | No separate DSP segment | Input `step_height` shapes the foot curve directly | In-place stepping; forward configurations explicitly selected by developers |
 | FHIP | LIPM horizontally + parameterized vertical motion + online IK | Quadratic parabola | No separate DSP segment | Same as VHIP | Developer-selectable forward/in-place generator |
-| DSP | LIPM in SSP + Hermite transfer in DSP + online IK | Geometric height in SSP, continuous Hermite effective distance in DSP | Explicit `T_dsp` allocation | `step_height` plus smoothed swing-foot velocity profile | Passive forward walking and its knee-restricted variant |
+| DSP | LIPM in SSP + Hermite transfer in DSP + online IK | Geometric height in SSP, continuous Hermite effective distance in DSP | Explicit `T_dsp` allocation | `step_height` plus smoothed swing-foot velocity profile | Forward walking (passive / assisted) and its knee-restricted variants |
 | High-lift DSP | Secondary compensation after normal DSP output | Inherited from DSP | Inherited from DSP | FK evaluation followed by second IK for actual clearance | Forward walking requiring more swing-foot clearance |
 | Harmonic | Joint curves reconstructed directly from stored Fourier coefficients | No COM calculation | Implicit in the fixed curve; no online ratio adjustment | Fixed into coefficient curves | Repeatable fixed-shape gait with adjustable rhythm |
 
@@ -62,7 +62,7 @@ in-place horizontal: x = L_max·sin(πτ)
 | Item | Content |
 |---|---|
 | Input | The same step length, speed, leg lengths, base height, and foot lift inputs as VHIP; vertical motion is parameterized by `h_min` and `h_max`. Selected with `gait_generator_type="fhip"` in forward or in-place control models. |
-| Trajectory | Horizontal motion reuses the LIPM. Vertical motion is a quadratic parabola that returns to `h_min` at the endpoints and reaches `h_max` at mid-step. `h_min` is approximated from total leg length and internal step length, with a small height margin. |
+| Trajectory | Horizontal motion reuses the LIPM. Vertical motion is a quadratic parabola that returns to `h_min` at the endpoints and reaches `h_max` at mid-step. `h_max` defaults to total leg length or uses `param_6` when given; `h_min ≈ sqrt(h_max² − (S_g/2)²) + 5 mm`. |
 | Limitation | "Fixed hip" does not mean constant COM height; horizontal motion is still the LIPM, and the only difference from VHIP is how the vertical trajectory is constructed — not two horizontal dynamics models. Clinical or host-side comparisons should not assume its vertical trajectory matches the default VHIP task. |
 
 ```text
@@ -74,7 +74,7 @@ z(τ) = h_min + 4·(h_max − h_min)·τ·(1 − τ)
 
 | Item | Content |
 |---|---|
-| Input | Step length `S_g`, walking speed `v`, leg lengths, base height (`param_6`), foot lift, and double-support ratio `r_dsp` (`param_8`, default 0.2, range 0.0–0.3). `r_com` (internal `dsp_com_ratio`, default 0.8) controls mid-DSP weight-transfer speed, and `swing_blend=0.3` sets swing-foot acceleration/deceleration. |
+| Input | Step length `S_g`, walking speed `v`, leg lengths, base height (`param_6`), foot lift, and double-support ratio `r_dsp` (`param_8`, default 0.2, range 0.0–0.3). `r_com` (internal `dsp_com_ratio`; forward-walking models pass 0.8, while the generator default is 0.5) controls mid-DSP weight-transfer speed, and `swing_blend=0.3` sets swing-foot acceleration/deceleration. |
 | Trajectory | On the VHIP-class model, each step is split into single support (SSP) and double support (DSP). In SSP the swing foot completes its step while the COM follows the LIPM from `−a` to `+a`; horizontal foot motion uses a smooth trapezoidal velocity profile with zero velocity at lift-off and touchdown, and vertical motion remains half-cosine. In DSP both feet stay planted while a cubic Hermite spline transfers the COM from `+a` to `+a+d`, with position and velocity matching adjacent SSP segments. Height is computed from leg geometry, and effective distance and slope remain continuous across SSP/DSP boundaries. |
 | Limitation | `r_dsp` changes only the reference timing. It neither identifies the patient's actual double-support proportion nor guarantees whole-body balance. |
 
@@ -91,12 +91,12 @@ a = (S_g − d) / 2
 
 | Item | Content |
 |---|---|
-| Input | All normal DSP inputs; compensation target `param_3` / `H_lift` (default 0.10 m, range 0.05–0.25 m) and pre-compensation foot lift `param_7` / `step_height`; the Beta lift window is controlled by `lift_shape=4.0` and `lift_peak_phase=0.42`, with `lift_shape=0` restoring smootherstep; `lift_height_mode` defaults to `"actual"` (solve back from actual height) and may be `"peak"` (original raw-IK-target semantics); angular acceleration is diagnostic by default, with an optional hard `lift_acc_limit`. |
-| Trajectory | After normal DSP output, a second geometric pass runs: FK computes ankle position relative to the hip from the current hip/knee angles and uses the lower of the two feet as the ground reference to obtain the original trajectory's actual clearance; a raise-only target window is built; swing-side hip/knee angles are re-solved with horizontal `x` fixed and only height `z` changed; angles are clipped to mechanical travel and smoothed with zero phase shift; velocities are recomputed and actual foot-height diagnostics are calculated, and the raw IK target is solved back so the actual height reaches the target. Normal tasks leave the stance leg untouched, while the knee-restricted variant preserves a shared knee-angle floor on both legs. |
+| Input | All normal DSP inputs; compensation target `param_3` / `H_lift` (default 0.10 m, range 0.05–0.25 m) and pre-compensation foot lift `param_7` / `step_height`; the Beta lift window is controlled by `lift_shape=4.0` and `lift_peak_phase=0.42`, with `lift_shape=0` restoring smootherstep; `lift_height_mode` defaults to `"actual"` (solve back from actual height) and may be `"peak"` (original raw-IK-target semantics); angular acceleration is diagnostic by default, with an optional hard `lift_acc_limit` on the generator API (the task model does not expose this parameter). |
+| Trajectory | After normal DSP output, a second geometric pass runs: FK computes ankle position relative to the hip from the current hip/knee angles and uses the lower of the two feet as the ground reference to obtain the original trajectory's actual clearance; a raise-only target window is built; swing-side hip/knee angles are re-solved with horizontal `x` fixed and only height `z` changed; angles are clipped to mechanical travel and smoothed with zero phase shift; velocities are recomputed and actual foot-height diagnostics are calculated, and the raw IK target is solved back so the actual height reaches the target. The second IK pass modifies only the swing interval of the swing leg; the final trajectories of both legs then pass through the same zero-phase smoothing and clipping, so the stance leg is also slightly affected by smoothing around the swing neighbourhood. The knee-restricted variant preserves a shared knee-angle floor on both legs. |
 | Limitation | Targets can be unreachable near full extension or joint travel limits, so `H_lift` does not guarantee actual clearance. TID 4135 adds execution-stage velocity feedforward only and leaves generation unchanged. |
 
 ```text
-clearance = smooth_max(base_clearance, H_lift·w(s))    # w(s): Beta lift window
+clearance = smooth_max(base_clearance, H_raw·w(s))    # w(s): Beta lift window; H_raw solved back from param_3
 smoothing: binomial kernel 0.10×T_step → Gaussian sigma = 0.08×T_step
 solve-back: bisection, bringing the smoothed steady-state actual peak within ±5 mm of param_3
 ```
@@ -107,7 +107,7 @@ solve-back: bisection, bringing the smoothed steady-state actual peak within ±5
 |---|---|
 | Input | `param_1` hip-amplitude level (1–4), `param_2` knee-extension restriction level (1–4, corresponding to a knee-extension floor of 0 / 5 / 10 / 15°), and `param_3` cadence level (1–6); four hip levels × four restriction levels provide 16 coefficient sets, selected before start. |
 | Trajectory | Stored Fourier coefficients reconstruct the four joint angles directly by phase, without COM, foot, or IK computation. Each joint has independent coefficients that already contain the left/right phase relationship, and URDF direction, zero, and radian conversion are completed before runtime. The cadence level sets target stride time `T_stride`, which is quantized to whole frames; per-frame phase produces positions and differentiation produces velocity. Cubic Hermite segments join standing to cycle frame zero, and the cycle window covers a complete left/right cycle so the wraparound phase stays continuous. Joint-travel clipping precedes the common start/loop/end and PD pipeline. |
-| Limitation | Step length, speed, leg lengths, base height, foot lift, and double-support ratio do not generate the curve; Fourier coefficients are not modified online from patient performance. |
+| Limitation | Step length, speed, leg lengths, base height, foot lift, and double-support ratio do not generate the curve; Fourier coefficients are not modified online from patient performance. Knee-restricted variants only apply a lower knee-angle clip after generation without changing the coefficients. |
 
 ```text
 q(φ) = a0 + Σ[k=1..K](a_k·cos(2πkφ) + b_k·sin(2πkφ)), K = 10, φ ∈ [0,1)
@@ -135,10 +135,10 @@ The generator determines the reference trajectory only. The functions below chan
 | Function | Where it acts | Effect on reference trajectory | Effect on control output |
 |---|---|---|---|
 | Passive-task load detection | Positive mechanical-power integration during loops | No change to geometric or harmonic curves | Forward thresholds are 50 J on P1 and 30 J on T1 / T2; the in-place threshold is 70 J on all three models; exceeding them ramps PD toward hard |
-| PD assist | Kp/Kd interpolation during startup (`param_4` assist ratio) | No change to curve shape | `Kp=100+100r`, `Kd=10+10r`; changes error-correction strength and disables automatic load ramping |
-| dt assist | Trajectory clock during loops (`param_4` playback speed) | Same angular envelope; actual period is approximately `T_base/v_play` | `v_play=0.5+0.5r`; medium PD fixed; automatic mode changes subsequent playback only |
-| Knee restriction | Common input before generation (user leg lengths, left/right knee limits) and knee clipping after IK | `θ=max(θ_left,θ_right)` applies to both knees and affects geometric base height | No direct measured-joint clamp or independent mechanical stop |
-| Velocity feedforward | Execution | No change to basic curve generation | Whether the protocol frame carries the velocity field depends on FSA v2/v3; firmware semantics and actual effect remain to be confirmed |
+| PD assist | Kp/Kd interpolation during startup (assist ratio: `param_3`; high-lift / harmonic variants use `param_4`) | No change to curve shape | `Kp=100+100r`, `Kd=10+10r`; changes error-correction strength and disables automatic load ramping |
+| dt assist | Trajectory clock during loops (playback speed: `param_3`; high-lift / harmonic variants use `param_4`) | Same angular envelope; actual period is approximately `T_base/v_play` | `v_play=0.5+0.5r`; medium PD fixed; automatic mode changes subsequent playback only |
+| Knee restriction | Common input before generation (user leg lengths, left/right knee limits) and knee clipping after IK | `θ=max(θ_left,θ_right)` applies to both knees and affects the geometric generator's base height; harmonic tasks clip knee angles after generation without recomputing base height | No direct measured-joint clamp or independent mechanical stop |
+| Velocity feedforward | Execution | No change to basic curve generation | PD + velocity feedforward: P1/T1 FSA v2 fast PD frames have no velocity field, so the feedforward is dropped at the protocol layer; T2 v3 PD frames can carry `v_radps`. POSITION + velocity feedforward: v2 / v3 position frames both carry `velocity_ff`. Firmware semantics and actual effect remain to be confirmed |
 
 Training-scheme selection is constrained jointly by engineering parameters and training goals, and is confirmed by a physician/therapist based on the patient's range of motion, weight-bearing capacity, fatigue, and pain response; workflow, supervision, and stop criteria are in the [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide). The table is a starting point, not a fixed prescription.
 

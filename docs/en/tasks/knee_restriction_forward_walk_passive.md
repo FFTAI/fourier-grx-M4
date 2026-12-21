@@ -36,9 +36,9 @@ Applicable models: M4L. Planner counterpart **4501** generates and reports refer
 | Double-support ratio | `float` | 0.2 | [0.0, 0.3] | Proportion of the double-support phase within one step period; this task uses the DSP gait generator, so the parameter is effective. |
 | Start motion flag | `bool` | false | (true, false) | true starts motion; false does not start and has no effect while walking. |
 | Stop motion flag | `bool` | false | (true, false) | true stops motion; false continues walking. The robot stops gradually. |
-| Pause motion flag | `bool` | false | (true, false) | true pauses motion; the task must be re-issued to resume walking. |
+| Pause motion flag | `bool` | false | (true, false) | true pauses motion; after pausing, switch out to another task and re-enter this task (deactivation resets the flag) or restart the controller before continuing. |
 | Enable torque protection | `bool` | false | (true, false) | Enables torque protection; disabled by default. |
-| Torque protection limit | `float` | None | [0.0, 200.0] Nm | Maximum allowable output torque for any joint during walking; effective only when torque protection is enabled. |
+| Torque protection limit | `float` | 0.0 (panel default; None without a panel) | [0.0, 200.0] Nm | Maximum allowable output torque for any joint during walking; effective only when torque protection is enabled. |
 
 > Recommendation: a step length of 0.5–1.0× the walking speed tends to produce good walking. For example, at 0.5 m/s, use a step length of 0.25–0.5 m.
 
@@ -51,6 +51,8 @@ Applicable models: M4L. Planner counterpart **4501** generates and reports refer
 | Knee restriction angle | Unsent inputs default to 0.0; when no virtual-user source is connected, missing values fall back to 0.2 rad (about 10°). | Determined at trajectory generation; `θ` is not recomputed during walking. |
 
 The double-support ratio is latched after controller startup: if the field has never been received, 0.2 applies, and omitting it afterwards does not reset a latched value.
+
+> Torque protection: send `param_9` explicitly before enabling `switch_1`. If the panel has never sent it, `param_9` is 0.0 and any joint torque above 0 triggers protection after 0.1 s; without a virtual panel, `param_9` is None and protection is inactive.
 
 ## Interface Info
 
@@ -115,7 +117,7 @@ The task holds the measured joint positions after activation. Once the start fla
 | Condition | System behavior | Recovery |
 |---|---|---|
 | Torque protection trips (`switch_1` enabled, any joint's measured torque exceeds `param_9`) | After the limit is exceeded continuously for 0.1 s, the task exits immediately and switches to `TASK_IDLE`; `flag_robot_torque_protection` is set and latched, and is not cleared when the task exits. | Write `clear_flag_robot_torque_protection` from the host (see [robot/server state information](/fourier-grx-M4/docs/en/reference/user#robotserver-interface-protocol-state-information)), check the load and limit, then re-issue the task. |
-| Pause flag set | The task pauses and `flag_task_pause` is set; it does not resume by itself. | Re-issue the task and set the start flag. |
+| Pause flag set | The task pauses and `flag_task_pause` is set; it does not resume by itself. | Switch out to another task and re-enter this task (deactivation resets the pause flag) or restart the controller, then set the start flag. |
 | Step lift height / double-support ratio out of range | Clipped to the boundary or restored to the default as described in the boundary table. | Correct the parameters and start again. |
 
 The 0.1 s window is 5 cycles at 50 Hz, 10 at 100 Hz, and 20 at 200 Hz; one cycle at or below the limit resets the count.

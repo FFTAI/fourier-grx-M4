@@ -16,6 +16,8 @@ The Fourier-GRX User API is designed for high-level application development and 
 
 You can run these examples on the robot controller or on any computer connected to the same LAN as the robot.
 
+These examples target M4L robots: the current `fourier-grx` provides M4L configurations and implementation only. The legacy M4 `fourier-m4` is no longer maintained; see [Fourier-M4 Firmware](/fourier-grx-M4/docs/en/release/fourier-m4).
+
 ## How to Run
 
 1. Configure the run mode of `fourier-grx` on the robot controller:
@@ -38,7 +40,7 @@ You can run these examples on the robot controller or on any computer connected 
      type: "socket"
    ```
 
-   The Real-backend M4L `release`, `debug`, and `sdk` config files already include these fields; no manual `communication` section is needed. The `sdk` configs also enable `peripheral.use_virtual_panel` and `peripheral.use_virtual_user` by default, so the virtual-panel example can run directly.
+   The Real-backend M4L (P1 / T1 / T2) `release`, `debug`, and `sdk` config files already include these fields; no manual `communication` section is needed. The `sdk` configs also enable `peripheral.use_virtual_panel` and `peripheral.use_virtual_user` by default, so the virtual-panel example can run directly.
    Run `fourier-grx list` to see which config file is currently in effect.
 
 2. Start the Fourier-GRX main program on the robot controller:
@@ -60,8 +62,8 @@ You can run these examples on the robot controller or on any computer connected 
     python demo_{example_name}.py
     ```
 
-   A successful run first prints `等待连接到机器人...`, then `已连接到机器人 <robot IP>:5566` followed by the message that was sent; the control examples (servo on/off, etc.) then exit on their own.
-   If it stays at "等待连接到机器人..." for a long time, check that the robot has been started, that `communication.enable` is `true`, and that both machines are on the same LAN.
+   A successful run first prints `等待连接到机器人...`, then `已连接到机器人 <robot IP>:<port>` (default `5566`); task-command examples print the message they sent and exit after about 1 s, `demo_virtual_panel.py` walks for about 5 s and then stops, while `demo_get_state.py` and `demo_heartbeat.py` keep running until `Ctrl+C`.
+   If it stays at "等待连接到机器人..." for a long time, check that the robot has been started, that `communication.enable` and `dynalink.enable` are `true`, and that both machines are on the same LAN.
 
 ### Best Practices
 
@@ -91,8 +93,8 @@ You can run these examples on the robot controller or on any computer connected 
 | Example Name   | Description                              | Code Path                   |
 |----------------|------------------------------------------|-----------------------------|
 | Joint Test     | Sends TID 902; M4L does not register this task — use 4100 / 4200 instead (see the notes in the script) | `demo/user/demo_test_joint.py`   |
-| Walk Control   | Sends TID 965 to enter the walk task; actual walking still needs joystick or virtual-panel input | `demo/user/demo_walk.py`         |
-| Virtual Panel  | Set step length/velocity via the virtual panel and start/stop walking (grx topic) | `demo/user/demo_virtual_panel.py` |
+| Walk Control   | Sends TID 965 to enter the walk task; starting to walk still needs a start command from the joystick, virtual joystick, or virtual panel | `demo/user/demo_walk.py`         |
+| Virtual Panel  | Set step length/velocity via the virtual panel and start/stop walking (grx topic; requires `peripheral.use_virtual_panel`) | `demo/user/demo_virtual_panel.py` |
 
 ### UDP Raw Socket Examples (No SDK Required)
 
@@ -104,7 +106,7 @@ The following examples use only the Python standard library (`socket` + `struct`
 | Servo Off    | Disable robot actuators over UDP              | `demo/udp/demo_servo_off.py` |
 | Servo Reboot | Reboot robot actuators over UDP               | `demo/udp/demo_servo_reboot.py` |
 | Clear Fault  | Clear robot fault/alarm state over UDP        | `demo/udp/demo_clear_fault.py` |
-| Walk Control | Control robot walking over UDP                | `demo/udp/demo_walk.py`      |
+| Walk Control | Start the passive forward-walk task (4129; 4111 before v4.4.69), walk via the virtual panel, and stop after 5 s | `demo/udp/demo_walk.py`      |
 | Get State    | Receive and print robot state (task / comm)   | `demo/udp/demo_get_state.py` |
 | Clear Protection | Clear over-load / torque protection flags (robot topic) | `demo/udp/demo_clear_protection.py` |
 | Virtual Panel | Set step length/velocity via the virtual panel and start/stop walking (grx topic) | `demo/udp/demo_virtual_panel.py` |

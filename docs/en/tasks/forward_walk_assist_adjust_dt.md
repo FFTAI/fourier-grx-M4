@@ -86,6 +86,7 @@ This task has no independent module commands and does not support per-joint cont
 - PD uses the medium tier throughout, with load detection and automatic stiffness ramping disabled. Current values are P1 kp `[350×4]` / kd `[25×4]` and T1/T2 kp `[500×4]` / kd `[30×4]`; see [Training Parameter Differences by Model](/fourier-grx-M4/docs/en/hardware/task_parameters).
 - Setting the stop flag to true stops the robot gradually; it is not an immediate stop. For an immediate exit from walking, use the emergency stop or [servo off](/fourier-grx-M4/docs/en/tasks/servo_off) (TID 36).
 - The keyboard default walking speed is 0.5 m/s; panel and host settings take precedence.
+- This task does not read the pause flag (`grx.virtual_panel_command_pause`) or the torque-protection limit (`grx.virtual_panel_command_param_9`), and it does not run task-level torque protection; `grx.virtual_panel_command_switch_1` only enables automatic assist and is not a torque-protection switch.
 
 ### Assist Ratio and Playback Speed
 
@@ -94,6 +95,7 @@ The assist ratio `r` changes only the time advance of the reference trajectory.
 - When the panel has not sent the value, the default is 0.0; only when neither panel nor joystick supplies an input and the algorithm receives `None` does it fall back to 1.0.
 - `play_speed = 0.5 + 0.5r`, in the range [0.5, 1.0].
 - Trajectory time advance per control cycle is `Δt_motion = control_period × play_speed`; the actual gait period is approximately `T_actual = T_base / play_speed`.
+- During the start transition, `play_speed` is fixed at 0.5; `0.5 + 0.5r` applies once the loop segment begins.
 
 | Assist Ratio | play_speed | Effect |
 |---|---|---|
@@ -120,7 +122,7 @@ When automatic assist is enabled, the algorithm updates `r` every control cycle 
 ### Rehabilitation Guidance
 
 - This mode supports rhythm-matching practice; more assist here means faster playback, not greater assistive torque. Reduce the ratio when the patient needs more response time and increase it gradually as tolerated.
-- Measured torque includes both patient and device contributions and cannot distinguish voluntary effort, spasticity, contact, or device load. Start automatic mode at low speed and for short periods with continuous observation; leave automatic mode on unexpected acceleration or rhythm fluctuations.
+- Measured torque includes both patient and device contributions and cannot distinguish voluntary effort, spasticity, contact, or device load. Start automatic mode at low speed and for short periods with continuous observation; stop the task on unexpected acceleration or rhythm fluctuations (once enabled, setting `switch_1` to false or leaving the task does not reset automatic assist in the current implementation).
 - Set step length, walking speed, and step lift height for the patient's range and tolerance. Automatic adjustment is neither balance control nor a safety function; assess actual gait, compensation, and fatigue as well. See the [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide) for the training workflow and stop criteria.
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
@@ -129,7 +131,7 @@ When automatic assist is enabled, the algorithm updates `r` every control cycle 
 
 | Situation | System behavior | Recovery |
 |---|---|---|
-| Abnormal automatic-assist rhythm (persistent acceleration, asymmetry, or oscillation) | The algorithm only applies torque gating and clamping; it provides no automatic exit for abnormal rhythm | Set `switch_1` to false and use `param_3` manually; stop the task if needed |
+| Abnormal automatic-assist rhythm (persistent acceleration, asymmetry, or oscillation) | The algorithm only applies torque gating and clamping; it provides no automatic exit for abnormal rhythm. Once automatic assist is set by `switch_1`, it is not reset while running or on task exit (setting `switch_1` to false has no effect) | Stop the task immediately and use emergency stop or servo off; in the current implementation, restart the controller and enter the task again with `switch_1` false to use `param_3` manually |
 | Base height, step lift height, or double-support ratio out of range or not sent | Base height ≤ 0 or unset uses the thigh + shank sum; step lift ≤ 0 or unset uses 0.1; other out-of-range values are clipped; a negative double-support ratio (including -1) restores 0.2 | Correct the value; it takes effect at the next start |
 | Host heartbeat or actuator communication loss, or emergency stop | The machine protection path takes over, independent of this task's stop flag | See [High-Damping Protection](/fourier-grx-M4/docs/en/tasks/emergency_stop_high_damping) and [Heartbeat and Disconnect Protection](/fourier-grx-M4/docs/en/reference/communication#heartbeat-and-disconnect-protection) |
 

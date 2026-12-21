@@ -33,10 +33,13 @@ has_toc: true
 
 状态接口：
 
-| 接口参数   | 接口映射关系                  | 说明               |
-|--------|-------------------------|------------------|
-| 任务启动标志 | `task.flag_task_start`  | 失能过程中为 SET       |
-| 任务结束标志 | `task.flag_task_finish` | 所有执行器失能完成后置为 SET |
+该任务为 `TaskRobotReal` 通用执行器任务，不写入 `task.flag_task_start` / `task.flag_task_finish`；激活时仅把 `task.flag_task_finish` 清为 CLEAR。状态机在数个控制周期内自动切回 `TASK_IDLE`，可通过 `task.robot_task_state` 回到 1（`TASK_IDLE`）确认流程结束。
+
+| 接口参数 | 接口映射关系 | 说明 |
+|---|---|---|
+| 任务状态 | `task.robot_task_state` | 执行期间为 36（`TASK_SERVO_OFF`），完成后自动回到 `TASK_IDLE`（1） |
+| 执行器使能状态 | `robot.flag_actuator_enables` | 目标执行器收到 `SERVO_OFF` 后使能锁存清除 |
+| 机器人伺服使能标志 | `robot.flag_robot_servo_on` | 仅全部执行器使能锁存均为 SET 时为 SET；失能后为 CLEAR |
 
 指令接口：
 

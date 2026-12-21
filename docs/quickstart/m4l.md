@@ -55,7 +55,7 @@ ssh cat@192.168.137.220
 
 已安装的设备仅升级版本时，使用[固件更新](/fourier-grx-M4/docs/quickstart/firmware_update)。
 
-确认 USB 手柄已连接到主控电脑，然后在主控电脑上启动控制程序：
+确认 USB 手柄（或键盘）已连接到主控电脑，然后在主控电脑上启动控制程序：
 
 ```bash
 fourier-grx start
@@ -65,11 +65,11 @@ fourier-grx start
 
 ## 手柄操作
 
-以下按键按 XBOX 布局手柄说明；其他手柄的按键名称可能不同，操作前在 `fourier-grx start` 终端确认当前任务。
+随包 M4L debug 配置默认启用键盘（`use_keyboard: true`）、关闭手柄（`use_joystick: false`）；如需使用手柄，请在生效配置中设置 `use_joystick: true` 并关闭 `use_keyboard`，详见[运行模式](/fourier-grx-M4/docs/reference/run_type)。按键标签取决于 `peripheral.joystick_type`：随包配置默认为 `LUBANCAT`；XBOX 布局下 `square` 对应 A、`triangle` 对应 X、`logo` 对应 Logo。其他手柄的按键名称可能不同，操作前在 `fourier-grx start` 终端确认当前任务。
 
 ### 正常操作
 
-1. 按 `Y` 键进入**行走状态**。
+1. 启用 `use_joystick: true` 后，按行走快捷键（`triangle`；XBOX 布局为 `X`）进入**行走状态**。
 2. 腿部关节解锁，机器人进入可行走状态。
 
 ### 异常与急停
@@ -114,7 +114,7 @@ fourier-grx web --host 192.168.137.220
 > ⚠️ **注意**
 >
 > - 面板改动不会自动下发，需点击卡片上的「下发」按钮。
-> - 摇杆与面板的值在机器人侧锁存：最后一次下发的值持续生效，直到被新值覆盖或切换任务。「复位」只将指针归零，不会让机器人停止。
+> - 摇杆与面板的值在机器人侧锁存：最后一次下发的值持续生效，直到被新值覆盖；切换任务不会重置锁存值。「复位」只将指针归零，不会让机器人停止。
 
 参数与端口说明见[命令行工具 · `fourier-grx web`](/fourier-grx-M4/docs/reference/command_line_tool#fourier-grx-web-详细说明)。
 

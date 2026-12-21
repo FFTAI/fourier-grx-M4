@@ -12,13 +12,13 @@ nav_exclude: true
 * TOC
 {:toc}
 
-This page lists the M4L task commands (TIDs), task modules (MIDs), and task-switching methods for host-application developers, integrators, and test engineers.
+This page lists the M4L task commands (TIDs), internal component structure, and task-switching methods for host-application developers, integrators, and test engineers.
 
-> ⚠️ **Note**: Tasks not listed in this chapter can still appear in the gamepad task menu; they are under development, partially deprecated, or awaiting removal. When operating the robot with a gamepad, select only the tasks documented in [Task Description](/fourier-grx-M4/docs/en/tasks).
+> ⚠️ **Note**: Gamepad task selection iterates the task table registered for the current model, so tasks not expanded in this chapter can still be selected; they may be under development, partially deprecated, or internal/debug-only. When operating the robot with a gamepad, select only the tasks documented in [Task Description](/fourier-grx-M4/docs/en/tasks).
 
 ## Task Commands
 
-Task commands are defined by enum classes: `fourier_grx.task.menu.TaskMenuM4L` for M4L robots, and `fourier_grx.task.menu.TaskMenuRobotReal` for the common power-off, power-on, and clear-fault commands. Host applications normally read the values through the User API alias:
+Task commands are defined by enum classes: M4L model tasks use `fourier_grx.task.menu.TaskMenuM4L`, and generic actuator commands use `fourier_grx.task.menu.TaskMenuRobotReal` (registered under `RobotName.Base` and available on M4L models through base-class initialization). The User SDK also provides `fourier_grx.sdk.user.TaskCommand` (an alias of `GRXTaskCommand`), which only maps a few common constants (such as `TASK_SERVO_ON`, `TASK_SERVO_OFF`, `TASK_SERVO_REBOOT`, `TASK_CLEAR_FAULT`, `TASK_READY_STATE`, `TASK_WALK`) and does not contain every M4L TID; use `TaskMenuM4L` or the numeric values in the tables below for M4L tasks. Example:
 
 ```python
 import fourier_grx.sdk.user as fourier_grx
@@ -26,34 +26,34 @@ import fourier_grx.sdk.user as fourier_grx
 fourier_grx.TaskCommand.TASK_SERVO_ON
 ```
 
-`fourier_grx.sdk.user.TaskCommand` is an alias of those enums; task constants are referenced as `fourier_grx.TaskCommand.TASK_*`. The TID may vary by robot model or `fourier-grx` version; **use the task information reported by the robot as authoritative**.
+The concrete `TASK_*` values may change between versions; **use the task state reported by the robot and the corresponding version documentation as authoritative**.
 
 ### Basic and Standing Control
 
 | Task Command | Task Value (TID) | Applicable Models | Task Description |
 |---|---|---|---|
-| [TASK_CLEAR_FAULT](/fourier-grx-M4/docs/en/tasks/clear_fault) | 34 | All | Clear alarms on all robot joints |
-| [TASK_SERVO_ON](/fourier-grx-M4/docs/en/tasks/servo_on) | 35 | All | Enable all robot joints |
-| [TASK_SERVO_OFF](/fourier-grx-M4/docs/en/tasks/servo_off) | 36 | All | Disable all robot joints |
-| [TASK_SERVO_REBOOT](/fourier-grx-M4/docs/en/tasks/servo_reboot) | 41 | All | Reboot all robot joints and reload configuration |
-| [TASK_STAND_CONTROL](/fourier-grx-M4/docs/en/tasks/stand_motion_control) | 4020 | M4L | Move all joints slowly to the standing posture |
+| [TASK_CLEAR_FAULT](/fourier-grx-M4/docs/en/tasks/clear_fault) | 34 | All | Clear actuator error states on all actuators |
+| [TASK_SERVO_ON](/fourier-grx-M4/docs/en/tasks/servo_on) | 35 | All | Enable all actuators |
+| [TASK_SERVO_OFF](/fourier-grx-M4/docs/en/tasks/servo_off) | 36 | All | Disable all actuators |
+| [TASK_SERVO_REBOOT](/fourier-grx-M4/docs/en/tasks/servo_reboot) | 41 | All | Reboot all actuators and reload configuration |
+| [TASK_STAND_CONTROL](/fourier-grx-M4/docs/en/tasks/stand_motion_control) | 4020 | M4L | Move the four rotary joints slowly to the standing posture |
 
-`All` indicates all Fourier Intelligence production models.
+`All` indicates generic `TaskMenuRobotReal` commands registered under `RobotName.Base` and available on all M4L models; `M4L` means registered on M4LP1 / M4LT1 / M4LT2 (some tasks are also registered on the `M4LZenoh` simulation backend); `M4LT2` is registered only on that model. The generic tasks 34 / 35 / 36 / 41 only clear `flag_task_finish` on activation and do not write `task.flag_task_start` / `flag_task_finish`; they return to `TASK_IDLE` within a few control cycles.
 
-The generic set-home task (TID 999) is not implemented in `TaskMenuM4L`; M4L uses the dedicated calibration tasks 4103, 4120, and 4210. See [Set Home (All Joints)](/fourier-grx-M4/docs/en/tasks/set_home).
+The generic set-home task (TID 999) is not implemented in `TaskMenuM4L`; the generic `TaskMenuRobotReal` `TASK_SET_HOME` (32) also has no corresponding control-mode mapping for the FSA actuators used by M4L. M4L uses the dedicated calibration tasks 4103, 4120, and 4210. See [Set Home (All Joints)](/fourier-grx-M4/docs/en/tasks/set_home).
 
 ### Rotary-Joint Calibration
 
 | Task Command | Task Value (TID) | Applicable Models | Task Description |
 |---|---|---|---|
 | [TASK_ROTARY_JOINT_SET_HOME](/fourier-grx-M4/docs/en/tasks/set_home_rotary_joint) | 4103 | M4L | Set the current rotary-joint position as the actuator-level zero (includes an actuator reboot) |
-| TASK_ROTARY_JOINT_BORDER_AND_RETURN | 4104 | M4L | Rotary-joint boundary detection: drive to the mechanical limit, then return automatically |
-| TASK_ROTARY_JOINT_SET_HOME_POSITION | 4105 | M4L | Sample the mean and set the current position as the rotary-joint zero (software application layer, no reboot) |
+| TASK_ROTARY_JOINT_BORDER_AND_RETURN | 4104 | M4L | Rotary-joint boundary detection: drive to the mechanical limit and return to a safe position (runnable standalone and also step 1 of 4120) |
+| TASK_ROTARY_JOINT_SET_HOME_POSITION | 4105 | M4L (internal component only) | Sample for about 1 s, average, and write the current position as the application-layer zero; not registered as a standalone task and only used as the internal SetHome step of 4120 / 4121–4123, so sending 4105 directly is rejected |
 | TASK_ROTARY_JOINT_MOVE_BACK | 4106 | M4L | Return rotary joints to a safe position (enum definition only; no task implementation in the current firmware) |
 | [TASK_ROTARY_JOINT_AUTO_CALIBRATE](/fourier-grx-M4/docs/en/tasks/rotary_joint_auto_calibrate) | 4120 | M4L | Automatic rotary-joint calibration (boundary detection → power off → set zero) |
-| [TASK_ROTARY_JOINT_MANUAL_CALIBRATE](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) | 4121 | M4L | Manual rotary-joint calibration (power off → manual positioning → set zero) |
-| [TASK_ROTARY_JOINT_MANUAL_CALIBRATE_LEFT_LEG](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) | 4122 | M4L | Manual calibration of the left-leg rotary joints only; the right leg remains in support |
-| [TASK_ROTARY_JOINT_MANUAL_CALIBRATE_RIGHT_LEG](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) | 4123 | M4L | Manual calibration of the right-leg rotary joints only; the left leg remains in support |
+| [TASK_ROTARY_JOINT_MANUAL_CALIBRATE](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) | 4121 | M4L | Manual calibration of the four rotary joints (all 8 actuators powered off → manual positioning → set rotary zero) |
+| [TASK_ROTARY_JOINT_MANUAL_CALIBRATE_LEFT_LEG](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) | 4122 | M4L | Sends `SERVO_OFF` only to the left-leg rotary actuators and calibrates the left-leg rotary joints; activation still sends `SERVO_ON` to all actuators, so the right leg may exert torque |
+| [TASK_ROTARY_JOINT_MANUAL_CALIBRATE_RIGHT_LEG](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) | 4123 | M4L | Sends `SERVO_OFF` only to the right-leg rotary actuators and calibrates the right-leg rotary joints; activation still sends `SERVO_ON` to all actuators, so the left leg may exert torque |
 
 ### Prismatic Joint (Leg Length)
 
@@ -72,6 +72,22 @@ The generic set-home task (TID 999) is not implemented in `TaskMenuM4L`; M4L use
 | [TASK_ROTARY_JOINT_FORWARD_WALK_HARMONIC](/fourier-grx-M4/docs/en/tasks/rotary_joint_forward_walk_harmonic) | 4131 | M4L | Passive forward walking with harmonic fitting (replays stored gait curves; amplitude / knee-restriction / cadence levels) |
 | [TASK_ROTARY_JOINT_FORWARD_WALK_HIGH_LIFT](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift) | 4134 | M4L | Passive forward walking with high lift (`param_3` sets the target lift peak in cm) |
 | [TASK_ROTARY_JOINT_FORWARD_WALK_HIGH_LIFT_PD_FF](/fourier-grx-M4/docs/en/tasks/forward_walk_high_lift) | 4135 | M4L | Passive forward walking with high lift + velocity feedforward |
+
+### Sinusoidal Trajectory and Feedforward Variants
+
+Feedforward variants reuse the trajectory and panel parameters of their parent task. POSITION variants run the actuator position loop and carry `velocity_ff`; PD variants add velocity feedforward in the application layer (the P1 / T1 v2 PD frame has no velocity field, so the feedforward is dropped at the protocol layer; T2's v3 PD frame can carry it). See [Version Compatibility](#version-compatibility) and [Training Parameter Differences by Model](/fourier-grx-M4/docs/en/hardware/task_parameters).
+
+| Task Command | Task Value (TID) | Applicable Models | Task Description |
+|---|---|---|---|
+| TASK_ROTARY_JOINT_SIN_WAVE | 4128 | M4L | Rotary-joint sine-wave test (sinusoidal trajectory; PD) |
+| TASK_ROTARY_JOINT_SIN_WAVE_PD_FF | 4110 | M4L | Sinusoidal trajectory · PD + velocity feedforward |
+| TASK_ROTARY_JOINT_SIN_WAVE_POSITION_FF | 4124 | M4L | Sinusoidal trajectory · POSITION + velocity feedforward |
+| TASK_ROTARY_JOINT_FORWARD_WALK_PD_FF | 4111 | M4L | Passive forward walking · PD + velocity feedforward (trajectory/parameters same as 4129) |
+| TASK_ROTARY_JOINT_FORWARD_WALK_POSITION_FF | 4125 | M4L | Passive forward walking · POSITION + velocity feedforward (trajectory/parameters same as 4129) |
+| TASK_ROTARY_JOINT_MARK_TIME_PD_FF | 4112 | M4L | Passive marching in place · PD + velocity feedforward (trajectory/parameters same as 4130) |
+| TASK_ROTARY_JOINT_MARK_TIME_POSITION_FF | 4126 | M4L | Passive marching in place · POSITION + velocity feedforward (trajectory/parameters same as 4130) |
+| TASK_ROTARY_JOINT_FORWARD_WALK_HARMONIC_PD_FF | 4113 | M4L | Passive forward walking with harmonic fitting · PD + velocity feedforward (trajectory/parameters same as 4131) |
+| TASK_ROTARY_JOINT_FORWARD_WALK_HARMONIC_POSITION_FF | 4127 | M4L | Passive forward walking with harmonic fitting · POSITION + velocity feedforward (trajectory/parameters same as 4131) |
 
 ### Assisted Gait
 
@@ -145,7 +161,7 @@ The complete TID and executing-task mapping for the base Planner families 4401�
 
 ### Version Compatibility
 
-From `fourier-grx` v4.4.69, rotary-joint tasks are grouped by control mode; 4110–4113 changed from the basic motion tasks to PD + velocity-feedforward variants. Assist tasks (4114–4119) and calibration tasks (4120–4123) keep their TIDs. Before upgrading an existing host, check the [changelog](/fourier-grx-M4/docs/en/changelog) for the TID mapping.
+From `fourier-grx` v4.4.69, rotary-joint tasks are grouped by control mode; 4110–4113 changed from the basic motion tasks to PD + velocity-feedforward variants. Implemented assist tasks 4116–4119 (4114 / 4115 are placeholder enums) and calibration tasks (4120–4123) keep their TIDs. Before upgrading an existing host, check the [changelog](/fourier-grx-M4/docs/en/changelog) for the TID mapping.
 
 | Task | v4.4.68 and earlier | v4.4.69 onwards |
 |---|---|---|
@@ -170,24 +186,27 @@ The feedforward family grows from four tasks to eight. POSITION variants run the
 
 ### Implemented but Not Expanded, and Placeholder Enums
 
-`TaskMenuM4L` also contains implemented tasks that are not expanded in this chapter, mainly for internal calibration steps and joint-level debugging. Several other enum entries have no implementation in the current firmware and are kept as placeholders.
+In addition to the tasks listed in this chapter, the registry contains the following implemented but unexpanded tasks and placeholder-only enum entries:
 
 | Category | TIDs | Notes |
 |---|---|---|
-| Implemented, not expanded | 4100 / 4200 | Joint PD test |
-| Implemented, not expanded | 4203 / 4204 / 4205 | Prismatic-joint set-home and end-limit moves; 4204 is an internal step of the 4210 auto calibration |
-| Placeholder only | 4000, 4010, 4011, 4101, 4102, 4114, 4115, 4201, 4202 | No implementation in the current firmware; may appear in the gamepad menu — do not use in production workflows |
+| Implemented, not expanded | 4100 / 4200 | Rotary / prismatic joint PD test |
+| Implemented, not expanded | 4203 / 4204 / 4205 | Prismatic-joint set-home and end-limit moves; 4204 and 4203 also serve as the internal MoveMax and SetHome steps of the 4210 auto calibration |
+| Implemented, internal component only | 4105 | `TaskM4LRotaryJointSetHomePosition` is not registered as a standalone task and only runs as the internal SetHome component of 4120 / 4121–4123; sending 4105 directly is rejected by `set_task_command` |
+| Implemented, not expanded (aliases) | 960 / 965 | `TaskMenuGRX` application aliases: 960 reuses the 4020 stand task and 965 reuses the 4129 passive forward-walk task (registered on all M4L models) |
+| Placeholder only | 4000, 4010, 4011, 4101, 4102, 4106, 4114, 4115, 4201, 4202 | Enum entries in `TaskMenuM4L` with no task implementation; sending them does not switch tasks — do not use in production workflows |
+
+`RobotName.Base` also registers the unexpanded `TaskMenuRobotReal` tasks 31 (`TASK_FIND_HOME`), 32 (`TASK_SET_HOME`), 33 (`TASK_CLEAR_ALARM`), 37 (`TASK_PAUSE_MOTION`), 42 (`TASK_SERVO_ZERO`), 44 (`TASK_FIX_POSITION`), and 45 (`TASK_WAIT`); `TASK_SET_HOME` / `TASK_FIND_HOME` have no corresponding entries in the FSA actuator control-mode mapping and cannot be used as M4L calibration entry points. `TaskMenuGRX.TASK_SET_HOME` (999) and other `TaskMenuGRX` tasks not registered on M4L are likewise unavailable.
 
 ## Robot Modules
 
-Modules are sub-task units within a task. Because sub-tasks can be mutually exclusive or combinable, the control program manages them as modules rather than plain sub-tasks.
+Sub-task units within a task are called `task_component` (components/modules) in code. In the current M4L implementation only the composite calibration tasks declare components:
 
-| Relationship | Behavior |
-|---|---|
-| Mutually exclusive modules | Activating one module automatically suspends the other mutually exclusive modules |
-| Combinable modules | Modules can be activated and switched independently without affecting each other |
-| Runtime management | The control program handles module activation, suspension, and switching; the host sends the Module Value (MID) and confirms the update |
-| MID stability | MIDs are model-specific and may change between versions. If a module does not execute as expected, update the firmware and use the module information on the corresponding task page as authoritative |
+- 4210: internally runs 4204 (MoveMax), 36 (ServoOff), and 4203 (SetHome) in order;
+- 4120: internally runs 4104 (BorderAndReturn), 36 (ServoOff), and 4105 (SetHomePosition) in order;
+- 4121–4123: internally run 36 (ServoOff) and 4105 (SetHomePosition); 4121's ServoOff covers all 8 actuators, while 4122 / 4123 cover only the target leg's rotary actuators.
+
+Components advance in order through the parent task's own state machine and need no host selection or confirmation; switching tasks clears the current component table. The control program also registers these components into the FSM component table (sharing the same component objects as the parent's `task_component` list), so gamepad `R1` / `R2` and `task.robot_component_command` update the FSM's `component_execute` and call `_handle_task_model_stage_update` to reset the selected component's `task_model.stage` to `STAGE_INIT`. Current M4L task logic does not consume `component_execute`, and `flag_component_start` / `flag_component_in_process` / `flag_component_finish` and `robot_component_state` are not written. Do not send component commands while a composite calibration task (4210 / 4120 / 4121–4123) is running: it can reset the current internal step (such as 4204 / 4105) to `INIT`, restarting that step or clearing its samples. Send task TIDs directly and check task states and flags as described on each task page.
 
 ## Task Switching
 
@@ -200,16 +219,18 @@ The switching method depends on how the robot is controlled:
 | Module Selection   | `R1` button      |                    | Send `Module Value (MID)` via `task.robot_component_command`     |                                                                                       |
 | Module Confirmation| `R2` double-click |                   | Send `1` via `task.flag_component_command_update` to confirm update | Send `Module Value (MID)` via `control_system.robot_control_set_task_component(MID)` |
 
+> Module selection/confirmation (gamepad `R1` / `R2` or the interfaces above) updates `component_execute` inside the FSM and resets the selected component's `task_model.stage` to `STAGE_INIT`; current M4L composite tasks advance automatically through their parent state machine and do not read that external component selection. Do not send module commands while a composite calibration task (4210 / 4120 / 4121–4123) is running. See [Robot Modules](#robot-modules). Keyboard task confirmation (`enter`) is a single press; gamepad `L2` / `R2` require a double-click within 0.3 s.
+
 ### Verification
 
-After switching, read `robot_task_state` (current TID) and `robot_component_state` (current MID) from the User API, and use `robot_task_state_data` / `robot_component_state_data` for task- or module-specific state. See [User API](/fourier-grx-M4/docs/en/reference/user#task-state-information) for field definitions.
+After switching, read `robot_task_state` (current TID, updated from `task_execute` every communication cycle) from the User API; `flag_task_running` is SET while a normal task runs and CLEAR after returning to `TASK_IDLE`. `flag_task_start` / `flag_task_finish` are written by individual tasks (for example 4020, 4120, 4129, 4210; the generic actuator tasks 34 / 35 / 36 / 41 do not write them), with task-specific semantics described on each task page. `robot_task_state_data` is currently written only by the trajectory-playback tasks (4700–4704, playlist and error fields) and is empty for other tasks; `robot_component_state` / `robot_component_state_data` are not written by the control loop and cannot confirm module state. See [User API](/fourier-grx-M4/docs/en/reference/user#task-state-information) for field definitions.
 
 ### Troubleshooting
 
 | Symptom | Action |
 |---|---|
 | Task does not switch | Confirm the TID is registered for the current model, and check the firmware version against the TID semantics; see [Version Compatibility](#version-compatibility) for the v4.4.69 changes. See [Task Lifecycle and Switching](/fourier-grx-M4/docs/en/reference/task_lifecycle) for registration and switch flow. |
-| Module does not run | Check the MID against the current model and firmware; use the module information on the corresponding task page; update the firmware if needed. |
+| Module does not run | External module commands do not drive the M4L task flow, but they reset the selected component's `task_model.stage` to `STAGE_INIT` (for example, sending a component command during 4210 / 4120 / 4121–4123 resets internal steps such as 4204 / 4105); send the task TID directly and do not send module commands while a composite calibration is running; see the corresponding task page. |
 | Task exits early | Check the torque, velocity, and position protection notes on the task page, and the state fields in `robot_task_state_data`. |
 
 ## Related Documentation

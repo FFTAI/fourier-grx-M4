@@ -36,7 +36,7 @@ nav_order: 6.2
 3. 无外网时无法执行 `apt` 安装和 `fourier-grx update`。先按[网络连接与远程登录](/fourier-grx-M4/docs/usage/network_connection)恢复上位机网络共享，再按需重试安装或单独安装缺失软件包。
 4. 没有有线连接配置时，`setup_static_ipv4.sh` / `setup_disable_ipv6.sh` 会提示 `未找到有线网络连接！`。确认网卡已识别且 NetworkManager 中存在 Ethernet 连接，再按[网络配置](/fourier-grx-M4/docs/faq/network#外网访问配置)手动配置或重新启用共享。
 5. 静态 IP 未生效时，按[外网访问配置](/fourier-grx-M4/docs/faq/network#外网访问配置)使用 `nmcli` 切换到 DHCP 后再切回静态地址，并确认 SSH 已重新连接。
-6. 包含 `sudo` 的步骤以登录用户运行整个 `fourier-grx` 命令，由脚本自身提权；不要使用 `sudo fourier-grx install`。
+6. 包含 `sudo` 的步骤请以登录用户运行整个 `fourier-grx` 命令，由脚本内的 sudo 步骤按需询问密码；不要使用 `sudo fourier-grx install`。
 
 ## 固件更新提示 dpkg 前端锁被占用
 
@@ -146,7 +146,7 @@ dpkg: 错误: dpkg 前端锁 已被另一个 pid 为 7310 的进程加锁
 **解决方案**：
 
 1. 只有系统层面的步骤需要 `sudo`（`update` 中是 `dpkg` 安装，`install` 部署时是 `apt`、`nmcli` 等）；`fourier-grx update` 会在执行 `dpkg` 时自行提示输入密码，不要把 `sudo` 加在整条命令前。
-2. `install`、`config`、`list`、`start`、`stop`、`background`、`enable_service`、`disable_service`、`setup_uv`、`web` 均以登录用户运行。
+2. `install`、`config`、`list`、`start`、`stop`、`background`、`enable_service`、`disable_service`、`setup_uv`、`setup_uv_py310`、`uninstall`、`version`、`web` 均以登录用户运行。
 3. 已经误用 `sudo` 时先做只读检查：`ls ~/fourier-grx`、`sudo ls /root/fourier-grx`、`crontab -l`、`sudo crontab -l`，确认配置和自启动条目落在哪里；若确认存在 `/root/fourier-grx`，先用 `sudo cp -a /root/fourier-grx ~/fourier-grx-sudo-bak` 备份，再以登录用户重新执行 `fourier-grx install`，必要时重新执行 `fourier-grx enable_service`。确认清楚并完成备份前，不要删除 `/root/fourier-grx` 或修改 root 的 `crontab`。
 
 ## 机型配置失败
@@ -170,7 +170,7 @@ dpkg: 错误: dpkg 前端锁 已被另一个 pid 为 7310 的进程加锁
 
 1. 查看错误后列出的「可用配置」，重新执行 `fourier-grx config` 选择随包提供的型号、版本和运行模式组合；例如 M4L 可能不提供 `teleoperation` 配置。
 2. 不存在的旧配置不会自动迁移。如果旧配置对应文件已被移除，按实际随包配置重新选择；旧目录仍会保留在 `~/fourier-grx-bak`。
-3. 在非交互终端（脚本、CI、无 TTY 的远程命令）执行自动部署时，必须先在登录终端完成一次 `fourier-grx config`，再重新运行安装或更新；或按[固件更新](/fourier-grx-M4/docs/quickstart/firmware_update)使用交互式终端操作。
+3. 在非交互终端（脚本、CI、无 TTY 的远程命令）执行自动部署时，若没有可沿用的旧配置，需先在登录终端完成一次 `fourier-grx config`，再重新运行安装或更新；或按[固件更新](/fourier-grx-M4/docs/quickstart/firmware_update)使用交互式终端操作。
 4. 配置脚本使用原子写入；失败时保留原有 `run.sh`。不要手动拼接 `robot_type` / `robot_version` / `run_type` 后启动，优先用 `fourier-grx config`。
 
 ## 下载固件无法解析域名

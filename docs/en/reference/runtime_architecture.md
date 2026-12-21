@@ -31,8 +31,9 @@ This page explains how `fourier-grx` processes, threads, control loops, and comm
 │  FSM → Task → Control       │          │ UDP              │
 │  → Robot → Hardware         │◄─────────┴──────────────────┘
 │  communication loop (50 Hz) │
-│  subprocesses: sync / dds / │
-│  record / rerun / teleop    │
+│  subprocesses (configured): │
+│  sync / dds / record /      │
+│  rerun / teleoperation      │
 │  peripheral threads         │
 └──────────────┬──────────────┘
                │ EtherCAT / CAN / Ethernet
@@ -61,6 +62,8 @@ This page explains how `fourier-grx` processes, threads, control loops, and comm
 | M4L T2 | 5 ms | 200 Hz |
 | Communication publish | 20 ms | 50 Hz |
 
+> The `config_M4L_*_server.yaml` configs for all models use a 400 Hz (2.5 ms) control period.
+
 ```text
 1. State update       sensors → actuators → joints / end effectors
 2. Command update     heartbeat / e-stop → gamepad / keyboard
@@ -69,18 +72,20 @@ This page explains how `fourier-grx` processes, threads, control loops, and comm
                       → current on_enter → on_tick → on_exit
 4. Protection         actuator error / communication timeout / torque / velocity / position
 5. Hardware output    joint or actuator download()
-6. State publish      shared state / Dynalink buffers
+6. Shared state       Developer API share buffers / Zenoh PubSub (pubsub.enable)
 ```
+
+> Dynalink buffer updates and publishing run in the separate communication loop (`communication_loop_update_buffer` / `communication_loop_publish`), not in the control loop; no communication loop is scheduled when `communication.enable=false`.
 
 Main entry points:
 
 - Control loop: `ControlSystem.robot_control_loop_run()`;
 - State update: `control_loop_intf_update_state()`;
 - Command update: `control_loop_update_command()` within the update steps;
-- Task execution: `control_loop_intf_algorithm()` → `RobotBase.execute()` → `FSMManager.execute()`;
+- Task execution: `control_loop_intf_algorithm()` → `FSMManager.execute()` (`RobotBase` inherits `FSMManager`);
 - Protection: `control_loop_protection()`;
 - Output: `control_loop_intf_output_control()`;
-- Communication: separate `communication_loop_intf_run()` at 50 Hz.
+- Communication: separate `communication_loop_intf_run()` (scheduled when `communication.enable=true`; 50 Hz in the shipped configs).
 
 > ℹ️ Communication and control are scheduled separately. A 50 Hz communication rate does not mean the control loop is limited to 50 Hz; M4L T1/T2 run at 100/200 Hz.
 
@@ -114,7 +119,7 @@ Registration has two layers:
 1. `@TaskRegistry.register(RobotName.M4LT1, ...)` attaches a task class to a robot model;
 2. at robot initialization, registered tasks are converted into `FSMItem` objects and added to `FSMManager.tasks`.
 
-A TID existing in an enum does **not** mean it is registered for the current model. An unregistered TID may be ignored or logged as “not registered for the current robot/FSM instance.”
+A TID existing in an enum does **not** mean it is registered for the current model. An unregistered TID is ignored and logged as an error.
 
 See [Task Lifecycle and Switching](/fourier-grx-M4/docs/en/reference/task_lifecycle) for hook semantics and switch order.
 
@@ -127,7 +132,7 @@ See [Task Lifecycle and Switching](/fourier-grx-M4/docs/en/reference/task_lifecy
 | `robot/server` | robot → client | joints, IMU, actuators, protection | position / velocity / effort |
 | `robot/client` | client → robot | clear protection flags | latched flags must be cleared explicitly |
 | `grx/server` | robot → client | versions, battery, error codes | generic robot data |
-| `grx/client` | client → robot | virtual joystick, panel, user | high-level input |
+| `grx/client` | client → robot | virtual joystick, keyboard, mouse, teleoperation, user, panel | high-level input (virtual mouse cannot currently be enabled by config; current M4L tasks do not read virtual teleoperation) |
 | `comm` | bidirectional | host heartbeat, connection state | timeout triggers protection |
 | `rehab/server` | robot → client | assist, cadence, reference trajectory | rehabilitation data |
 | `rehab/client` | client → robot | not open in current version | do not write commands |
@@ -140,7 +145,7 @@ Prefer these boundaries:
 
 - **User API**: cross-process / cross-machine, UDP + Dynalink topics;
 - **Developer API**: same machine, same process, direct `ControlSystem`;
-- **Task enums**: use `TaskCommand` or `TaskMenuM4L`, not unexplained numeric literals;
+- **Task enums**: use `TaskMenuM4L` / `TaskMenuRobotReal` / `TaskMenuGRX`, not unexplained numeric literals;
 - **State dict**: use the keys actually returned by the installed version;
 - **Protection flags**: velocity / position / torque / overload flags are latched and must be cleared explicitly.
 
@@ -157,11 +162,11 @@ Do not depend on:
 | Component | Responsibility |
 |-----------|----------------|
 | Main entry | Program entry point; enters the control loop after initialization |
-| Control loop | Runs state update, command update, algorithm execution, protection checks, hardware output, and state publish at the model-specific period |
+| Control loop | Runs state update, command update, algorithm execution, protection checks, hardware output, and shared-state/Zenoh-PubSub publishing at the model-specific period; Dynalink buffer updates/publishing run in the separate communication loop |
 | State / command / output steps | Carry the state-update, command-update, and hardware-output stages of the control cycle |
 | Task manager | Holds the registered task table, pending and current TIDs, and the current task's module table |
 | Task registry | Registers task classes for a robot model and converts them into task-manager entries during initialization |
-| Subprocess initialization | Starts helper subprocesses such as sync / dds / record / rerun / teleoperation |
+| Subprocess initialization | Starts helper subprocesses such as sync / dds / record / rerun / teleoperation when the corresponding config section sets `enable=true` |
 | Peripheral threads | Collect gamepad and keyboard input |
 | Web console | Provides the LAN web debugging interface in a separate process that talks to the main program over UDP |
 

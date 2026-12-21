@@ -22,7 +22,7 @@ This page describes the execution flow, interfaces, and failure criteria of the 
 
 ### Prerequisites
 
-1. All actuators are Servo On (TID=35).
+1. On activation the control program switches all actuators to `SERVO_ON`; no prior manual TID 35 is required.
 2. The prismatic joints (leg length) have been calibrated (TID=4210).
 3. The robot is suspended, or the rotary joint motion space is confirmed unobstructed.
 
@@ -49,7 +49,7 @@ This task has no configurable parameters and no independent module commands; per
 | Task start flag | `task.flag_task_start` |
 | Task finish flag | `task.flag_task_finish` |
 
-`flag_task_start` is set when border detection begins; `flag_task_finish` is set only after step 3 commits. On any failure, `flag_task_finish` stays CLEAR.
+`flag_task_start` is set only for the single control cycle in which the border-detection component is in `STAGE_START` (after `INIT→START` and before entering the `PROCESS_01` sweep) and stays CLEAR afterwards; `flag_task_finish` is set only after step 3 commits. On any failure, `flag_task_finish` stays CLEAR.
 
 ### Command Interface
 
@@ -67,7 +67,7 @@ AutoCalibrate sets the corresponding stage to `INIT` at every Border→ServoOff 
 
 ### Position Protection
 
-During the sweep, the position-protection window is the union of the hardware limits and the measured position at activation, expanded by a margin, and the current command target is merged every cycle without clamping to the nominal limits, so a return target outside those limits due to a drifted zero stays inside the protection window. Overshoot commands beyond the software limits are retained so the joint can press against the mechanical hard stop. Raw encoder readings on an uncalibrated joint do not trigger protection.
+During the sweep, the position-protection window is the union of the hardware limits and the measured position at activation, expanded by a 0.25 rad margin, and the current command target is merged every cycle without clamping to the nominal limits, so a return target outside those limits due to a drifted zero stays inside the protection window. Overshoot commands beyond the software limits are retained so the joint can press against the mechanical hard stop. Raw encoder readings on an uncalibrated joint do not trigger protection.
 
 ### Usage Restrictions
 
@@ -87,11 +87,11 @@ Any condition below is a calibration failure: no zero point is written, no commi
 | Pre-SetHome check (4120) | After ServoOff and before SetHome, a rotary joint measured position is NaN/inf | Aborts without entering SetHome or writing the zero point; returns to IDLE | Follow Recovery After Failure |
 | Border detection/return (standalone 4104) | Any border/return failure criterion above | Stops writing new PD targets, requests ServoOff (TID=36), and returns to IDLE after it completes; no zero point is written and `flag_task_finish` stays CLEAR. Logs: `calibration failed: ...` plus `border/return failed (...)`; no `calibration aborted` | Follow Recovery After Failure |
 | SetHome sampling (4120) | Any sampling cycle (PROCESS_02) has a non-finite measured position; the average is non-finite before writing; or SetHome reaches FINISH without a commit | Does not accumulate non-finite samples, write home, or commit. Logs `calibration aborted - SetHome failed: ...` and returns to TASK_IDLE (already servoed off); an uncommitted provisional home is rolled back and the previous zero/direction configuration is restored on deactivation | Send TID 4120 again |
-| SetHome standalone/composite (4105) | The write returns failure or raises an exception | Keeps `STAGE_ERROR` / `flag_failure`; does not commit or set `robot.flag_calibration` or `flag_task_finish`; deactivation rolls back the uncommitted provisional home. Log: `home calibration failed: ...` | Exit and send the corresponding task again |
+| SetHome internal component (4105, inside 4120 / 4121–4123 only) | The write returns failure or raises an exception | Keeps `STAGE_ERROR` / `flag_failure`; does not commit or set `robot.flag_calibration` or `flag_task_finish`; deactivation rolls back the uncommitted provisional home. Log: `home calibration failed: ...` | Exit and resend 4120 or 4121–4123 (4105 is not registered standalone and is rejected if sent directly) |
 
 ### Recovery After Failure
 
-1. Read `grx.robot_error_codes` and check for actuator alarms.
+1. Check `robot.flag_actuator_error` and the terminal actuator-alarm log.
 2. Execute Clear Fault (TID=34).
 3. Servo On again (TID=35), then resend this task.
 
@@ -99,14 +99,14 @@ The robot may already be back in IDLE after a failure; **IDLE with `flag_task_fi
 
 ### Result Verification
 
-- Success: `flag_task_finish` is set, SetHome has committed, and `robot.flag_calibration` is set; each rotary joint position is close to 0 rad (error < 0.1 rad).
+- Success: `flag_task_finish` is set, SetHome has committed, and `robot.flag_calibration` is set; application-layer positions use the newly written zero as reference. The task itself does not verify final posture error, so still check the zero posture and left/right symmetry unloaded afterwards.
 - Failure: when this task fails, `flag_task_finish` stays CLEAR, the robot returns to IDLE after ServoOff, and no zero point is written; joint positions still show a significant offset, or subsequent motion tasks show obvious asymmetry. Log keywords are listed in the table above.
 
 ## Principle
 
 ### Algorithm Operation
 
-1. **Boundary detection and return**: each control cycle changes the command by at most `0.004 rad` as hips sweep toward MIN and knees toward MAX. Each joint independently requires `|τ| ≥ threshold` and `|ω| ≤ 0.01 rad/s` for 0.2 s before its target is frozen. After detection, joints return by fixed angular offsets with a position-tolerance check, then `SERVO_OFF` runs. The boundary is a machine reference, not a patient range of motion.
+1. **Boundary detection and return**: the sweep and return speed is capped at `0.20 rad/s`, so each control cycle changes the command by at most `0.20·dt` (`0.004 / 0.002 / 0.001 rad` at 50 / 100 / 200 Hz); hips sweep toward MIN and knees toward MAX. Each joint independently requires `|τ| ≥ threshold` (50 N·m hip, 15 N·m knee, identical on all models) and `|ω| ≤ 0.01 rad/s` for 0.2 s before its target is frozen. After detection, joints return by fixed angular offsets, complete when the command reaches its target and the measurement is within 0.05 rad, then `SERVO_OFF` runs. The boundary is a machine reference, not a patient range of motion.
 2. **Average and zero**: every sampling cycle checks that the measured position is finite; a non-finite value fails immediately without accumulation. After about 1 s, `q̄ = (1/N) Σ q_i` is computed, checked again, written to the application-layer `home_position`, and the original direction and offset are restored. The transformed encoder reading then corresponds to the new 0 rad. STAGE_START fully resets samples and failure; if the previous run did not commit and a backup exists, the original rollback backup is preserved; if it committed or no backup exists, the current home/direction/offset is backed up again.
 3. **Target synchronization**: on success and on the ServoOff shutdown after a border/return failure, finite measured positions are synchronized to the joint targets so the next task does not inherit sweep targets. A SetHome failure does not synchronize targets; it rolls back the uncommitted provisional home, restores the previous zero/direction configuration, and lets the next task establish targets. Rollback proceeds joint by joint, so one joint's persistent rollback failure does not block recovery of the others; non-finite measurements are skipped.
 

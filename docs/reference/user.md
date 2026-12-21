@@ -13,7 +13,7 @@ has_toc: true
 
 User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机器人主控程序交换状态与指令。
 
-`key` 取 `comm`、`robot`、`task`、`grx`、`rehab`，依次为通信、机器人状态、任务、fourier-grx 库与通用机器人数据（主要面向人形）、康复机器人。状态主题为 `fourier-grx/dynalink_interface/{key}/server`，由机器人主控程序发布，机器人作为服务端；指令主题为 `fourier-grx/dynalink_interface/{key}/client`，由主控程序接收，上位机作为客户端。
+`key` 取 `comm`、`robot`、`task`、`grx`、`rehab`，依次为通信、机器人状态、任务、fourier-grx 库与通用机器人数据（主要面向人形）、康复机器人。UDP socket 后端（`communication.type: "socket"`，随包 Real M4L 的 release/debug/sdk/offline/dev 配置显式设置；`config_M4L_Zenoh_debug.yaml` 省略 `type` 并回退 Zenoh，`*_server.yaml` / `*_client.yaml` 完全不含 `communication` 段，通信循环不启动）的报文为 msgpack `{"key": "<key>", "data": {...}}`；状态数据由机器人主控程序发布（服务端），指令数据由主控程序接收（客户端）。`communication.type: "zenoh"` 后端使用 `fourier-grx/dynalink_interface/{key}/server`（状态）和 `fourier-grx/dynalink_interface/{key}/client`（指令）键表达式。链路与数据包格式见[通信接口](/fourier-grx-M4/docs/reference/communication)。
 
 **前提**：`fourier-grx` 配置为开发者模式，见[运行模式](/fourier-grx-M4/docs/reference/run_type)。UDP 链路、自动发现与心跳机制见[通信接口](/fourier-grx-M4/docs/reference/communication)。
 
@@ -30,7 +30,11 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 | `host_heartbeat_timeout` | 上位机心跳超时阈值 | float | 单位秒，默认 6.0 s |
 | `host_heartbeat_connection_lost` | 上位机断连标志 | bool | 0: 连接正常，1: 已超时断连（同时触发急停） |
 
+`host_heartbeat_counter` 的超时计时从首次收到该字段开始；从未收到心跳时不会触发断连保护。
+
 ### robot/server 接口协议 (状态信息)
+
+以下为 `DynalinkRobot` 的完整协议字段；标注“保留字段”的字段当前代码仅初始化、不更新，服务端返回空数组或 0。
 
 #### 传感器信息
 
@@ -41,11 +45,13 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 | `sensor_imus_angular_velocity_value` | IMU 角速度 | array(float) | 各 IMU 角速度 [x, y, z]，单位为弧度/秒 |
 | `sensor_imus_linear_acceleration_value` | IMU 线性加速度 | array(float) | 各 IMU 线性加速度 [x, y, z]，单位为米/秒² |
 
+M4L 系列当前没有 IMU（`number_of_sensor_imu=0`），上述数组为空数组。
+
 #### 执行器标志
 
 | key | 说明 | 数据类型 | 具体描述 |
 |---|---|---|---|
-| `flag_actuator_installed` | 执行器安装状态 | array(bool) | 各执行器是否已安装 |
+| `flag_actuator_installed` | 执行器安装状态 | array(bool) | 各执行器是否已安装；当前实现按配置执行器数量初始化为 1，不随运行状态更新 |
 | `flag_actuator_accessible` | 执行器可访问状态 | array(bool) | 各执行器是否可通信访问；执行器离线或 `comm_enable=false` 时为 false |
 | `flag_actuator_enables` | 执行器使能状态 | array(bool) | 各执行器是否已使能 |
 | `flag_actuator_error` | 执行器错误状态 | array(bool) | 各执行器是否存在错误 |
@@ -56,10 +62,10 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 
 | key | 说明 | 数据类型 | 具体描述 |
 |---|---|---|---|
-| `actuator_measured_control_mode` | 执行器控制模式 | array(int) | 执行器当前控制模式 |
+| `actuator_measured_control_mode` | 执行器控制模式 | array(int) | 保留字段，当前版本未填充（空数组） |
 | `actuator_measured_position` | 执行器测量位置 | array(float) | 执行器测量位置，单位为弧度或米 |
 | `actuator_measured_velocity` | 执行器测量速度 | array(float) | 执行器测量速度，单位为弧度/秒或米/秒 |
-| `actuator_measured_acceleration` | 执行器测量加速度 | array(float) | 执行器测量加速度，单位为弧度/秒² |
+| `actuator_measured_acceleration` | 执行器测量加速度 | array(float) | 保留字段，当前版本未填充（空数组） |
 | `actuator_measured_effort` | 执行器测量力矩 | array(float) | 执行器测量力矩，单位为牛顿米 |
 | `actuator_measured_current` | 执行器测量电流 | array(float) | 执行器测量电流，单位为安培 |
 
@@ -67,10 +73,10 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 
 | key | 说明 | 数据类型 | 具体描述 |
 |---|---|---|---|
-| `actuator_output_control_mode` | 执行器指令控制模式 | array(int) | 执行器指令控制模式 |
+| `actuator_output_control_mode` | 执行器指令控制模式 | array(int) | 保留字段，当前版本未填充（空数组） |
 | `actuator_output_position` | 执行器指令位置 | array(float) | 执行器指令位置，单位为弧度或米 |
 | `actuator_output_velocity` | 执行器指令速度 | array(float) | 执行器指令速度，单位为弧度/秒或米/秒 |
-| `actuator_output_acceleration` | 执行器指令加速度 | array(float) | 执行器指令加速度，单位为弧度/秒² |
+| `actuator_output_acceleration` | 执行器指令加速度 | array(float) | 保留字段，当前版本未填充（空数组） |
 | `actuator_output_effort` | 执行器指令力矩 | array(float) | 执行器指令力矩，单位为牛顿米 |
 | `actuator_output_current` | 执行器指令电流 | array(float) | 执行器指令电流，单位为安培 |
 
@@ -81,6 +87,8 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 | `joint_mode_of_operation` | 关节操作模式 | array(int) | 各关节当前操作模式 |
 | `joint_control_word` | 关节控制字 | array(int) | 各关节控制字 |
 | `joint_status_word` | 关节状态字 | array(int) | 各关节状态字 |
+
+该组字段为预留字段，当前版本未填充（始终为空数组）。
 
 #### 关节应用层信息
 
@@ -94,10 +102,10 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 
 | key | 说明 | 数据类型 | 具体描述 |
 |---|---|---|---|
-| `joint_measured_control_mode` | 关节测量控制模式 | array(int) | 各关节当前控制模式 |
+| `joint_measured_control_mode` | 关节测量控制模式 | array(int) | 保留字段，当前版本未填充（空数组） |
 | `joint_measured_position` | 关节测量位置 | array(float) | 关节测量位置，单位为弧度 |
 | `joint_measured_velocity` | 关节测量速度 | array(float) | 关节测量速度，单位为弧度/秒 |
-| `joint_measured_acceleration` | 关节测量加速度 | array(float) | 关节测量加速度，单位为弧度/秒² |
+| `joint_measured_acceleration` | 关节测量加速度 | array(float) | 保留字段，当前版本未填充（空数组） |
 | `joint_measured_effort` | 关节测量力矩 | array(float) | 关节测量力矩，单位为牛顿米 |
 | `joint_measured_current` | 关节测量电流 | array(float) | 关节测量电流，单位为安培 |
 
@@ -105,10 +113,10 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 
 | key | 说明 | 数据类型 | 具体描述 |
 |---|---|---|---|
-| `joint_output_control_mode` | 关节指令控制模式 | array(int) | 各关节指令控制模式 |
+| `joint_output_control_mode` | 关节指令控制模式 | array(int) | 保留字段，当前版本未填充（空数组） |
 | `joint_output_position` | 关节指令位置 | array(float) | 关节指令位置，单位为弧度 |
 | `joint_output_velocity` | 关节指令速度 | array(float) | 关节指令速度，单位为弧度/秒 |
-| `joint_output_acceleration` | 关节指令加速度 | array(float) | 关节指令加速度，单位为弧度/秒² |
+| `joint_output_acceleration` | 关节指令加速度 | array(float) | 保留字段，当前版本未填充（空数组） |
 | `joint_output_effort` | 关节指令力矩 | array(float) | 关节指令力矩，单位为牛顿米 |
 | `joint_output_current` | 关节指令电流 | array(float) | 关节指令电流，单位为安培 |
 
@@ -121,6 +129,8 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 | `end_effector_measured_acceleration` | 末端执行器测量加速度 | array(float) | 末端执行器测量加速度，单位为米/秒² |
 | `end_effector_measured_effort` | 末端执行器测量力矩 | array(float) | 末端执行器测量力矩，单位为牛顿米 |
 
+M4L 当前无末端执行器，通信循环也未写入该组字段，返回空数组（保留字段）。
+
 #### 机器人状态标志
 
 | key | 说明 | 数据类型 | 具体描述 |
@@ -129,11 +139,11 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 | `flag_robot_calibration` | 机器人完成校准标志 | bool | 0: 校准失败，1: 校准成功 |
 | `flag_robot_servo_on` | 机器人伺服使能标志 | bool | 0: 伺服未使能，1: 伺服已使能 |
 | `flag_robot_emergent_stop` | 机器人急停标志 | bool | 0: 未急停，1: 急停 |
-| `flag_robot_fault` | 机器人故障标志 | bool | 0: 无故障，1: 有故障 |
-| `flag_robot_error` | 机器人错误标志 | bool | 0: 无错误，1: 有错误 |
-| `flag_robot_pinched` | 机器人夹持标志 | bool | 0: 未夹持，1: 夹持 |
-| `flag_robot_over_load` | 机器人过载标志 | bool | 0: 未过载，1: 过载（锁存） |
-| `flag_robot_torque_protection` | 机器人力矩保护标志 | bool | 0: 未触发，1: 触发（锁存） |
+| `flag_robot_fault` | 机器人故障标志 | bool | 0: 无故障，1: 有故障（保留字段；当前实现未置位，始终为 0） |
+| `flag_robot_error` | 机器人错误标志 | bool | 0: 无错误，1: 有错误（M4L 检测到执行器错误时置 1） |
+| `flag_robot_pinched` | 机器人夹持标志 | bool | 0: 未夹持，1: 夹持（保留字段；当前实现未置位，始终为 0） |
+| `flag_robot_over_load` | 机器人过载标志 | bool | 0: 未过载，1: 过载（锁存；M4L 实测关节力矩超过 `joint_protect_effort` 连续 0.1 s 触发） |
+| `flag_robot_torque_protection` | 机器人力矩保护标志 | bool | 0: 未触发，1: 触发（锁存；任务级力矩保护连续超过任务限值 0.1 s 触发） |
 | `flag_robot_velocity_protection` | 机器人速度保护标志 | bool | 0: 未触发，1: 触发（锁存） |
 | `flag_robot_position_protection` | 机器人位置保护标志 | bool | 0: 未触发，1: 触发（锁存） |
 | `flag_robot_actuator_timeout` | 执行器通信超时保护标志 | bool | 0: 未触发，1: 已锁存 |
@@ -146,7 +156,7 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 |---|---|---|---|
 | `robot_name` | 机器人名称 | string | 当前机器人型号名称 |
 | `robot_serial_number` | 机器人序列号 | int | 当前机器人序列号 |
-| `robot_work_space` | 机器人工作空间 | int | 当前机器人工作空间编号 |
+| `robot_work_space` | 机器人工作空间 | int | 保留字段；当前实现未写入（保持 0） |
 | `robot_control_period` | 控制周期 | float | 机器人控制周期，单位为秒 |
 
 ### task/server 接口协议 (状态信息)
@@ -159,12 +169,16 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 | `flag_task_running` | 任务运行中标志 | bool | 0: 任务未运行，1: 任务运行中 |
 | `flag_task_finish` | 任务完成标志 | bool | 0: 任务未完成，1: 任务已完成 |
 | `flag_task_pause` | 任务暂停标志 | bool | 0: 任务未暂停，1: 任务已暂停 |
-| `robot_task_state` | 机器人任务状态 | int | 当前任务状态（TID）；`task/client` 的 `flag_task_command_update` 置 1 时更新为 `robot_task_command` |
+| `robot_task_state` | 机器人任务状态 | int | 当前执行任务状态（TID）；由控制循环在算法执行后写入 `task_state`（无执行任务时为 `TASK_IDLE`=1）；`task/client` 的写入只是请求切换，校验任务可用后才会更新 |
 | `robot_task_state_data` | 机器人任务状态数据 | dict | 当前任务的附加状态数据，内容因任务而异 |
 
-轨迹回放任务（4700–4704）在 `robot_task_state_data` 中额外发布 `trajectory_playlist`、`trajectory_playlist_count`、`trajectory_playlist_revision`、`trajectory_requested_index`、`trajectory_active_index`、`trajectory_active_file`、`trajectory_playback_error`，含义见[关节轨迹回放](/fourier-grx-M4/docs/tasks/trajectory_playback)。
+轨迹回放任务（4700–4704）在 `robot_task_state_data` 中额外发布 `trajectory_playlist`、`trajectory_playlist_count`、`trajectory_playlist_revision`、`trajectory_requested_index`、`trajectory_active_index`、`trajectory_active_file`、`trajectory_playback_error`，含义见[关节轨迹回放](/fourier-grx-M4/docs/tasks/trajectory_playback)；其他任务该字段为 `{}`（任务退出时会清空）。
+
+`flag_task_start`、`flag_task_finish`、`flag_task_pause` 由各任务实现写入（M4L 多数任务在 `function_on_exit` 中按算法 stage 设置，`flag_task_pause` 仅部分步态 / 回放任务发布）；未发布的任务保持 0。
 
 #### 模块状态信息
+
+模块 / 组件状态字段（`flag_component_*`、`robot_component_state`、`robot_component_state_data`）为预留字段，当前代码未向 Dynalink 写入，始终为 0 / 空字典；模块命令仍可通过 `task/client` 下发。
 
 | key | 说明 | 数据类型 | 具体描述 |
 |---|---|---|---|
@@ -180,7 +194,7 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 |---|---|---|---|
 | `fourier_core_version` | 核心库版本 | string | 核心库版本号 |
 | `fourier_grx_version` | GRX 库版本 | string | GRX 库版本号 |
-| `robot_error_codes` | 机器人错误码 | array(int) | 机器人错误码列表，0: 无错误，其他: 具体错误码 |
+| `robot_error_codes` | 机器人错误码 | array(int) | 保留字段；当前版本未写入，始终为空列表（执行器错误见 `robot/server` 的 `flag_actuator_error`） |
 | `robot_battery_percentage` | 电池电量百分比 | float | 电池当前电量，范围 [0.0, 1.0]，1.0 为满电 |
 | `robot_charging_level` | 电池电量等级 | int | 电量等级，范围 1-3，3 为最高 |
 | `robot_charging_state` | 电池充电状态 | float | 0.0: 未充电，1.0: 充电中 |
@@ -230,6 +244,8 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 |---|---|---|---|
 | `host_heartbeat_counter` | 上位机心跳计数器 | int | 持续写入即可维持连接；写固定值或递增计数器均可 |
 
+计时从首次写入 `host_heartbeat_counter` 开始；未收到过心跳时不触发超时。
+
 ### robot/client 接口协议 (指令信息)
 
 | key | 说明 | 数据类型 | 具体描述 |
@@ -273,12 +289,12 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 |---|---|---|
 | 虚拟摇杆 | `peripheral/use_virtual_joystick` | 摇杆方向与按钮输入 |
 | 虚拟键盘 | `peripheral/use_virtual_keyboard` | 按键输入 |
-| 虚拟鼠标 | `peripheral/use_virtual_mouse` | 坐标与按键输入 |
-| 虚拟遥操作手柄 | `peripheral/use_virtual_teleoperation` | 头部姿态、双手柄位姿与按钮输入 |
+| 虚拟鼠标 | `peripheral/use_virtual_mouse` | 协议字段保留；当前 `fourier_core` 配置解析未保留该键，无法通过启动配置启用 |
+| 虚拟遥操作手柄 | `peripheral/use_virtual_teleoperation` | 头部姿态、双手柄位姿与按钮输入（当前 M4L 任务未读取该虚拟外设） |
 | 虚拟用户 | `peripheral/use_virtual_user` | 用户肢体长度与膝关节限制 |
 | 虚拟面板 | `peripheral/use_virtual_panel` | 通用参数、开关与选择器输入 |
 
-一个任务可同时启用多个虚拟外设；输入数据只有一份，外设之间会互相覆盖，高优先级外设覆盖低优先级，优先级见各任务页。
+一个任务可同时启用多个虚拟外设；输入数据只有一份，外设之间会互相覆盖，高优先级外设覆盖低优先级，优先级见各任务页。虚拟外设字段在服务端保持锁存：只更新本次写入的键，省略字段或切换任务不会自动清零。
 
 #### 虚拟摇杆
 
@@ -325,6 +341,8 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 | `virtual_mouse_button_middle` | 虚拟鼠标中键状态 | int | 0: 未按下，1: 按下 |
 | `virtual_mouse_axis` | 虚拟鼠标坐标状态 | array(float, float) | 鼠标坐标值，格式为 [x, y] |
 
+> ⚠️ 当前配置解析不保留 `peripheral/use_virtual_mouse`，当前版本无法通过启动配置启用该外设；上述字段仍保留在协议中。
+
 #### 虚拟遥操作手柄
 
 | key | 说明 | 数据类型 | 具体描述 |
@@ -334,6 +352,8 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 | `virtual_teleoperation_right_handle_pose` | 虚拟遥操作右手柄姿态 | array(float, float, float, float, float, float, float) | 右手柄位姿 [x, y, z, qw, qx, qy, qz] |
 | `virtual_teleoperation_button_left` | 虚拟遥操作左手柄按钮状态 | int | 0: 未按下，1: 按下 |
 | `virtual_teleoperation_button_right` | 虚拟遥操作右手柄按钮状态 | int | 0: 未按下，1: 按下 |
+
+> ℹ️ 当前 M4L 任务未读取虚拟遥操作外设；遥操作子进程（`teleoperation.enable`）可写入这些字段。
 
 #### 虚拟用户
 
@@ -375,6 +395,8 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 | `virtual_panel_command_stop` | 面板命令停止标志 | bool | 0: 不停止，1: 停止，具体含义由任务决定 |
 | `virtual_panel_command_pause` | 面板命令暂停标志 | bool | 0: 不暂停，1: 暂停，具体含义由任务决定 |
 
+> ℹ️ 数值字段初始为 0.0，`virtual_panel_command_param_8` 初始为 -1.0（未发送哨兵）；面板字段同样锁存，省略字段不会清零。
+
 ### rehab/client 接口协议 (指令信息)
 
 > ℹ️ **该接口暂未开放。** 当前版本未实现 `rehab/client` 指令通道，请勿向该 topic 发送指令。
@@ -391,7 +413,7 @@ User 接口供上位机开发者做高层应用开发，通过 UDP socket 与机
 | `flag_robot_torque_protection` | 任务级力矩保护：连续超过任务限值 0.1 s | `clear_flag_robot_torque_protection` | — |
 | `flag_robot_velocity_protection` | 速度保护触发 | `clear_flag_robot_velocity_protection` | — |
 | `flag_robot_position_protection` | 位置保护触发 | `clear_flag_robot_position_protection` | — |
-| `flag_robot_actuator_timeout` | 任一执行器连续 0.2 s 通信超时即触发与急停相同的保护任务（M4LT2 切高阻尼，M4LT1/P1 切 `TASK_SERVO_OFF`）；仅部分执行器超时时锁存该位，全部执行器同时超时按急停 / 整机断电处理，不锁存 | `clear_flag_robot_actuator_timeout` 或清错任务（TID 34） | 执行器已恢复；仍有执行器超时时清除请求被拒绝 |
+| `flag_robot_actuator_timeout` | 任一执行器连续 0.2 s 通信超时即触发与急停相同的保护任务（M4LT2 切高阻尼，M4LT1/P1 切 `TASK_SERVO_OFF`）；仅部分执行器超时时锁存该位，全部执行器同时超时 ≥ 1.0 s 按急停 / 整机断电处理，不锁存 | `clear_flag_robot_actuator_timeout` 或清错任务（TID 34） | 执行器已恢复；仍有执行器超时时清除请求被拒绝 |
 
 兼容性：`flag_robot_torque_protection` 自 `fourier-grx` v4.4.74 起不再随任务退出自动清除，与其他保护标志一致。
 

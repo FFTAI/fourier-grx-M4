@@ -18,24 +18,25 @@ nav_exclude: true
 **Resolution**:
 
 1. Stop training and provide mechanical support; record the actuator index and error code.
-2. Use [Actuator Error Codes](/fourier-grx-M4/docs/en/reference/actuator_error_code) to identify the error type; the host can also read `grx.robot_error_codes`.
-3. For a resettable error, run TID 34 as described in [Clear Fault](/fourier-grx-M4/docs/en/tasks/clear_fault) or write the corresponding clear field; after clearing, check that `grx.robot_error_codes` is empty.
+2. Use [Actuator Error Codes](/fourier-grx-M4/docs/en/reference/actuator_error_code) to identify the error type; the host can read `robot.flag_actuator_error` (per-actuator error flags). In the current implementation `grx.robot_error_codes` stays an empty list, so use the log for error codes.
+3. For a resettable error, run TID 34 as described in [Clear Fault](/fourier-grx-M4/docs/en/tasks/clear_fault); after clearing, confirm the log stops printing that actuator error and the corresponding entry in `robot.flag_actuator_error` returns to 0.
 4. If the code remains or recurs, do not repeatedly clear and force operation. Check actuator power, cabling, mechanical obstruction and node communication, and escalate to engineering if needed; a successful clear does not mean the patient can immediately resume the original training intensity.
 
 ## Torque, Velocity or Position Protection Triggered
 
-**Symptom**: One of the following appears and the task switches to `TASK_SERVO_OFF`:
+**Symptom**: One of the following appears:
 
-- `Joint <n> effort too high! ... Entering protection state (servo off).`
-- `Joint <n> velocity too high! ... Entering protection state (servo off).`
-- `Joint <n> position out of range! ... Entering protection state (servo off).`
+- `Joint <n> effort too high! ... Entering protection state (servo off).` (joint overload; task switches to `TASK_SERVO_OFF`)
+- `Joint <n> velocity too high! ... Entering protection state (servo off).` (velocity protection; task switches to `TASK_SERVO_OFF`)
+- `Joint <n> position out of range! ... Entering protection state (servo off).` (position protection; task switches to `TASK_SERVO_OFF`)
+- `Torque Protection, over torque ... Exiting to Idle Task.` (task-level torque protection; the task exits to `TASK_IDLE`)
 
 **Resolution**:
 
-1. Actuators are disabled after the protection triggers; provide mechanical support and stop training immediately.
+1. Robot-side overload / velocity / position protection switches the task to `TASK_SERVO_OFF` (actuators disabled), while task-level torque protection exits the task to `TASK_IDLE`; provide mechanical support and stop training immediately.
 2. Read the corresponding flag to identify the protection: joint overload uses `flag_robot_over_load`, velocity protection uses `flag_robot_velocity_protection`, position protection uses `flag_robot_position_protection`, and task-level torque protection uses `flag_robot_torque_protection`; thresholds, position envelopes and latching behavior are described in [Velocity & Position Protection](/fourier-grx-M4/docs/en/reference/protection) and the [User API](/fourier-grx-M4/docs/en/reference/user).
 3. Inspect obstruction, cables, patient posture, task parameters or unexpected external force using the joint index and measured values; do not clear the flag before the cause is understood.
-4. After eliminating the cause, write the corresponding `clear_flag_robot_*` field on `robot/client` (overload / torque protection / velocity / position), or run the clear-fault task (TID 34), then re-enable and verify at low risk. Velocity / position protections are latched; until cleared, other task commands are overridden back to `TASK_SERVO_OFF`. Overload and task-level torque protection also keep their flags; confirm the cause is gone before clearing.
+4. After eliminating the cause, write the corresponding clear field on `robot/client`: `clear_flag_robot_over_load`, `clear_flag_robot_torque_protection`, `clear_flag_robot_velocity_protection`, or `clear_flag_robot_position_protection`, then re-enable following the safety procedure and verify at low risk. The clear-fault task (TID 34) clears actuator fault codes and does not clear these four robot protection flags. Velocity / position protections are latched; until cleared, other task commands are overridden back to `TASK_SERVO_OFF`. Overload and task-level torque protection also keep their flags latched; confirm the cause is gone before clearing.
 
 ## Actuator Communication Timeout Protection
 

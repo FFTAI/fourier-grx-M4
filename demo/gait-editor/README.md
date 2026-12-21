@@ -238,7 +238,7 @@ time_s,left_hip_pitch_joint,left_knee_pitch_joint,right_hip_pitch_joint,right_kn
 
 ## 与 fourier-grx 轨迹回放任务兼容
 
-导出的 JSON 是 `fourier-grx-gait` v1 规范格式（`format: "fourier-grx-gait"`、`version: 1`），CSV 是只包含时间和关节值的简化导出。M4 与 M4L 都导出相同的四个旋转关节 key 和 SDK 关节名（左/右髋、左/右膝），但两者的关节限位（`min` / `max`）不同。
+导出的 JSON 是 `fourier-grx-gait` v1 规范格式（`format: "fourier-grx-gait"`、`version: 1`），CSV 是只包含时间和关节值的简化导出。M4 与 M4L 都导出相同的四个旋转关节 key 和 SDK 关节名（左/右髋、左/右膝），但两者的关节限位（`min` / `max`）不同。编辑器中的 M4 型号用于离线编辑、导出和通用加载器读取；当前 `fourier-grx` 只提供 M4L 机器人实现。
 
 > ⚠️ 轨迹回放任务位于 fourier-grx `m4-lfs` 分支：M4L 的 TID 4700（PD）、4701（PD + 速度前馈）、4702（助力 PD）、4703（助力 DT）和 4704（规划器，只预览参考轨迹、不驱动关节）；没有 M4 回放任务。推荐使用 `model.id` 为 `m4l` 的 JSON（`model.id` 为 `m4` 会被拒绝；缺少 `model` 的 JSON、CSV 和 NPZ 会被接受，但会记录一次型号元数据缺失警告）。M4L 文件可复制到 `~/fourier-grx/resource/m4l/trajectory/`。目录内可以放多个文件，先按格式优先级（JSON → NPZ → CSV）、再按文件名排序；任务运行中修改 `virtual_panel_command_picker_1`（0 开始）即可切换，不需要退出任务。上位机可从 `task/server` 的 `robot_task_state_data` 读取 `trajectory_playlist`（每项含 `index` / `file` / `suffix`）、`trajectory_playlist_count`、`trajectory_playlist_revision`、`trajectory_requested_index`、`trajectory_active_index`、`trajectory_active_file` 和 `trajectory_playback_error`。
 
@@ -264,7 +264,7 @@ rename 04-new-gait.json.part 04-new-gait.json
 通过后再切 4700（或 4701–4703），从低倍速、空载开始。新增或删除文件会改变后续
 索引，上位机应按文件名识别轨迹。详细步骤见[文档站的部署说明](../../docs/examples/gait_editor.md)。
 
-- **M4 JSON 的用途**：M4 JSON 可以被通用加载器 `fourier_grx.tool.fi_trajectory.load_trajectory` 读取（加载器允许 `model.id` 为 `m4`，并保留文件中的关节限位），但当前 M4L 回放任务不接受它；不要把它当作现有回放任务的输入。
+- **M4 JSON 的用途**：M4 JSON 可以被通用加载器 `fourier_grx.tool.fi_trajectory.load_trajectory` 读取（加载器允许 `model.id` 为 `m4`，并按文件中的 `joints[].min/max` 校验样本），但当前 M4L 回放任务不接受它；不要把它当作现有回放任务的输入。
 - **CSV 的型号歧义**：CSV 不包含 `model`、`loop`、`kind` 等元数据。M4 与 M4L CSV 的列名和四个关节列完全相同，任务无法区分二者，会把 M4 CSV 当作 M4L 轨迹按 M4L 限位回放。需要明确型号或循环播放时请使用 JSON，不要把 M4 CSV 放进 M4L 轨迹目录。
 - **助力模式**：4702 用 `virtual_panel_command_param_3`（0 为 buttery 档、1 为 soft 档）插值 PD 增益，在任务激活、同一 TID 重启或切换步态时生效；4703 用同一参数把回放速度缩放到 0.5–1.0×，`virtual_panel_command_switch_2` 开启基于髋力矩与 Pinocchio 重力的自动助力（开启时 `param_3` 不覆盖自动比例），PD 固定为 medium 档。
 - **前馈限制**：4701 的速度前馈只在 T2 的 FSA v3 生效；P1/T1 的 FSA v2 fast 帧没有速度字段，前馈会被丢弃。

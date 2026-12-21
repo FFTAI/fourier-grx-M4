@@ -34,10 +34,10 @@ Difference from Auto Calibrate (TID 4120):
 
 ### Prerequisites
 
-1. All actuators are Servo On (TID=35).
+1. On activation the control program switches all actuators to `SERVO_ON` and then executes ServoOff as part of the sequence (all 8 actuators for 4121; only the target leg's rotary actuators for 4122 / 4123); no prior manual TID 35 is required.
 2. The target zero posture of the rotary joints is confirmed.
 
-> ⚠️ After servo off, the rotary joints produce no torque. Operate with the patient off the device, the robot suspended or reliably supported, and the motion space clear to prevent gravity-driven drops. Single-leg tasks (4122 / 4123) power off only the selected side; the other leg remains under position control and may still exert torque, so do not touch it while positioning.
+> ⚠️ After servo off, the affected actuators produce no torque. Operate with the patient off the device, the robot suspended or reliably supported, and the motion space clear to prevent gravity-driven drops. ServoOff for 4121 passes no actuator index and sends `SERVO_OFF` to all 8 actuators (including the prismatic actuators); 4122 / 4123 send `SERVO_OFF` only to the target leg's rotary actuators [0,1] / [2,3]. On activation `TaskM4LBase.function_on_activate` first sends `SERVO_ON` to all actuators, so the other leg in a single-leg task does not retain its prior control state (its target control mode is changed to `SERVO_ON`) and may still exert torque; do not touch it while positioning.
 
 ## Task Parameters
 
@@ -52,7 +52,7 @@ This task has no configurable parameters and no independent module commands; per
 | Task start flag | `task.flag_task_start` |
 | Task finish flag | `task.flag_task_finish` |
 
-`flag_task_start` is set during the joint servo-off phase (step 1); `flag_task_finish` is set only when SetHome has committed without failure. On a sampling or write failure it stays CLEAR, calibration flags are not set, and the task returns to TASK_IDLE (ServoOff is already active).
+`flag_task_start` is set for the single control cycle in which the ServoOff component is in `STAGE_START` (a pulse at the start of the servo-off flow) and stays CLEAR afterwards; `flag_task_finish` is set only when SetHome has committed without failure. On a sampling or write failure it stays CLEAR, calibration flags are not set, and the task returns to TASK_IDLE (ServoOff is already active).
 
 ### Command Interface
 
@@ -64,7 +64,7 @@ This task takes no command parameters; send the corresponding TID to trigger it.
 
 | Step | TID | Behavior |
 |---|---|---|
-| 1 | — | Executes ServoOff and disables the rotary joints; the operator positions the joints at the target zero posture by hand and holds them still |
+| 1 | — | Executes ServoOff: 4121 sends `SERVO_OFF` to all 8 actuators (including the prismatic actuators), while 4122 / 4123 send `SERVO_OFF` only to the target leg's rotary actuators [0,1] / [2,3]; the operator positions the target rotary joints at the zero posture by hand and holds them still |
 | 2 | 4105 | Set Home: starts from INIT, samples for about 1 s (50/100/200 cycles at 50/100/200 Hz), checks every sample and the mean for finiteness, calls `set_home_position()` to write the mean to the application-layer `home_position`, and restores the original direction and application offset |
 
 On success, the joint targets are reset to the measured positions in the new coordinate frame so the next task does not jump to an old target; `flag_task_finish` and the corresponding calibration flags are set, and the task returns to IDLE.
@@ -73,8 +73,8 @@ On success, the joint targets are reset to the measured positions in the new coo
 
 | TID | Scope | Other Leg |
 |---|---|---|
-| 4122 | Left-leg rotary joints (indices 0-1) | Stays under position control |
-| 4123 | Right-leg rotary joints (indices 2-3) | Stays under position control |
+| 4122 | Left-leg rotary joints (indices 0-1) | Not sent `SERVO_OFF`; activation still sends `SERVO_ON` (may exert torque) |
+| 4123 | Right-leg rotary joints (indices 2-3) | Not sent `SERVO_OFF`; activation still sends `SERVO_ON` (may exert torque) |
 
 Each single-leg task records `flag_calibration_left_leg` / `flag_calibration_right_leg`; the robot-wide `flag_calibration` is set only after both legs are calibrated. Running 4121 sets both leg flags and the robot-wide flag together, so "4122 followed by 4123" and "one run of 4121" produce the same flags.
 
@@ -100,7 +100,7 @@ On failure, deactivation rolls back the uncommitted provisional home and restore
 
 ### Result Verification
 
-- Success: `flag_task_finish` is set, SetHome has committed, and the corresponding calibration flags are set; each rotary joint's application-layer position is close to 0 rad (error < 0.1 rad).
+- Success: `flag_task_finish` is set, SetHome has committed, and the corresponding calibration flags are set; application-layer positions use the newly written zero as reference. The task itself does not verify final posture error, so still check the zero posture and left/right symmetry unloaded afterwards.
 - Failure: `flag_task_finish` stays CLEAR. The robot may already be back in IDLE; **IDLE with `flag_task_finish` clear means a failed shutdown, not a successful calibration**.
 
 ## Principle
@@ -109,7 +109,7 @@ On failure, deactivation rolls back the uncommitted provisional home and restore
 
 Manual calibration assigns zero-posture selection to the operator and coordinate writing to the state machine:
 
-1. **Scope**: 4121 handles all four rotary joints; single-leg variants disable and calibrate only the selected side, and the other side stays outside the flow.
+1. **Scope**: 4121 calibrates all four rotary joints, but ServoOff passes no actuator index, so all 8 actuators (including the prismatic actuators) receive `SERVO_OFF`; single-leg variants (4122 / 4123) send `SERVO_OFF` only to the target leg's rotary actuators [0,1] / [2,3] and calibrate only that side's rotary joints, with the other side outside the calibration flow.
 2. **Mean estimate**: the mean of about one second of encoder positions, `q̄ = (1/N) Σ q_i`, reduces the effect of quantization and jitter in a single sample; once the mean passes the finiteness check, it is written to the application-layer `home_position` as the new 0 rad reference, with the original direction and application offset retained. If the previous run did not commit and a backup exists, the original rollback backup is preserved and never overwritten by a provisional home=0/average; if it committed or no backup exists, the current valid values are backed up again.
 3. **Commit and prevent jumps**: after commit, targets are rebuilt in the new coordinate frame so the next task's position commands start continuously from the current posture instead of jumping to an old target; a failure does not commit or set `flag_task_finish`, and the uncommitted provisional home is rolled back on deactivation.
 

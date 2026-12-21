@@ -29,7 +29,7 @@ nav_order: 6.3
 3. 使用自定义 YAML 时，先确认文件已存在，且位于 `~/fourier-grx/config/<机型小写>/config_<机型>_<版本>_<run_type>.yaml` 对应的位置
 4. 路径规则见 [启动配置文件](/fourier-grx-M4/docs/reference/config_file)，命令说明见 [命令行工具](/fourier-grx-M4/docs/reference/command_line_tool)
 
-`fourier-grx start` 会在启动控制程序前检查配置文件是否存在，缺失时直接提示并退出，不会启动控制程序；`fourier-grx config` 会拒绝写入随包不存在的机型/模式组合，并保留原有配置。若安装或配置过程被中断，脚本会优先恢复 `~/fourier-grx-bak/run.sh` 中保存的旧配置。
+`fourier-grx start` 会在启动控制程序前检查配置文件是否存在，缺失时直接提示并退出，不会启动控制程序；`fourier-grx config` 会拒绝写入随包不存在的机型/模式组合，并保留原有配置。自 `fourier-grx` v4.4.100 起，安装过程中只有执行 `config.sh` 阶段发生配置失败、脚本退出或收到 INT / TERM / HUP 时，才会自动从 `~/fourier-grx-bak/run.sh` 恢复旧配置；解压或 `setup.sh` 阶段中断不会自动恢复 `run.sh`，旧配置仍保留在 `~/fourier-grx-bak/run.sh`（详见[安装问题](/fourier-grx-M4/docs/faq/install)）。`fourier-grx config` 写入失败时会保留原有 `run.sh`。
 
 不要直接重装 SDK —— 重装只会重新部署随包内容，不能修复错误的机型或 `run_type` 选择。
 
@@ -46,9 +46,9 @@ nav_order: 6.3
 
 `M4L` 只是系列名，不是合法的 `name`；`backend` 不能留空，也不能写成 `real`、`zenoh` 等大小写不符的值。`robot` 字段说明见 [启动配置文件 · 机器人相关](/fourier-grx-M4/docs/reference/config_file#机器人相关)。
 
-### 资源路径错误：`Resource path ... not exists` / `m4l.urdf does not exist` / `no trajectory files found`
+### 资源路径错误：`path ... not exists` / `m4l.urdf does not exist` / `no trajectory files found`
 
-**现象**：启动时提示 `Resource path <路径> not exists`，或加载模型时报 `m4l.urdf does not exist`，或轨迹回放任务提示 `no trajectory files found`。
+**现象**：启动时提示 `Resource path <路径> not exists! Set to use current dir path.`，或加载模型时报 `m4l.urdf does not exist`，或轨迹回放任务提示 `trajectory load failed: no trajectory files found in <目录>`。
 
 **处理**：
 
@@ -56,7 +56,7 @@ nav_order: 6.3
 2. 确认 `~/fourier-grx/resource/m4l` 下同时存在 `m4l.urdf` 和 `trajectory/` 目录；只复制 trajectory 而漏掉 URDF 会导致模型加载失败
 3. 资源目录说明见 [资源文件](/fourier-grx-M4/docs/reference/resource_file)，配置项见 [启动配置文件 · 资源文件相关](/fourier-grx-M4/docs/reference/config_file#资源文件相关)
 
-出现 `Resource path ... not exists` 后，程序会退回当前工作目录下的 `resource/<robot.name 小写>`（例如 M4LT2 对应 `resource/m4lt2`），而不是随包资源目录 `resource/m4l`，因此后续往往以 `m4l.urdf does not exist` 或 `no trajectory files found` 的形式再次报错。
+出现 `path ... not exists!` 警告后，程序会退回当前工作目录下的 `resource/<robot.name 小写>`（例如 M4LT2 对应 `resource/m4lt2`），而不是随包资源目录 `resource/m4l`，因此后续往往以 `m4l.urdf does not exist` 或 `no trajectory files found` 的形式再次报错。
 
 ### 启动前退出码与配置校验错误
 

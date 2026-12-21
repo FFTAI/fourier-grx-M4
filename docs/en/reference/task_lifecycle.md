@@ -18,7 +18,7 @@ This page describes how a task is registered, selected, activated, run, and deac
 
 | Layer | Object | Role |
 |-------|--------|------|
-| Command | `TaskMenuM4L` / `TaskCommand` | TIDs such as 4020, 4129, 4210 |
+| Command | `TaskMenuM4L` / `TaskMenuRobotReal` / `TaskMenuGRX` | TIDs such as 4020, 4129, 4210; shared tasks (e.g. 1, 34–36, 960) come from `TaskMenuRobotBase` / `TaskMenuRobotReal` / `TaskMenuGRX` |
 | Management | `FSMManager` / `FSMItem` | Registered tasks, pending TID, current TID, modules |
 | Implementation | `TaskBase` subclass / algorithm model | Computes joint targets and handles protection |
 
@@ -59,7 +59,7 @@ Therefore:
 
 - a TID in an enum does not guarantee registration for the current model;
 - the same TID may map to different implementations on different models;
-- an unregistered TID may be ignored or logged.
+- an unregistered TID is ignored and logged: `set_task_command` returns `FunctionResult.FAIL`, and an unregistered TID written through `task/client` logs `Task command value ... is not supported.`.
 
 ## 3. Hook semantics
 
@@ -117,11 +117,11 @@ Key points:
 
 | Case | Stage | Meaning |
 |------|-------|---------|
+| First start (no executed task → B) | `STAGE_INIT` | First entry into the task; full initialization |
 | A → B | `STAGE_INIT` | Entering from another task; full initialization |
 | A → A | `STAGE_START` | Re-triggering the same task; usually restart / replay |
-| A → A (first start) | `STAGE_START` | Same; `on_activate` is not re-run |
 
-Re-sending the current TID does not call `on_activate` again, but it resets the algorithm stage to `STAGE_START`. Some tasks require this restart for changed parameters to take effect.
+First start and A → B both enter `STAGE_INIT`. Re-sending the current TID does not call `on_activate` again, but it resets the task model stage to `STAGE_START` (component stages are not reset). Some tasks (for example assist PD) require this model-stage reset to apply changed parameters again; `on_activate` is not re-run.
 
 ## 6. Tasks and modules
 
@@ -136,7 +136,7 @@ Task B
 
 - switching tasks clears `components`;
 - the new task's `task_component` list is registered recursively;
-- modules can have their own stage and `on_tick`;
+- component objects are task objects too and can keep their own stage; the composite task invokes component logic, while the FSM executes only the current task;
 - gamepad `R1` selects a module, `R2` double-click confirms;
 - MID values are model- and version-dependent.
 
@@ -165,21 +165,22 @@ Function types:
 
 ## 8. Safety overrides
 
-Before task update, each cycle checks:
+Task commands are not the highest priority. Safety logic acts in two stages:
 
-1. host heartbeat timeout;
-2. `flag_emergent_stop`;
-3. actuator errors / communication timeouts / torque / velocity / position protection.
+- State update and command update (`control_loop_update_state` / `control_loop_update_command`): checks host heartbeat timeout and `flag_emergent_stop` (set by the hardware e-stop or actuator communication timeout) before gamepad/keyboard input and external task commands.
+- After the algorithm stage (`control_loop_protection`): checks actuator errors, joint overload, velocity protection, and position protection; a trigger queues a task switch that takes effect on the next control cycle. Task-level torque protection is checked inside the task's `_function_meta`; after 0.1 s of continuous excess it switches back to `TASK_IDLE`.
 
 | Condition | Behavior |
 |-----------|----------|
 | Heartbeat timeout | Standard models switch to `TASK_SERVO_OFF`; M4LT2 switches to high damping |
-| Hardware e-stop | Standard models disable; M4LT2 enters high-damping braking |
-| Actuator error | Switch to `TASK_IDLE`, set error flag |
-| Actuator communication timeout (0.2 s per actuator) | M4LT2 switches to high damping; P1 / T1 switch to `TASK_SERVO_OFF`; a partial timeout latches and keeps protection active until cleared |
-| Torque / velocity / position protection | Switch to `TASK_SERVO_OFF`; flags latch until cleared |
+| Hardware e-stop / all actuators timing out for ≥ 1.0 s | Sets `flag_emergent_stop`; M4LT1 / P1 switch to `TASK_SERVO_OFF`, M4LT2 enters high-damping braking |
+| Actuator error | Sets `flag_error` and switches to `TASK_IDLE` |
+| Actuator communication timeout (0.2 s per actuator) | Sets `flag_emergent_stop`; M4LT2 switches to high damping, M4LT1 / P1 switch to `TASK_SERVO_OFF`; a partial timeout latches `flag_robot_actuator_timeout` and keeps protection active until cleared |
+| Joint overload (measured torque above `joint_protect_effort` for 0.1 s continuously) | Sets `flag_robot_over_load` and switches to `TASK_SERVO_OFF` |
+| Task-level torque protection (0.1 s continuously above the task limit) | Sets `flag_robot_torque_protection`, pauses the task and switches back to `TASK_IDLE`; latched until explicitly cleared |
+| Velocity / position protection | Switch to `TASK_SERVO_OFF`; flags latch until cleared |
 
-A newly sent task can therefore be overridden by safety logic. When diagnosing “task did not run,” check `flag_emergent_stop`, `flag_host_heartbeat_timeout`, `flag_robot_fault`, and protection flags first.
+A newly sent task can therefore be overridden by safety logic. When diagnosing “task did not run,” check `flag_emergent_stop`, `flag_host_heartbeat_timeout`, `flag_robot_error`, `flag_robot_over_load`, `flag_robot_torque_protection`, and protection flags first.
 
 ## 9. Gamepad behavior
 
@@ -230,7 +231,7 @@ A real task also needs a TID, registration for the target model, cleanup in `on_
 
 ### Command sent but task did not switch
 
-Check registration, `available`, heartbeat / e-stop / protection overrides, and run mode.
+Check registration, `available`, heartbeat / e-stop / protection overrides, and the startup mode and initial task state: `mode: debug` sets the task to `TASK_IDLE` after startup, while `mode: release` enters the `ready_state` flow; the run mode itself does not filter tasks.
 
 ### Parameter changed but has no effect
 

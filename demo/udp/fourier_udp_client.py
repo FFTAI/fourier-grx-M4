@@ -11,8 +11,8 @@ only the Python standard library (socket) plus the local mini_msgpack codec.
 Protocol summary (UDP + MessagePack):
 
 - The robot (server) listens on UDP port 5566.
-- The robot broadcasts {"host": <ip>, "port": 5566} to 255.255.255.255:9527
-  about once per second (auto discovery).
+- The robot broadcasts MessagePack-encoded {"host": <ip>, "port": 5566} to the LAN
+  broadcast address on UDP port 9527 about once per second (auto discovery).
 - Client -> robot packet: {"key": <topic>, "data": {...writable fields...}}
 - Robot -> client packets: {"key": <topic>, "data": {...readable fields...}},
   sent once per topic on every communication cycle to every client that has

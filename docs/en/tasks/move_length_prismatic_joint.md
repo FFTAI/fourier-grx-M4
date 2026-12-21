@@ -16,7 +16,7 @@ nav_exclude: true
 
 | Task | Task ID (TID) | Control |
 |---|---|---|
-| Adjust Length (Prismatic Joint) | **4206** | Position control |
+| Adjust Length (Prismatic Joint) | **4206** | PD |
 
 Task Description:
 

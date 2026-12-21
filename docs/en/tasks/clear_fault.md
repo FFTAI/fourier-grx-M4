@@ -20,7 +20,7 @@ nav_exclude: true
 
 Task Description:
 
-- Clears the fault state of the actuators. If the corresponding error code can be cleared by a reboot, the robot can resume operation; if the error code cannot be cleared by a reboot, the hardware fault must be diagnosed and repaired.
+- Sends the `CLEAR_FAULT` command to all actuators to clear resettable error states; if the error codes disappear, the robot can resume operation; otherwise diagnose the hardware fault and run Servo Reboot (TID 41) only when an actuator restart is actually required.
 
 Task Parameters:
 
@@ -34,14 +34,19 @@ This task has no independent module commands and does not support per-joint cont
 
 Status interface:
 
+This is a generic `TaskRobotReal` actuator task; it does not write `task.flag_task_start` or `task.flag_task_finish` and only clears `task.flag_task_finish` on activation. The state machine returns to `TASK_IDLE` within a few control cycles; confirm completion through `task.robot_task_state` returning to 1 (`TASK_IDLE`).
+
 | Parameter | Interface Mapping | Notes |
 |-----------|------------------|-------|
-| Task start flag | `task.flag_task_start` | SET during the clearing process |
-| Task finish flag | `task.flag_task_finish` | SET when the clear operation completes (confirm the result via `grx.robot_error_codes`) |
+| Task state | `task.robot_task_state` | 34 (`TASK_CLEAR_FAULT`) while running; returns to `TASK_IDLE` (1) afterwards |
+| Actuator error state | `robot.flag_actuator_error` | Per-actuator boolean array on M4L; all entries should be `false` after clearing |
+| Actuator error log | Terminal log | Prints `Actuator i has error! Error code: ...` when an actuator reports an error |
+
+> Note: the `grx.robot_error_codes` field is declared in the interface, but the current `fourier-grx` control loop does not populate it (it remains an empty list), so it cannot confirm the clear result. Use `robot.flag_actuator_error` and the terminal error-code log instead.
 
 Command interface:
 
-This task requires no additional command parameters; sending TID=34 triggers it. After clearing, check whether `grx.robot_error_codes` is an empty list to confirm the fault has been cleared. If error codes persist, the hardware fault must be diagnosed.
+This task requires no additional command parameters; sending TID=34 triggers it. On M4L, receiving TID=34 and activating the task attempts to clear the per-actuator communication-timeout latch; if any actuator is still timing out, the clear is ignored (`clear ignored` in the log), and the latch remains and re-triggers on later cycles. After clearing, confirm that `robot.flag_actuator_error` is all `false`; if errors persist, the hardware fault must be diagnosed.
 
 ## Principle Explanation
 
@@ -51,7 +56,7 @@ This task resets latched fault bits; it is not a fault-diagnosis algorithm:
 
 1. Every actuator receives `CLEAR_FAULT`, requesting removal of resettable fault states, while motion targets are cleared.
 2. The task then writes zero effort and returns to `NONE`, preventing the clear operation from being combined with the previous task's torque output, before switching to `TASK_IDLE`.
-3. The host reads the actual actuator-reported codes through `grx.robot_error_codes` to determine whether the latched bits really cleared. Task completion alone does not prove that every fault disappeared.
+3. The host uses `robot.flag_actuator_error` and the terminal error-code log to determine whether the latched bits really cleared; while an actuator still reports an error, the M4L robot protection also sets `robot.flag_robot_error` and switches the current task back to `TASK_IDLE`. Task completion alone does not prove that every fault disappeared.
 
 Overcurrent, overtemperature, encoder faults, communication loss, and mechanical obstruction each have physical causes that this task neither identifies nor repairs. Non-resettable faults remain reported, making a post-clear error-code check part of the control workflow.
 

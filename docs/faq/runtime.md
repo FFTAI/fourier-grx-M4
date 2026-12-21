@@ -18,24 +18,25 @@ has_toc: true
 **处理**：
 
 1. 先停止训练并确认机械支撑，记录报错中的执行器编号和错误码。
-2. 对照[执行器错误码](/fourier-grx-M4/docs/reference/actuator_error_code)判断错误类型；上位机也可读取 `grx.robot_error_codes`。
-3. 可重启恢复的错误，按[清除错误](/fourier-grx-M4/docs/tasks/clear_fault)执行 TID 34 或对应的清错字段；清错后复查 `grx.robot_error_codes` 是否为空。
+2. 对照[执行器错误码](/fourier-grx-M4/docs/reference/actuator_error_code)判断错误类型；上位机可读取 `robot.flag_actuator_error`（逐执行器错误标志）。当前实现中 `grx.robot_error_codes` 保持为空列表，错误码以日志为准。
+3. 可重启恢复的错误，按[清除错误](/fourier-grx-M4/docs/tasks/clear_fault)执行 TID 34；清错后确认日志不再打印该执行器错误，且 `robot.flag_actuator_error` 对应位恢复为 0。
 4. 错误码仍存在或反复出现时，不要连续清错强行运行。检查执行器供电、线缆、机械卡阻和节点通信，必要时转工程检修；清错成功也不代表可以立即恢复原强度训练。
 
 ## 过力矩、速度或位置保护触发
 
-**现象**：日志出现以下之一，且任务切换为 `TASK_SERVO_OFF`：
+**现象**：日志出现以下之一：
 
-- `Joint <n> effort too high! ... Entering protection state (servo off).`
-- `Joint <n> velocity too high! ... Entering protection state (servo off).`
-- `Joint <n> position out of range! ... Entering protection state (servo off).`
+- `Joint <n> effort too high! ... Entering protection state (servo off).`（关节过载，任务切换到 `TASK_SERVO_OFF`）
+- `Joint <n> velocity too high! ... Entering protection state (servo off).`（速度保护，任务切换到 `TASK_SERVO_OFF`）
+- `Joint <n> position out of range! ... Entering protection state (servo off).`（位置保护，任务切换到 `TASK_SERVO_OFF`）
+- `Torque Protection, over torque ... Exiting to Idle Task.`（任务级力矩保护，任务退出到 `TASK_IDLE`）
 
 **处理**：
 
-1. 保护触发后执行器已失能，立即做好机械支撑并停止训练。
+1. 机器人侧过载 / 速度 / 位置保护会把任务切到 `TASK_SERVO_OFF`（执行器失能），任务级力矩保护会退出当前任务回到 `TASK_IDLE`；立即做好机械支撑并停止训练。
 2. 读取对应标志确认具体类型：关节过载用 `flag_robot_over_load`，速度保护用 `flag_robot_velocity_protection`，位置保护用 `flag_robot_position_protection`，任务级力矩保护用 `flag_robot_torque_protection`；阈值、位置包络和锁存行为见[速度保护与位置保护](/fourier-grx-M4/docs/reference/protection)及[User 接口](/fourier-grx-M4/docs/reference/user)。
 3. 结合日志中的关节号、测量值排查卡阻、线缆、患者姿态、任务参数或异常外力；不要在原因未明时直接清除标志。
-4. 排除原因后，向 `robot/client` 写入对应的 `clear_flag_robot_*`（过载 / 力矩保护 / 速度 / 位置），或执行清错任务（TID 34），再重新使能并低风险验证。速度 / 位置保护为锁存保护，未清错前其他任务会被强制覆盖回 `TASK_SERVO_OFF`；过载和任务级力矩保护也会保持标志，清错前应先确认原因已排除。
+4. 排除原因后，向 `robot/client` 写入对应清错字段：`clear_flag_robot_over_load`、`clear_flag_robot_torque_protection`、`clear_flag_robot_velocity_protection` 或 `clear_flag_robot_position_protection`，再按安全流程重新使能并低风险验证。清错任务（TID 34）用于清除执行器故障码，不负责清除这四个机器人保护标志。速度 / 位置保护为锁存保护，未清错前其他任务命令会被强制覆盖回 `TASK_SERVO_OFF`；过载和任务级力矩保护也会保持标志锁存，清错前应先确认原因已排除。
 
 ## 执行器通信超时保护
 

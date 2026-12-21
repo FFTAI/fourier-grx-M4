@@ -56,7 +56,7 @@ The robot ships with the `fourier-grx` package preinstalled, but preinstallation
 
 For version upgrades on an installed robot, use [Firmware Update](/fourier-grx-M4/docs/en/quickstart/firmware_update).
 
-Confirm the USB gamepad is connected to the controller, then start the control program on the controller:
+Confirm the USB gamepad (or keyboard) is connected to the controller, then start the control program on the controller:
 
 ```bash
 fourier-grx start
@@ -66,11 +66,11 @@ The terminal shows the active task after startup. If the process exits immediate
 
 ## Gamepad Operation
 
-The buttons below follow the XBOX layout; names may differ on other gamepads. Confirm the active task in the `fourier-grx start` terminal before operating.
+The shipped M4L debug configs enable the keyboard (`use_keyboard: true`) and disable the gamepad (`use_joystick: false`) by default; to use a gamepad, set `use_joystick: true` and disable `use_keyboard` in the active config (see [Run Modes](/fourier-grx-M4/docs/en/reference/run_type)). Button labels depend on `peripheral.joystick_type`: the shipped default is `LUBANCAT`; with the XBOX layout, `square` is A, `triangle` is X, and `logo` is Logo. Other gamepads may use different names; confirm the active task in the `fourier-grx start` terminal before operating.
 
 ### Normal Operation
 
-1. Press `Y` to enter **Walking Mode**.
+1. With `use_joystick: true`, press the walk shortcut (`triangle`; `X` on the XBOX layout) to enter **Walking Mode**.
 2. The leg joints unlock and the robot is ready to walk.
 
 ### Faults and Emergency Stop
@@ -115,7 +115,7 @@ Open `http://192.168.137.220:8000` in a browser on any computer in the same LAN.
 > ⚠️ **Note**
 >
 > - Panel changes are **not sent automatically** — click **Send** on the card to dispatch them.
-> - Joystick and panel values are **latched** on the robot: the last value sent stays in effect until a new value overwrites it or the task changes. Pressing **Reset** only returns the pointer to zero — **it does not stop the robot**.
+> - Joystick and panel values are **latched** on the robot: the last value sent stays in effect until a new value overwrites it; switching tasks does not reset the latched values. Pressing **Reset** only returns the pointer to zero — **it does not stop the robot**.
 
 For options and port details, see [Command Line Tool · `fourier-grx web`](/fourier-grx-M4/docs/en/reference/command_line_tool#fourier-grx-web-detailed-instructions).
 

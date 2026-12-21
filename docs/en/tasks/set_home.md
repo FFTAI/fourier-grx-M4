@@ -18,16 +18,18 @@ This page states the availability of TID 999 on M4L and maps it to the dedicated
 | Set Home | **999** | Zero setting |
 
 > ⚠️ **This task is not implemented on M4L.** TID 999 is defined in the general robot task table `TaskMenuGRX.TASK_SET_HOME`; `TaskMenuM4L` (the 4000–4999 range) has no matching implementation. Sending 999 neither moves a joint nor establishes a zero reference.
+>
+> The generic `TaskMenuRobotReal.TASK_SET_HOME` (TID 32) is registered under `RobotName.Base`, but the FSA actuator control-mode mapping has no `SET_HOME` entry, so it is not a valid M4L calibration entry point either; use the calibration tasks in the table below.
 
 ## Replacement Tasks
 
 | Replacement task | TID | When to use | Behavior and constraints |
 |---|---|---|---|
-| [Auto Calibrate (Prismatic Joint)](/fourier-grx-M4/docs/en/tasks/calibrate_home_prismatic_joint) | 4210 | First task after every power-on | Drives the full travel against the mechanical limit, then writes the software zero; the movement phase lasts up to ~120 s |
+| [Auto Calibrate (Prismatic Joint)](/fourier-grx-M4/docs/en/tasks/calibrate_home_prismatic_joint) | 4210 | First task after every power-on | Sweeps against the mechanical limit and writes the software zero; the movement phase lasts up to ~120 s, and on timeout it still powers off and writes the current measured position as zero (see the task page) |
 | Manual Set Home (Prismatic Joints) | 4203 | After manual locking-pin alignment | Writes the current measured position as the software zero; refuses to write while any actuator is enabled (v4.4.97+), so run TID 36 first |
 | [Auto Calibrate (Rotary Joint)](/fourier-grx-M4/docs/en/tasks/rotary_joint_auto_calibrate) | 4120 | Standard rotary calibration after 4210, or when the zero is lost | Boundary detection → power-off drop → application-layer zero write; both feet off the ground |
 | [Set Home (Rotary Joint)](/fourier-grx-M4/docs/en/tasks/set_home_rotary_joint) | 4103 | After manual locking-pin alignment, for an actuator-level absolute zero | Servo off → absolute-encoder zeroing → actuator reboot; ~11 s |
-| [Manual Calibrate (Rotary Joint)](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) | 4121 | Custom zero posture with both legs positioned by hand | Both legs' rotary joints are powered off; after positioning, ~1 s of samples is averaged into the application-layer zero |
+| [Manual Calibrate (Rotary Joint)](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) | 4121 | Custom zero posture with both legs positioned by hand | All 8 actuators are powered off; after positioning, ~1 s of samples is averaged into the application-layer zero for the four rotary joints |
 | [Manual Calibrate · Left Leg (Rotary Joint)](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) | 4122 | Left-leg positioning only; the right leg stays in support | Only the left leg's rotary joints are powered off and zeroed |
 | [Manual Calibrate · Right Leg (Rotary Joint)](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) | 4123 | Right-leg positioning only; the left leg stays in support | Only the right leg's rotary joints are powered off and zeroed |
 
@@ -37,7 +39,7 @@ This page states the availability of TID 999 on M4L and maps it to the dedicated
 2. When 4120 is needed, run 4210 before 4120; reversing the order invalidates joint position data.
 3. Insert and align the locking pins before manual zero setting (4103 / 4203); manual positioning (4121–4123) does not require pins. Remove all pins after calibration and before any motion task.
 4. Exit any motion task before triggering calibration. The replacement tasks power joints off or drive them against mechanical limits; see [Joint Zero Calibration](/fourier-grx-M4/docs/en/usage/calibrate) for the safety requirements.
-5. Verify completion flags and joint deviations as described in [Joint Zero Calibration](/fourier-grx-M4/docs/en/usage/calibrate), and follow its troubleshooting steps on failure. A task that returns to IDLE without setting its completion flag has failed; that is not a successful calibration.
+5. Verify the result as described in [Joint Zero Calibration](/fourier-grx-M4/docs/en/usage/calibrate), and follow its troubleshooting steps on failure. For 4103, 4120, 4121–4123, and 4210, returning to IDLE without setting `task.flag_task_finish` means a failed shutdown, not a successful calibration; standalone 4203 sets the robot calibration flag `robot.flag_calibration` (reported as `robot.flag_robot_calibration`) on completion but never writes `flag_task_finish` (it stays CLEAR), so its failure cannot be judged from that flag alone.
 
 ## Related Tasks
 

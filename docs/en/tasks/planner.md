@@ -47,11 +47,13 @@ The table lists every Planner TID, its executing counterpart, and the parameter 
 | Assisted Forward Walking – Harmonic Fitting (Knee Restriction, dt Mode) | **4511** | 4311 | [Task parameters](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_harmonic_assist_adjust_dt); `param_4` playback speed; `switch_1` automatic assist (torque evaluation); table knee limit + virtual-user extra limit |
 | Trajectory Playback (Playlist) | **4704** | 4700 | [Task parameters](/fourier-grx-M4/docs/en/tasks/trajectory_playback); `param_1` 0.1–2.0×; `param_2` transition 0.5–5.0 s; `virtual_panel_command_picker_1` selects the file |
 
+> 4507–4509 all read virtual-user leg lengths and left/right knee restrictions, using the larger value as the shared minimum knee angle.
+
 ## Interface
 
-Planner tasks are activated by TID through a lightweight activation/deactivation path, not the executing task's full motion activation sequence. Activation does not enable actuators or write joint targets; it only advances the model and reports references. `rehab.reference_joint_position` / `rehab.reference_joint_velocity` are model output, not encoder measurements.
+Gait Planners (4401–4412, 4501–4511) are activated by TID through a lightweight activation/deactivation path, not the executing task's full motion activation sequence; 4704 follows the trajectory-playback activation/deactivation flow but does not enable actuators. All Planners avoid enabling actuators or writing joint targets on activation; they only advance the model and report references. `rehab.reference_joint_position` / `rehab.reference_joint_velocity` are model output, not encoder measurements.
 
-Each control cycle still generates the trajectory and merges it into the joint position protection envelope exactly as the executing task does (widening only, never narrowing; restored on deactivation). For gait Planners, deactivation clears `rehab.step_frequency` and `rehab.gait_*`; send the TID again to resume preview.
+Each control cycle still advances the model and reports references, and merges the trajectory into the joint position protection envelope exactly as the executing task does (widening only, never narrowing; restored on deactivation); gait models rebuild the trajectory only when parameters change and reuse the cached trajectory otherwise. For gait Planners, deactivation clears `rehab.step_frequency` and `rehab.gait_*`; send the TID again to resume preview.
 
 ### Gait Planner Reported Fields
 
@@ -60,11 +62,11 @@ Each control cycle still generates the trajectory and merges it into the joint p
 | `rehab.reference_joint_position`<br>`rehab.reference_joint_velocity` | Reference position / velocity for the current control cycle (rad, rad/s); the values advance with time. |
 | `rehab.reference_joint_position_max`<br>`rehab.reference_joint_position_min` | Per-joint trajectory extremes over the cyclic segment (start/end transitions excluded), in rad, URDF frame (hip flexion negative). **Order: [hip_L, knee_L, hip_R, knee_R]**; the legs are in opposite phase, so the union of both legs is the full hip range. |
 | `rehab.step_frequency` | Step frequency (steps/min). |
-| `rehab.gait_name` | Current coefficient-table key (e.g. `m4_5x4_land_3`), traceable back to the m4 source table; empty string after deactivation. 4407–4409 only. |
-| `rehab.gait_amplitude_level` | `param_1` hip amplitude level (1–4). 4407–4409 only. |
-| `rehab.gait_knee_restriction_deg` | `param_2` knee-extension restriction level (0 / 5 / 10 / 15°). 4407–4409; 4510–4511 echo the table level only, without the virtual-user extra limit. |
-| `rehab.gait_speed_level` | `param_3` cadence level (1–6). 4407–4409 only. |
-| `rehab.gait_stride_time_s` | Actual stride time (s), quantized to whole frames. 4407–4409 only. |
+| `rehab.gait_name` | Current coefficient-table key (e.g. `m4_5x4_land_3`), traceable back to the m4 source table; empty string after deactivation. 4407–4409 and 4510–4511. |
+| `rehab.gait_amplitude_level` | `param_1` hip amplitude level (1–4). 4407–4409 and 4510–4511. |
+| `rehab.gait_knee_restriction_deg` | `param_2` knee-extension restriction level (0 / 5 / 10 / 15°). 4407–4409 and 4510–4511; 4510–4511 echo the table level only, without the virtual-user extra limit. |
+| `rehab.gait_speed_level` | `param_3` cadence level (1–6). 4407–4409 and 4510–4511. |
+| `rehab.gait_stride_time_s` | Actual stride time (s), quantized to whole frames. 4407–4409 and 4510–4511. |
 
 ### 4704 Reported Fields
 
@@ -84,8 +86,8 @@ The Planner reuses the executing model per task family; the table lists family d
 | Basic gait | 4401–4406 | Same DSP/VHIP generator as the executing task | Same as the executing task |
 | Harmonic fitting | 4407–4409 | Coefficient-table replay (4 × 4 curves × 6 cadence levels) | `param_1`–`param_3` (read every cycle); 4408 / 4409 add `param_4` assist ratio; 4409 adds `switch_1` automatic assist |
 | High-lift | 4410–4412 | DSP high-lift; `param_3` is the target ground clearance | 4411 adds `param_4` assist ratio; 4412 adds `param_4` playback speed and `switch_1` automatic assist |
-| Knee-restricted basic | 4501–4506 | Executing-task model + shared knee restriction | Larger of left/right restrictions; `param_6` inactive on forward-walking variants |
-| Knee-restricted high-lift | 4507–4509 | High-lift + shared knee restriction | 4507 also reads user leg lengths and left/right restrictions; 4508 `param_4` assist ratio; 4509 `param_4` playback speed and `switch_1` |
+| Knee-restricted basic | 4501–4506 | Executing-task model + shared knee restriction | Larger of left/right restrictions; `param_6` inactive (base height is computed from the knee limit and leg lengths) |
+| Knee-restricted high-lift | 4507–4509 | High-lift + shared knee restriction | 4507–4509 all also read user leg lengths and left/right restrictions; 4508 `param_4` assist ratio; 4509 `param_4` playback speed and `switch_1` |
 | Knee-restricted harmonic | 4510–4511 | Coefficient table + table knee limit + virtual-user extra limit | `param_4` assist ratio (4510) or playback speed (4511); 4511 also uses `switch_1` |
 
 ### Harmonic Fitting Levels and Envelopes
@@ -112,9 +114,9 @@ The knee **extension floor** equals the restriction level of that row (0 / 5 / 1
 The Planner inherits each executing task's algorithm and cuts actuator output out of the task lifecycle: it runs only the control model's computation and reporting paths.
 
 1. **Same model**: each Planner inherits its executing counterpart, so DSP/VHIP COM and foot generation, inverse kinematics, harmonic phase sampling, common knee restriction, PD interpolation, and dt playback clocks share the same code; there is no separate approximate preview formula.
-2. **Replacement activation**: activation initializes only input/output buffers, model parameters, and the position protection envelope, not the executing task's full motion activation sequence. `_function_meta()` still advances the algorithm state machine every control cycle, so references advance with time and automatic dt assist evaluates current feedback.
+2. **Replacement activation**: gait Planners initialize only input/output buffers, model parameters, and the position protection envelope, not the executing task's full motion activation sequence; 4704 follows the trajectory-playback loading flow but still does not enable actuators or write joint targets. `_function_meta()` still advances the algorithm state machine every control cycle, so references advance with time and automatic dt assist evaluates current feedback.
 3. **Kept in the model**: computed `joint_target_position` and Kp/Kd remain in the task model and report buffers.
-4. **Preview metrics**: per-joint `max/min` values are computed over the cyclic segment, cadence from the generated period, and harmonic Planners additionally report gait keys and levels.
+4. **Preview metrics**: per-joint `max/min` values are computed over the cyclic segment, cadence from the generated period, and harmonic Planners (including 4510 / 4511) additionally report gait keys and levels.
 
 ### Usage Boundaries
 
@@ -129,7 +131,7 @@ The Planner validates only what reference a given input and model state produces
 | Situation | System behavior | Recovery |
 |---|---|---|
 | Invalid or out-of-range panel parameter | Handled by the default, clamp, or hold-current rule on the corresponding parameter page | Correct the parameter and reactivate |
-| 4704 trajectory file missing, malformed, or rejected by validation | Reported through `trajectory_playback_error`; the current trajectory is retained and not retried automatically | Fix the file or reselect `picker_1` |
+| 4704 trajectory file missing, malformed, or rejected by validation | Reported through `trajectory_playback_error`; the current trajectory is retained if one is active, or the latched safe position is held if none is active; not retried automatically | Fix the file or reselect `picker_1` |
 | 4704 stopped, then continue or switch files | Stop is terminal for the current activation | Send the same TID again or re-enter the task |
 
 ## Related Tasks

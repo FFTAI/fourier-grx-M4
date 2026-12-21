@@ -22,7 +22,7 @@ This page describes the gait source, panel levels, interfaces, and exception han
 | Passive forward walking – harmonic fitting + velocity feedforward | **4113** | PD + velocity feedforward |
 | Passive forward walking – harmonic fitting · POSITION + velocity feedforward | **4127** | POSITION + velocity feedforward |
 
-> The POSITION + velocity feedforward variant runs the actuator position loop; its parameters match the PD variants.
+> The POSITION + velocity feedforward variant runs the actuator position loop using the model's position/velocity loop PID; its parameters match the PD variants, and task-side load detection and PD ramping are disabled.
 
 > Before v4.4.69 this task used TID 4113; since v4.4.69 the task is 4131 and 4113 is the PD + velocity-feedforward variant. A host that keeps the old ID calls the feedforward variant, so update the task table after a firmware upgrade. Full mapping: [Task List – Version Compatibility](/fourier-grx-M4/docs/en/tasks#version-compatibility).
 
@@ -30,7 +30,7 @@ Applicable models: M4L (P1 / T1 / T2).
 
 Task description:
 
-- Only the gait source differs from [Passive Forward Walking (4129)](/fourier-grx-M4/docs/en/tasks/forward_walk_passive): 4129 derives joint trajectories online from the LIPM inverted-pendulum model using step length and walking speed, while this task replays a periodic joint curve sampled from the Fourier (harmonic) coefficients stored in the Fourier-GRX main table.
+- Only the gait source differs from [Passive Forward Walking (4129)](/fourier-grx-M4/docs/en/tasks/forward_walk_passive): 4129 generates joint trajectories online with DSP (LIPM plus double-support Hermite) from step length and walking speed, while this task replays a periodic joint curve sampled from the Fourier (harmonic) coefficients stored in the Fourier-GRX main table.
 - The curve shape is fixed, selected from 16 curves by the hip swing amplitude level and the knee restriction level; the cadence level changes timing only, and the three levels are independent.
 - 4113 shares the trajectory and panel parameters of 4131 and only adds reference velocity feedforward during execution; FSA v2 fast PD frames on P1/T1 have no velocity field, so the feedforward is dropped at the protocol layer. T2's FSA v3 PD frame can carry `v_radps`, but the firmware semantics and actual effect remain to be confirmed.
 
@@ -43,7 +43,7 @@ Task description:
 | Cadence level | `int` | 3 | [1, 6] | Changes timing only, not the curve shape. Level 1 is the slowest (5.25 s per stride) and level 6 the fastest (3.0 s per stride). Invalid or ≤ 0 values keep the current level. |
 | Start motion flag | `bool` | false | (true, false) | Whether to start motion. true = start; has no effect if motion is already running. |
 | Stop motion flag | `bool` | false | (true, false) | Whether to stop motion. true requests a stop that takes effect at the end of the current loop window. |
-| Pause motion flag | `bool` | false | (true, false) | Whether to pause motion. true = pause; the task must be restarted to resume. |
+| Pause motion flag | `bool` | false | (true, false) | Whether to pause motion. true = pause; the pause flag latches, so leave to another task and re-enter this task (deactivation resets it) or restart the controller to resume. |
 | Enable torque protection | `bool` | false | (true, false) | Whether to enable the torque protection feature. |
 | Torque protection limit | `float` | None | [0.0, 200.0] | Maximum allowable output torque for any joint during walking, in Nm. Effective only when torque protection is enabled; disabled by default. |
 
@@ -125,10 +125,10 @@ This task has no independent module commands and does not support per-joint cont
 
 ### Trajectory Generation and Level Timing
 
-Panel parameters are read every control cycle, but the whole trajectory is generated only once, after the task is entered and before start is pressed:
+Panel parameters are read every control cycle. During `STAGE_START` after task entry and before start, the trajectory is generated from the current levels or reused from cache when the levels are unchanged; it is not rebuilt after start:
 
 - Changing levels before start applies immediately to the coming walk.
-- Changing levels while walking (including cadence) does not affect the running trajectory; it takes effect only after the task is stopped and started again.
+- Changing levels while walking (including cadence) does not rebuild the running trajectory; stop and re-issue the task (returning to `STAGE_START`) to regenerate it with the new levels. The reported fields immediately read the new levels (`gait_name`, `gait_amplitude_level`, `gait_knee_restriction_deg`, `gait_speed_level`), while `gait_stride_time_s` and the actually played trajectory keep the old values until regeneration.
 
 ### Execution Stages
 
@@ -153,11 +153,11 @@ With torque protection enabled, any joint torque must exceed the protection limi
 | Condition | System behavior | Recovery |
 |---|---|---|
 | Torque protection trips | Exits the task immediately and switches to `TASK_IDLE`; `flag_robot_torque_protection` is set and latched, and is not cleared when the task exits | Write `clear_flag_robot_torque_protection` from the host, check the load and limit, then re-issue the task |
-| Torque protection disabled (default) | The task does not monitor joint torque; the reference trajectory runs as usual | Enable `switch_1` and set `param_9` when software torque protection is required |
+| Torque protection disabled (default) | Over-torque protection is not evaluated; in the loop segment, load detection and PD ramping still run with the 4131 thresholds, and the reference trajectory runs as usual | Enable `switch_1` and set `param_9` when software torque protection is required |
 
 ## Related Tasks
 
-- [Passive Forward Walking (4129)](/fourier-grx-M4/docs/en/tasks/forward_walk_passive): the counterpart task whose trajectory is generated online by the LIPM from step length and walking speed.
+- [Passive Forward Walking (4129)](/fourier-grx-M4/docs/en/tasks/forward_walk_passive): the counterpart task whose trajectory is generated online by DSP (LIPM + double support) from step length and walking speed.
 - [Assisted Forward Walking – Harmonic Fitting (PD Mode, 4132)](/fourier-grx-M4/docs/en/tasks/rotary_joint_forward_walk_harmonic_assist_adjust_pd) and [Assisted Forward Walking – Harmonic Fitting (dt Mode, 4133)](/fourier-grx-M4/docs/en/tasks/rotary_joint_forward_walk_harmonic_assist_adjust_dt): same gait source with an assist ratio.
 - [Passive Forward Walking – Harmonic Fitting (Knee Restriction)](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_harmonic): the 4131 entry point in the knee-restriction task group.
 - [Planner (4407)](/fourier-grx-M4/docs/en/tasks/planner): generates a trajectory preview without sending joint commands.
@@ -174,6 +174,6 @@ The core principle is **offline curve fitting with online phase-based playback**
 2. **Harmonic reconstruction**: each joint uses `q(φ)=a0+Σ[k=1..K](a_k·cos(2πkφ)+b_k·sin(2πkφ))`, with `φ∈[0,1)` and `K=10` in the current tables. `a0` sets the mean posture, lower harmonics define the main gait shape, and higher terms add local detail. Left/right phase offsets are embedded in their separate coefficients.
 3. **Adding a time axis**: the cadence level gives a target stride time `T_stride`, quantized as `N=round(T_stride/Δt)` frames with an actual period `N·Δt`. Frame `n` has `φ=(n mod N)/N`. Cadence therefore changes the playback rate of the same curve shape, and the reported cadence is `60/(N·Δt/2)`.
 4. **Transitions and looping**: cubic Hermite segments join the standing reference to cycle frame zero, with endpoint slopes bounded for monotonicity. Loop windows contain complete left/right cycles for phase-continuous wraparound. Output is clipped to hip `−90°…40°` and knee `0°…110°`, and final positions are differentiated for velocity.
-5. **Common execution pipeline**: measured positions are held before start; after start the robot takes 2.5 seconds to enter the first gait frame, then runs start, loop, and ending playback. Outer position smoothing, output limits, load-energy detection, and PD ramping remain active. Interaction torque can affect load detection and tracking error but never rewrites the Fourier coefficients online.
+5. **Common execution pipeline**: measured positions are held before start; after start the robot takes 2.5 seconds to enter the first gait frame, then runs start, loop, and ending playback. Outer position smoothing and output limits remain active; 4131 / 4113 keep load-energy detection and PD ramping (the 4127 POSITION variant disables task-side load detection and PD ramping). Interaction torque can affect load detection and tracking error but never rewrites the Fourier coefficients online.
 
 > Compatibility: this page describes the default behavior of `fourier-grx` v4.4.82 and later; earlier versions differ in the six stride times, the gait-entry duration, torque-protection debounce, and protection-flag latching. See the [changelog](/fourier-grx-M4/docs/en/changelog) for version history.

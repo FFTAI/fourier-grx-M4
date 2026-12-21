@@ -41,8 +41,8 @@ M4L rotary joints (hip/knee) use absolute encoders and retain their zero point a
 | Task exclusivity | Exit any motion task first; do not trigger another motion task during calibration |
 | Locking pins | Insert the pins into the joint positioning holes and confirm alignment before manual zero setting (TID 4103 / 4203). Automatic calibration (TID 4120 / 4210) and manual calibration (TID 4121–4123) do not require pins. Remove all pins after calibration and before running any motion task |
 | TID 4210 | The leg-length mechanism moves automatically; keep a safe distance and keep both robot legs free of external obstruction |
-| TID 4120 | Rotary joints slowly travel to their mechanical limits and then drop under gravity when powered off; keep the joints unobstructed |
-| TID 4103 / 4121–4123 | TID 4103 removes torque and reboots the actuators; TID 4121 powers off both legs, and TID 4122 / 4123 power off only the target leg. Support the robot reliably to prevent joint drop or unintended contact |
+| TID 4120 | Rotary joints slowly travel to their mechanical limits, move back at a limited rate after detection, and then drop under gravity when powered off; keep the joints unobstructed throughout |
+| TID 4103 / 4121–4123 | TID 4103 removes torque and reboots the actuators; TID 4121 powers off all actuators (including the prismatic joints), and TID 4122 / 4123 power off only the target leg's rotary joints. Support the robot reliably to prevent joint drop or unintended contact |
 
 ## Procedure
 
@@ -57,7 +57,7 @@ M4L rotary joints (hip/knee) use absolute encoders and retain their zero point a
 4. Run the power-on sequence: 4210 first, then 4120 if needed.
 5. For manual zero setting or positioning, select 4203 / 4103 / 4121–4123 from the calibration task table and follow the locking-pin requirements above.
 6. Verify the result as described in Verification.
-7. To exit, press `Ctrl+C` twice: the first press does not end the process; the second confirms exit.
+7. Press `Ctrl+C` once to exit: the main program catches `KeyboardInterrupt`, cleans up, and exits after printing `main program KeyboardInterrupt...` and `main program stop...`.
 8. Wait for the terminal to confirm the process has ended; before leaving, make sure the robot has stopped and is safely supported.
 
 ## Calibration Tasks (TIDs and Triggers)
@@ -67,31 +67,29 @@ All calibration tasks have no configurable parameters. In Debug Mode, select the
 | Task family | Task | TID | When to run | Notes |
 |-------------|------|-----|-------------|-------|
 | Power-on auto calibration | [Auto Calibrate (Prismatic Joints)](/fourier-grx-M4/docs/en/tasks/calibrate_home_prismatic_joint) | 4210 | First task after every power-on | Leg length contracts to minimum then zeroes; the movement phase lasts up to ~120 s and can finish earlier once all joints meet the arrival criteria |
-| Power-on auto calibration | [Auto Calibrate (Rotary Joints)](/fourier-grx-M4/docs/en/tasks/rotary_joint_auto_calibrate) | 4120 | After 4210, as needed | Boundary detection → power-off drop → zero write; ~60 s |
+| Power-on auto calibration | [Auto Calibrate (Rotary Joints)](/fourier-grx-M4/docs/en/tasks/rotary_joint_auto_calibrate) | 4120 | After 4210, as needed | Boundary detection and return (60 s timeout each) → power-off drop → ~1 s sampled zero write |
 | Manual zero setting | Manual Set Home (Prismatic Joints) | 4203 | After manual pin alignment | Writes the current measured position as the software zero |
 | Manual zero setting | [Manual Set Home (Rotary Joints)](/fourier-grx-M4/docs/en/tasks/set_home_rotary_joint) | 4103 | After manual pin alignment | Actuator absolute-encoder zeroing and reboot; ~11 s |
-| Manual positioning | [Manual Calibrate (Rotary Joints)](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) | 4121 | When a custom zero posture is needed | Power off the joints, position them by hand, then write the zero point |
-| Manual positioning | [Manual Calibrate · Left Leg (Rotary Joints)](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) | 4122 | For single-leg positioning | Left leg only; the other leg remains under position control |
-| Manual positioning | [Manual Calibrate · Right Leg (Rotary Joints)](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) | 4123 | For single-leg positioning | Right leg only; the other leg remains under position control |
+| Manual positioning | [Manual Calibrate (Rotary Joints)](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) | 4121 | When a custom zero posture is needed | Position the joints at the target zero and hold still before triggering; the task powers off, then immediately samples for ~1 s to write the zero (no pause for positioning) |
+| Manual positioning | [Manual Calibrate · Left Leg (Rotary Joints)](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) | 4122 | For single-leg positioning | Position first, then trigger; only the left-leg rotary joints power off while the other leg stays under position control, followed by ~1 s of sampling |
+| Manual positioning | [Manual Calibrate · Right Leg (Rotary Joints)](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) | 4123 | For single-leg positioning | Position first, then trigger; only the right-leg rotary joints power off while the other leg stays under position control, followed by ~1 s of sampling |
 
 > Compatibility: TID 4122 / 4123 require `fourier-grx` v4.4.53 or later; from v4.4.97, TID 4203 refuses to write while any actuator remains enabled, so run ServoOff (TID 36) first. See the [changelog](/fourier-grx-M4/docs/en/changelog) for other version differences.
 
 ## Verification
 
-After calibration, the terminal prints a deviation array for each joint. Both checks below must pass:
+Calibration tasks print joint position arrays to the terminal (SetHome-type tasks print `original position`, `averaged position`, and `new position ... measured/application`; 4103 prints `TaskM4SetHome get current joint position` rounded to two decimals in rad). Check the completion criterion for each task:
 
-| Check | Criterion |
-|-------|-----------|
-| Task completion | The corresponding task's `flag_task_finish` is set; 4120 / 4121–4123 also set `flag_calibration` |
-| Deviation array | The absolute value of each joint deviation is ≤ 1° (the printed values are in degrees) |
+| Task | Completion criterion |
+|------|----------------------|
+| 4210 / 4120 | The task's `flag_task_finish` is set, `flag_robot_calibration` is set, and the completion message appears in the log |
+| 4203 | The write completes and the task returns to `TASK_IDLE`, `flag_robot_calibration` is set, and the log prints `new position of prismatic joints` and `finished setting home of prismatic joints`; running this task alone does not set `flag_task_finish` |
+| 4103 | `flag_task_finish` is set and the log prints the joint positions after reboot; this task does not set `flag_robot_calibration` |
+| 4121–4123 | `flag_task_finish` is set, `flag_robot_calibration` is set, and the log prints `calibration complete — home position set.` |
 
-If the robot returns to IDLE while `flag_task_finish` is not set, the task ended in failure; this is not a successful calibration.
+If the task returns to IDLE without meeting the completion criterion above, it ended in failure; this is not a successful calibration. 4122 / 4123 calibrate only the target leg while the other leg stays under position control; in the current implementation, a successful write from either single-leg task also sets the robot-wide `flag_robot_calibration`.
 
-With 4122 / 4123, the robot-wide `flag_calibration` is set only after both legs are calibrated; see [Manual Calibrate (Rotary Joints)](/fourier-grx-M4/docs/en/tasks/rotary_joint_manual_calibrate) for the flag combination.
-
-If any absolute deviation is > 1°, re-run the corresponding calibration task.
-
-After calibration, check the zero posture and left/right symmetry without a patient before running any motion task.
+After calibration, each rotary joint's application-layer position should be close to 0 rad: 4103 writes the actuator absolute zero, while the other tasks write the software-layer `home_position`. After calibration, check the zero posture and left/right symmetry without a patient before running any motion task; if a joint position deviates clearly or left/right asymmetry appears, re-run the corresponding calibration task.
 
 ## Troubleshooting
 

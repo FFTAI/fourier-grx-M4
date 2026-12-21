@@ -14,6 +14,8 @@ nav_exclude: true
 
 This page is for rehabilitation therapists and on-site therapy teams. It covers preparation, mode selection, parameter interpretation, monitoring, and documentation for one M4L standing or walking session. Task parameters, interface fields, and low-level behavior are defined in the engineering documentation.
 
+The parameters and status fields in this page follow the `fourier-grx` User API and task pages. Patient management, training reports, and upper-computer UI are provided separately by the on-site M4 upper computer and are not part of the `fourier-grx` repository; this page does not rely on those UI or export features.
+
 > ⚠️ **Scope**
 >
 > The robot is a training device, not a diagnostic device. This page describes what the equipment can do and is not a prescription; eligibility, training intensity, contraindications, and stop criteria are determined by qualified clinicians using the patient's condition, the product manual, and local institutional policy. A trained person and the hardware emergency stop take priority over any software operation.
@@ -81,14 +83,14 @@ Select a task family from the treatment goal, then the specific task and paramet
 | Precomputed gait with level adjustment | [Passive Forward Walking – Harmonic Fitting](/fourier-grx-M4/docs/en/tasks/rotary_joint_forward_walk_harmonic) | 4131 | Replays a fixed gait curve with amplitude, knee-restriction, and cadence levels |
 | Active participation with adjustable stiffness | [Assisted Forward Walking (PD)](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_pd) / [Assisted Marching in Place (PD)](/fourier-grx-M4/docs/en/tasks/mark_time_assist_adjust_pd); [harmonic](/fourier-grx-M4/docs/en/tasks/rotary_joint_forward_walk_harmonic_assist_adjust_pd) | 4116 / 4117; 4132 | Adjusts joint following stiffness |
 | Active participation with adjustable cadence | [Assisted Forward Walking (dt)](/fourier-grx-M4/docs/en/tasks/forward_walk_assist_adjust_dt) / [Assisted Marching in Place (dt)](/fourier-grx-M4/docs/en/tasks/mark_time_assist_adjust_dt); [harmonic](/fourier-grx-M4/docs/en/tasks/rotary_joint_forward_walk_harmonic_assist_adjust_dt) | 4118 / 4119; 4133 | Adjusts trajectory playback speed |
-| Knee extension restriction | [Knee-restricted tasks](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_passive) | 4301–4306 | Limits knee extension in the reference trajectory |
-| Trajectory preview | [Planner](/fourier-grx-M4/docs/en/tasks/planner) | 4401–4409 | Computes and reports references only; does not drive joints |
+| Knee extension restriction | [Knee-restricted tasks](/fourier-grx-M4/docs/en/tasks/knee_restriction_forward_walk_passive) | 4300–4311 | Limits knee extension in the reference trajectory; includes stand, forward walk, marching, high-lift, and harmonic variants |
+| Trajectory preview | [Planner](/fourier-grx-M4/docs/en/tasks/planner) | 4401–4412, 4501–4511 | Computes and reports references only; does not drive joints |
 
 > ⚠️ Task selection must follow the patient's condition and institutional protocol. The planner is for preview only and is not a training output.
 
 ## 5. Parameters in therapist language
 
-The table translates UI parameters and status fields into clinical language. `assist_ratio` reports the currently effective assist ratio; the rows below explain its meaning by task type. Defaults, ranges, and parameter mappings are on each task page; field definitions are in [User API · rehab fields](/fourier-grx-M4/docs/en/reference/user#rehabserver-interface-protocol-state-information).
+The table translates task parameters and status fields into clinical language. `assist_ratio` reports the currently effective assist ratio; the rows below explain its meaning by task type. Defaults, ranges, and parameter mappings are on each task page; field definitions are in [User API · rehab fields](/fourier-grx-M4/docs/en/reference/user#rehabserver-interface-protocol-state-information).
 
 | Parameter / field | Clinical interpretation | Do not interpret as |
 |-------------------|-------------------------|---------------------|
@@ -96,7 +98,7 @@ The table translates UI parameters and status fields into clinical language. `as
 | Assist ratio (DT task, `assist_ratio`) | Trajectory playback speed; 0 is 50% speed, 1 is normal speed | Torque or stiffness adjustment |
 | Step length / walking speed / cadence / step lift height | Step amplitude, forward rhythm, and swing-foot lift | Patient strength or walking ability |
 | Knee restriction | Lower bound of knee extension in the reference trajectory | Mechanical hard limit |
-| Torque protection limit (overload protection) | Maximum joint output torque when protection is enabled; exceeding it triggers protection | Training-intensity target |
+| Task-level torque protection threshold (`param_9` / `switch_1`, supported by some tasks) | Maximum joint output torque when protection is enabled; any controlled joint exceeding it continuously for 0.1 s exits the task and latches `flag_robot_torque_protection` | Overload protection (`flag_robot_over_load`) or a training-intensity target |
 | `active_ratio` | Reserved field, currently fixed at 0 | Patient active-effort share |
 | `motion_ratio` | Motion completion ratio | Treatment effect or functional walking ability |
 | `step_frequency` | Current cadence | Treatment effect or functional walking ability |
@@ -137,7 +139,7 @@ Stop training and protect the patient immediately if any of the following occurs
 - An upper-computer error, disconnection, protection trip, or emergency stop.
 - Any uncertainty about safety.
 
-If `grx.robot_error_codes`, a protection flag (`flag_robot_*_protection`), or a disconnection prompt appears, stop training first. Protection flags latch and are cleared by the corresponding protection procedure; see [Velocity and Position Protection](/fourier-grx-M4/docs/en/reference/protection) for velocity and position protection.
+If `grx.robot_error_codes`, a protection flag (`flag_robot_*_protection`, `flag_robot_over_load`, `flag_robot_actuator_timeout`), or the host heartbeat disconnect flag (`comm.host_heartbeat_connection_lost`) appears, stop training first. Protection flags latch and are cleared by the corresponding protection procedure; see [Velocity and Position Protection](/fourier-grx-M4/docs/en/reference/protection) for velocity and position protection.
 
 After stopping, maintain support first, then switch to standing or servo-off as appropriate, and confirm the patient is stable before handling alarms.
 
@@ -153,7 +155,7 @@ After stopping, maintain support first, then switch to standing or servo-off as 
 | Patient feedback | Subjective response, pain / fatigue scores |
 | Closure | Stop reason and follow-up |
 
-Upper-computer reports can be exported to PDF or Excel; verify the patient, date, and parameters against the actual session before export.
+The table above is a generic manual record checklist. `fourier-grx` itself does not provide patient management, training reports, or PDF/Excel export; for electronic records, store the same fields through the on-site upper computer or the institution's existing system, and verify the patient, date, task, and parameters against the actual session before closing.
 
 ## 8. Common questions
 
@@ -169,9 +171,9 @@ In a DT task, lower the assist ratio first to slow playback, and check whether t
 
 Stop training and check knee restriction, leg length, straps, and foot supports. Compare the actual knee angle with the reference trajectory. Do not mask pain or compensation by increasing the assist ratio.
 
-### The UI shows ERR or no angle
+### No angle data or an error prompt
 
-Confirm the task is active and `rehab` data is arriving; check that the firmware and upper-computer versions support the task. Record the error and contact the field engineer; do not substitute local estimates for device data.
+Confirm the task is active and check whether `rehab` fields are reported (for example `rehab.reference_joint_position` from gait tasks; not every task publishes gait fields, and the planner reports references only). Also check `task.robot_task_state`, `grx.robot_error_codes`, protection flags (such as `flag_robot_torque_protection`, `flag_robot_position_protection`, `flag_robot_velocity_protection`), and the firmware version-check flag (`grx.flag_version_check_error`). If the terminal or on-site upper computer shows an error, record it and contact the field engineer; do not substitute local estimates for device data.
 
 ## Related pages
 

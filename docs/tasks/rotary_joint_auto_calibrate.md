@@ -21,7 +21,7 @@ has_toc: true
 
 ### 执行前提
 
-1. 所有执行器已 Servo On（TID=35）。
+1. 任务激活时控制程序会先把全部执行器切到 `SERVO_ON`，无需预先手动执行 TID 35。
 2. 直线关节（腿长）已完成校准（TID=4210）。
 3. 机器人处于悬挂状态，或确认旋转关节活动空间无遮挡。
 
@@ -48,7 +48,7 @@ has_toc: true
 | 任务启动标志 | `task.flag_task_start` |
 | 任务结束标志 | `task.flag_task_finish` |
 
-`flag_task_start` 在边界检测阶段开始时置位；`flag_task_finish` 仅在步骤 3 成功 commit 后置位。任一步失败时 `flag_task_finish` 保持 CLEAR。
+`flag_task_start` 只在边界检测组件处于 `STAGE_START` 的那一个控制周期置位（`INIT→START` 后、进入 `PROCESS_01` 扫掠前），之后保持 CLEAR；`flag_task_finish` 仅在步骤 3 成功 commit 后置位。任一步失败时 `flag_task_finish` 保持 CLEAR。
 
 ### 指令接口
 
@@ -66,7 +66,7 @@ AutoCalibrate 在 Border→ServoOff（正常/失败）和 ServoOff→SetHome 切
 
 ### 位置保护
 
-扫掠期间的位置保护窗口取硬件限位与激活时实测位置的并集，再外扩裕量，并每周期并入当前指令目标（不钳制到标称限位），使零点漂移时落在标称限位之外的回程目标也处于保护窗口内；同时保留越过软件限位的过冲指令，使关节能压到机械硬限位。未标定关节的原始编码器读数不会触发保护。
+扫掠期间的位置保护窗口取硬件限位与激活时实测位置的并集，再外扩 0.25 rad 裕量，并每周期并入当前指令目标（不钳制到标称限位），使零点漂移时落在标称限位之外的回程目标也处于保护窗口内；同时保留越过软件限位的过冲指令，使关节能压到机械硬限位。未标定关节的原始编码器读数不会触发保护。
 
 ### 使用限制
 
@@ -86,11 +86,11 @@ AutoCalibrate 在 Border→ServoOff（正常/失败）和 ServoOff→SetHome 切
 | 进入 SetHome 前检查（4120） | ServoOff 完成、进入 SetHome 前，旋转关节实测位置为 NaN/inf | 中止，不进入 SetHome、不写零点，回 IDLE | 按「失败后恢复」 |
 | 边界检测/回位（独立 4104） | 任一上述边界/回位失败判据 | 停止写入新 PD 目标，请求 ServoOff（TID=36），完成后回 IDLE；不写零点，`flag_task_finish` 保持 CLEAR。日志为 `calibration failed: ...` + `border/return failed (...)`，不出现 `calibration aborted` | 按「失败后恢复」 |
 | SetHome 采样（4120） | 任一采样周期（PROCESS_02）实测位置非有限；写入前平均位置非有限；未 commit 即进入 FINISH | 不累加非有限样本、不写零点、不 commit；日志为 `calibration aborted - SetHome failed: ...`；回 TASK_IDLE（此时已 ServoOff）；未提交的临时 home 在 deactivation 时回滚，写入前的零点与方向配置恢复 | 重新下发 4120 |
-| SetHome 独立/组合（4105） | 写入返回失败或抛异常 | 保持 `STAGE_ERROR` / `flag_failure`；不 commit、不置位 `robot.flag_calibration` 和 `flag_task_finish`；deactivation 回滚未提交的临时 home。日志为 `home calibration failed: ...` | 退出后重新下发对应任务 |
+| SetHome 内部组件（4105，仅 4120 / 4121–4123 内部） | 写入返回失败或抛异常 | 保持 `STAGE_ERROR` / `flag_failure`；不 commit、不置位 `robot.flag_calibration` 和 `flag_task_finish`；deactivation 回滚未提交的临时 home。日志为 `home calibration failed: ...` | 退出后重新下发 4120 或 4121–4123（4105 未单独注册，直接下发会被拒绝） |
 
 ### 失败后恢复
 
-1. 读取 `grx.robot_error_codes`，检查执行器报警。
+1. 查看 `robot.flag_actuator_error` 与终端执行器报警日志。
 2. 执行 Clear Fault（TID=34）。
 3. 重新 Servo On（TID=35），再下发本任务。
 
@@ -98,14 +98,14 @@ AutoCalibrate 在 Border→ServoOff（正常/失败）和 ServoOff→SetHome 切
 
 ### 结果判定
 
-- 成功：`flag_task_finish` 置位，SetHome 已 commit，`robot.flag_calibration` 置位；各旋转关节位置接近 0 rad（误差 < 0.1 rad）。
+- 成功：`flag_task_finish` 置位，SetHome 已 commit，`robot.flag_calibration` 置位；应用层位置以新写入的零点为参考。任务本身不校验最终姿态误差，完成后仍需空载检查零位姿态与左右对称性。
 - 失败：本任务失败时 `flag_task_finish` 保持 CLEAR，机器人经 ServoOff 回到 IDLE，零点未写入；关节位置仍有较大偏移，或后续运动任务出现明显不对称。日志关键字见上表。
 
 ## 原理解释
 
 ### 算法运行原理
 
-1. **边界检测与回位**：每个控制周期指令变化不超过 `0.004 rad`，髋向 MIN、膝向 MAX 扫掠；每个关节独立判定 `|τ| ≥ 阈值` 且 `|ω| ≤ 0.01 rad/s` 连续保持 0.2 秒，满足后冻结该关节目标。检测到边界后按固定角位移回退，并以位置容差确认到位，再执行 `SERVO_OFF`。边界只是机械参考，不代表患者活动范围。
+1. **边界检测与回位**：扫掠与回位速度上限为 `0.20 rad/s`，每周期指令变化不超过 `0.20·dt`（50 / 100 / 200 Hz 下分别为 `0.004 / 0.002 / 0.001 rad`）；髋向 MIN、膝向 MAX 扫掠。每个关节独立判定 `|τ| ≥ 阈值`（髋 50 N·m、膝 15 N·m，三种机型相同）且 `|ω| ≤ 0.01 rad/s` 连续保持 0.2 秒，满足后冻结该关节目标。检测到边界后按固定角位移回退，指令到位且实测进入 0.05 rad 容差后完成回位，再执行 `SERVO_OFF`。边界只是机械参考，不代表患者活动范围。
 2. **均值设零**：每个采样周期检查实测位置有限，非有限立即失败且不累加；约 1 秒后计算 `q̄ = (1/N) Σ q_i`，写入前再次检查，再写入应用层 `home_position` 并恢复原方向与偏置。此后编码器读数经坐标变换对应新的 0 rad。STAGE_START 完整复位采样与 failure；上一轮未 commit 且存在备份时保留原始回滚备份，已 commit 或无备份时重新备份当前 home/direction/offset。
 3. **目标同步**：成功及边界/回位失败后的 ServoOff 收尾，将有限实测位置同步为关节目标，避免下一任务继承扫掠目标；SetHome 失败不同步目标，而是回滚未提交的临时 home 并恢复写入前的零点/方向配置，由下一任务重新建立。回滚按关节逐项执行，单个关节回滚失败不阻止其他关节恢复；非有限实测值跳过。
 

@@ -12,7 +12,7 @@ has_toc: true
 
 ## 当前页面
 
-- [脑电 / BCI 联合使用示例](/fourier-grx-M4/docs/integrations/eeg_bci)：M4 上位机的 EEG TCP 接入协议，以及自定义 BCI 解码器通过 User API 控制机器人的研究示例。
+- [脑电 / BCI 联合使用示例](/fourier-grx-M4/docs/integrations/eeg_bci)：M4 上位机（独立交付，协议不属于 `fourier-grx`）的 EEG TCP 接入协议，以及自定义 BCI 解码器通过 `fourier-grx` User API 控制机器人的研究示例（需开发者模式和对应虚拟外设）。
 
 ## 集成前的共同要求
 

@@ -53,9 +53,9 @@ Communication follows a **server / client** model:
 
 ## Auto-Discovery Flow
 
-After startup, the server broadcasts a msgpack packet containing its `IP` and `Port` to the LAN broadcast address (`255.255.255.255:9527`) approximately **once per second** in a background thread.
+After startup, the server broadcasts a msgpack packet containing its `IP` and `Port` approximately **once per second** in a background thread. When no explicit `host` is configured, it sends to each non-loopback IPv4 interface's subnet broadcast address; when `host` is explicit, it sends to `255.255.255.255:9527`.
 
-The client binds to a random local port and starts a background thread listening on broadcast port `9527`. As soon as the first broadcast packet is received, discovery is complete; all subsequent data is exchanged on the data port `5566`.
+The client binds to a random local port and starts a background thread listening on broadcast port `9527`. As soon as the first broadcast packet is received, discovery is complete; all subsequent data is exchanged on the data port `5566`. Discovery only provides the address; the client must also send at least one UDP packet to the server's data port (for example `publish(key="comm", value={})` or a heartbeat) before the server adds that client address to its state-push list.
 
 ```text
 Server                          Client
@@ -116,6 +116,7 @@ The `comm` topic includes a host heartbeat detection mechanism that automaticall
    ```
 
    - The controller treats each received `host_heartbeat_counter` write as a valid heartbeat and refreshes its internal timer.
+   - The timeout countdown starts at the first heartbeat write; before any heartbeat is received, disconnect protection does not trigger.
    - Writing a fixed value (e.g., always `1`) is sufficient; an incrementing counter makes it easier to verify that fresh data is arriving.
    - Use an explicit `publish(key="comm", value=...)` call; a bulk `publish()` without arguments strips `host_heartbeat_counter` from the `comm` payload and cannot replace an external heartbeat.
 
@@ -127,9 +128,9 @@ The `comm` topic includes a host heartbeat detection mechanism that automaticall
      - Standard robots: task switches to `TASK_SERVO_OFF`.
      - M4LT2: task switches to the high-damping task for soft braking.
 
-3. **HEART_BEAT command compatibility**
+3. **Legacy HEX channel**
 
-   The `HEART_BEAT` command sent via the HEX protocol (ports 4196/4197) also refreshes the heartbeat timer, sharing the same timeout detection logic as the `comm` topic heartbeat.
+   The legacy `process/comm` threads are not enabled in the shipped M4L configs: they start inside the sync subprocess only when `sync.enable: true` and `comm.enable: true`, and also require the matching `comm.use_*` switch. In the current code the UDP HEX thread (port 4197) only logs received bytes and does not parse them, and the TCP HEX thread (port 4196) does not decode frames into `CommManagerV3Communication.HEART_BEAT` either. HEX ports therefore cannot refresh the `host_heartbeat_counter` timeout timer; send external heartbeats through the `comm` topic.
 
 ### Related Fields
 
@@ -159,14 +160,14 @@ sync:
   period: 0.02        # subprocess publish period in seconds
 ```
 
-> ⚠️ **Note**: The `SyncClientSocket` UDP communication described on this page requires `dynalink.enable=true`, `communication.enable=true`, and `communication.type: "socket"`; it does not require `sync.enable`. The shipped M4L release / debug / sdk configs enable communication and disable sync. For all sync client backends (socket / zenoh), a bulk `publish()` without arguments strips `host_heartbeat_counter` from `comm`; only an explicit `publish(key="comm", value={"host_heartbeat_counter": ...})` sends a heartbeat, so internal sync cannot replace an external heartbeat.
+> ⚠️ **Note**: The `SyncClientSocket` UDP communication described on this page requires `dynalink.enable=true`, `communication.enable=true`, and `communication.type: "socket"`; it does not require `sync.enable`. The shipped Real M4L release / debug / sdk (and offline / dev) configs enable communication and disable sync; the `*_server.yaml` / `*_client.yaml` configs have no `communication` section, so the communication loop does not start. For all sync client backends (socket / zenoh), a bulk `publish()` without arguments strips `host_heartbeat_counter` from `comm`; only an explicit `publish(key="comm", value={"host_heartbeat_counter": ...})` sends a heartbeat, so internal sync cannot replace an external heartbeat. `comm.enable=true` takes effect only when `sync.enable=true` (`process_comm` is called by the sync subprocess), and the shipped configs provide no `comm` section.
 
 ### Auto discovery (socket)
 
 - The server sends one discovery packet per non-loopback IPv4 interface to that subnet's broadcast address. The payload `host` is the real interface address, so a hostname resolving to `127.0.1.1` is never advertised to remote clients.
 - The client prefers the UDP datagram source address for connecting back. It checks the payload only when the source is unavailable or loopback, and rejects every `127.*` candidate.
 - With no usable non-loopback IPv4 interface, auto discovery is disabled and the warning is logged once per state transition.
-- `communication.type` currently accepts only `"socket"` and `"zenoh"`. The unused ZMQ backend was removed in `fourier-grx` v4.4.92.
+- `communication.type` currently accepts only `"socket"` and `"zenoh"` (when absent, `SyncServer` / `SyncClient` default to Zenoh). The shipped Real M4L release/debug/sdk/offline (and T2 dev) configs set `"socket"` explicitly; `config_M4L_Zenoh_debug.yaml` omits `type` and falls back to Zenoh; the `*_server.yaml` / `*_client.yaml` configs have no `communication` section at all, so `communication.enable` falls back to false and the communication loop does not start. The unused ZMQ backend was removed in `fourier-grx` v4.4.92.
 
 ---
 

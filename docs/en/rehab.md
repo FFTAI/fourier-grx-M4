@@ -15,6 +15,8 @@ This section is written for rehabilitation therapists, clinical instructors, and
 >
 > This section is equipment usage guidance, not diagnosis, prescription, or treatment advice. Eligibility, training intensity, contraindications, and stop criteria must be determined by qualified clinicians, together with the patient's condition, the product manual, and local institutional policy.
 
+This section describes `fourier-grx` tasks, fields, and on-site workflow; patient management, report export, and upper-computer UI are provided by the on-site M4 upper computer and are not part of the `fourier-grx` repository.
+
 ## Start here
 
 - [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide): end-to-end workflow from screening to documentation.

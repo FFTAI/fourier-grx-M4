@@ -11,13 +11,13 @@ has_toc: true
 * TOC
 {:toc}
 
-本页汇总 M4L 机器人的任务指令（TID）、任务模块（MID）与任务切换方式，供上位机开发、调试和系统集成人员查阅。
+本页汇总 M4L 机器人的任务指令（TID）、内部组件结构与任务切换方式，供上位机开发、调试和系统集成人员查阅。
 
-> ⚠️ **注意**：本章未列出的任务仍可能出现在手柄任务菜单中，表示该任务处于开发中、部分废弃或尚未从菜单移除。使用手柄操作时，只选择本章 [任务描述](/fourier-grx-M4/docs/tasks) 中列出的任务。
+> ⚠️ **注意**：手柄任务选择会遍历当前机型注册的任务表，因此本章未展开的任务仍可能被选中；它们可能处于开发中、部分废弃或仅作内部/调试用途。使用手柄操作时，只选择本章 [任务描述](/fourier-grx-M4/docs/tasks) 中列出的任务。
 
 ## 任务指令
 
-任务指令由枚举类定义：M4L 机型使用 `fourier_grx.task.menu.TaskMenuM4L`，通用的下电、上电、清错指令使用 `fourier_grx.task.menu.TaskMenuRobotReal`。上位机二次开发通过 User API 别名取值：
+任务指令由枚举类定义：M4L 机型任务使用 `fourier_grx.task.menu.TaskMenuM4L`，通用执行器指令使用 `fourier_grx.task.menu.TaskMenuRobotReal`（注册在 `RobotName.Base`，M4L 机型通过基类初始化获得）。User SDK 还提供 `fourier_grx.sdk.user.TaskCommand`（`GRXTaskCommand` 的别名），它只是少部分常用常量的映射（如 `TASK_SERVO_ON`、`TASK_SERVO_OFF`、`TASK_SERVO_REBOOT`、`TASK_CLEAR_FAULT`、`TASK_READY_STATE`、`TASK_WALK` 等），不包含全部 M4L 任务编号；M4L 任务请直接使用 `TaskMenuM4L` 或下表中的数值。示例：
 
 ```python
 import fourier_grx.sdk.user as fourier_grx
@@ -25,34 +25,34 @@ import fourier_grx.sdk.user as fourier_grx
 fourier_grx.TaskCommand.TASK_SERVO_ON
 ```
 
-`fourier_grx.sdk.user.TaskCommand` 是上述枚举的别名，任务常量写作 `fourier_grx.TaskCommand.TASK_*`。任务值可能随机型或 `fourier-grx` 版本变化，**以机器人实际上报的任务信息为准**。
+`TASK_*` 的具体数值可能随版本变化，**以机器人实际上报的任务状态和对应版本说明为准**。
 
 ### 基础与站立控制
 
 | 任务指令 | 任务值 (TID) | 适用机型 | 任务描述 |
 |---|---|---|---|
-| [TASK_CLEAR_FAULT](/fourier-grx-M4/docs/tasks/clear_fault) | 34 | All | 清除机器人全关节报警 |
-| [TASK_SERVO_ON](/fourier-grx-M4/docs/tasks/servo_on) | 35 | All | 机器人全关节上电使能 |
-| [TASK_SERVO_OFF](/fourier-grx-M4/docs/tasks/servo_off) | 36 | All | 机器人全关节下电失能 |
-| [TASK_SERVO_REBOOT](/fourier-grx-M4/docs/tasks/servo_reboot) | 41 | All | 机器人全关节重启并重新加载配置 |
-| [TASK_STAND_CONTROL](/fourier-grx-M4/docs/tasks/stand_motion_control) | 4020 | M4L | 缓慢移动各关节，恢复到站立姿态 |
+| [TASK_CLEAR_FAULT](/fourier-grx-M4/docs/tasks/clear_fault) | 34 | All | 清除全部执行器错误状态 |
+| [TASK_SERVO_ON](/fourier-grx-M4/docs/tasks/servo_on) | 35 | All | 全部执行器上电使能 |
+| [TASK_SERVO_OFF](/fourier-grx-M4/docs/tasks/servo_off) | 36 | All | 全部执行器下电失能 |
+| [TASK_SERVO_REBOOT](/fourier-grx-M4/docs/tasks/servo_reboot) | 41 | All | 全部执行器重启并重新加载配置 |
+| [TASK_STAND_CONTROL](/fourier-grx-M4/docs/tasks/stand_motion_control) | 4020 | M4L | 缓慢移动四个旋转关节，恢复到站立姿态 |
 
-`All` 表示所有傅利叶智能生产机型。
+`All` 表示注册在 `RobotName.Base` 的通用 `TaskMenuRobotReal` 指令，在 M4L 各机型可用；表中 `M4L` 表示在 M4LP1 / M4LT1 / M4LT2 注册（部分任务还注册到 `M4LZenoh` 仿真后端）；`M4LT2` 仅在该机型注册。34 / 35 / 36 / 41 这组通用任务激活时只清除 `flag_task_finish`，不写入 `task.flag_task_start` / `flag_task_finish`；它们会在数个控制周期后自动切回 `TASK_IDLE`。
 
-通用任务表中的设置零点（TID 999）在 `TaskMenuM4L` 中没有实现；M4L 使用 4103、4120、4210 三个专项校准任务，见[设置零点（全部关节）](/fourier-grx-M4/docs/tasks/set_home)。
+通用任务表中的设置零点（TID 999）在 `TaskMenuM4L` 中没有实现；通用 `TaskMenuRobotReal` 的 `TASK_SET_HOME`（32）在 M4L 的 FSA 执行器上也没有对应的控制模式映射。M4L 使用 4103、4120、4210 三个专项校准任务，见[设置零点（全部关节）](/fourier-grx-M4/docs/tasks/set_home)。
 
 ### 旋转关节校准
 
 | 任务指令 | 任务值 (TID) | 适用机型 | 任务描述 |
 |---|---|---|---|
 | [TASK_ROTARY_JOINT_SET_HOME](/fourier-grx-M4/docs/tasks/set_home_rotary_joint) | 4103 | M4L | 将当前旋转关节位置设为执行器层零点（含执行器重启） |
-| TASK_ROTARY_JOINT_BORDER_AND_RETURN | 4104 | M4L | 旋转关节边界检测：驱动至机械限位后自动回退 |
-| TASK_ROTARY_JOINT_SET_HOME_POSITION | 4105 | M4L | 采样均值后将当前位置设为旋转关节零点（软件应用层，不重启） |
+| TASK_ROTARY_JOINT_BORDER_AND_RETURN | 4104 | M4L | 旋转关节边界检测：驱动至机械限位后退回安全位置（可独立运行，也是 4120 的第一步） |
+| TASK_ROTARY_JOINT_SET_HOME_POSITION | 4105 | M4L（仅内部组件） | 采样约 1 s 均值后将当前位置写为应用层零点；未单独注册为任务，仅作为 4120 / 4121–4123 的内部 SetHome 步骤，直接下发 4105 会被拒绝 |
 | TASK_ROTARY_JOINT_MOVE_BACK | 4106 | M4L | 旋转关节回退至安全位置（仅有枚举定义，当前固件无对应任务实现） |
 | [TASK_ROTARY_JOINT_AUTO_CALIBRATE](/fourier-grx-M4/docs/tasks/rotary_joint_auto_calibrate) | 4120 | M4L | 旋转关节自动校准（边界检测 → 下电 → 设零点） |
-| [TASK_ROTARY_JOINT_MANUAL_CALIBRATE](/fourier-grx-M4/docs/tasks/rotary_joint_manual_calibrate) | 4121 | M4L | 旋转关节手动校准（下电 → 人工摆位 → 设零点） |
-| [TASK_ROTARY_JOINT_MANUAL_CALIBRATE_LEFT_LEG](/fourier-grx-M4/docs/tasks/rotary_joint_manual_calibrate) | 4122 | M4L | 左腿旋转关节单独手动校准；右腿保持支撑 |
-| [TASK_ROTARY_JOINT_MANUAL_CALIBRATE_RIGHT_LEG](/fourier-grx-M4/docs/tasks/rotary_joint_manual_calibrate) | 4123 | M4L | 右腿旋转关节单独手动校准；左腿保持支撑 |
+| [TASK_ROTARY_JOINT_MANUAL_CALIBRATE](/fourier-grx-M4/docs/tasks/rotary_joint_manual_calibrate) | 4121 | M4L | 四个旋转关节手动校准（全部 8 个执行器下电 → 人工摆位 → 旋转关节设零点） |
+| [TASK_ROTARY_JOINT_MANUAL_CALIBRATE_LEFT_LEG](/fourier-grx-M4/docs/tasks/rotary_joint_manual_calibrate) | 4122 | M4L | 仅对左腿旋转执行器下发 `SERVO_OFF` 并校准左腿旋转关节；任务激活时仍对全部执行器下发 `SERVO_ON`，右腿可能输出力矩 |
+| [TASK_ROTARY_JOINT_MANUAL_CALIBRATE_RIGHT_LEG](/fourier-grx-M4/docs/tasks/rotary_joint_manual_calibrate) | 4123 | M4L | 仅对右腿旋转执行器下发 `SERVO_OFF` 并校准右腿旋转关节；任务激活时仍对全部执行器下发 `SERVO_ON`，左腿可能输出力矩 |
 
 ### 直线关节（腿长调节）
 
@@ -71,6 +71,22 @@ fourier_grx.TaskCommand.TASK_SERVO_ON
 | [TASK_ROTARY_JOINT_FORWARD_WALK_HARMONIC](/fourier-grx-M4/docs/tasks/rotary_joint_forward_walk_harmonic) | 4131 | M4L | 被动前向行走 谐波拟合（回放预存步态曲线；幅度档 / 伸膝限制档 / 步频档） |
 | [TASK_ROTARY_JOINT_FORWARD_WALK_HIGH_LIFT](/fourier-grx-M4/docs/tasks/forward_walk_high_lift) | 4134 | M4L | 被动前向行走 高抬腿（`param_3` 设置目标抬脚峰值，单位 cm） |
 | [TASK_ROTARY_JOINT_FORWARD_WALK_HIGH_LIFT_PD_FF](/fourier-grx-M4/docs/tasks/forward_walk_high_lift) | 4135 | M4L | 被动前向行走 高抬腿 + 速度前馈 |
+
+### 正弦轨迹与前馈变体
+
+前馈变体的轨迹与面板参数沿用各自父任务；POSITION 变体走执行器位置环并携带 `velocity_ff`，PD 变体在应用层叠加速度前馈（P1 / T1 的 v2 PD 帧无速度字段，前馈在协议层被丢弃；T2 的 v3 PD 帧可携带）。详见[版本兼容性](#版本兼容性)与[训练任务的机型参数差异](/fourier-grx-M4/docs/hardware/task_parameters)。
+
+| 任务指令 | 任务值 (TID) | 适用机型 | 任务描述 |
+|---|---|---|---|
+| TASK_ROTARY_JOINT_SIN_WAVE | 4128 | M4L | 旋转关节正弦波测试（正弦轨迹；PD） |
+| TASK_ROTARY_JOINT_SIN_WAVE_PD_FF | 4110 | M4L | 正弦轨迹 · PD + 速度前馈 |
+| TASK_ROTARY_JOINT_SIN_WAVE_POSITION_FF | 4124 | M4L | 正弦轨迹 · POSITION + 速度前馈 |
+| TASK_ROTARY_JOINT_FORWARD_WALK_PD_FF | 4111 | M4L | 被动前向行走 · PD + 速度前馈（轨迹/参数同 4129） |
+| TASK_ROTARY_JOINT_FORWARD_WALK_POSITION_FF | 4125 | M4L | 被动前向行走 · POSITION + 速度前馈（轨迹/参数同 4129） |
+| TASK_ROTARY_JOINT_MARK_TIME_PD_FF | 4112 | M4L | 被动原地踏步 · PD + 速度前馈（轨迹/参数同 4130） |
+| TASK_ROTARY_JOINT_MARK_TIME_POSITION_FF | 4126 | M4L | 被动原地踏步 · POSITION + 速度前馈（轨迹/参数同 4130） |
+| TASK_ROTARY_JOINT_FORWARD_WALK_HARMONIC_PD_FF | 4113 | M4L | 被动前向行走 谐波拟合 · PD + 速度前馈（轨迹/参数同 4131） |
+| TASK_ROTARY_JOINT_FORWARD_WALK_HARMONIC_POSITION_FF | 4127 | M4L | 被动前向行走 谐波拟合 · POSITION + 速度前馈（轨迹/参数同 4131） |
 
 ### 助力步态
 
@@ -144,7 +160,7 @@ fourier_grx.TaskCommand.TASK_SERVO_ON
 
 ### 版本兼容性
 
-自 `fourier-grx` v4.4.69 起，旋转关节任务按控制模式重新分族，4110–4113 由基础动作任务改为 PD + 速度前馈变体；助力（4114–4119）与校准（4120–4123）编号不变。升级旧上位机前，按 [更新日志](/fourier-grx-M4/docs/changelog) 核对 TID。
+自 `fourier-grx` v4.4.69 起，旋转关节任务按控制模式重新分族，4110–4113 由基础动作任务改为 PD + 速度前馈变体；已实现的助力 4116–4119（4114 / 4115 为占位枚举）与校准（4120–4123）编号不变。升级旧上位机前，按 [更新日志](/fourier-grx-M4/docs/changelog) 核对 TID。
 
 | 任务 | v4.4.68 及以前 | v4.4.69 起 |
 |---|---|---|
@@ -169,24 +185,27 @@ fourier_grx.TaskCommand.TASK_SERVO_ON
 
 ### 未展开任务与占位枚举
 
-`TaskMenuM4L` 中还有一批已实现但未在本章展开的任务，主要用于标定内部流程和关节级调试；另有若干枚举项在当前固件中没有实现，仅作为占位保留。
+除本章表格列出的任务外，注册表中还有以下已实现但未展开的任务，以及仅有枚举的占位项：
 
 | 类别 | TID | 说明 |
 |---|---|---|
-| 已实现、未展开 | 4100 / 4200 | 关节 PD 测试 |
-| 已实现、未展开 | 4203 / 4204 / 4205 | 直线关节设零点与限位移动；4204 是 4210 自动校准的内部步骤 |
-| 仅占位 | 4000、4010、4011、4101、4102、4114、4115、4201、4202 | 当前固件无实现；手柄菜单可能可见，请勿用于生产流程 |
+| 已实现、未展开 | 4100 / 4200 | 旋转 / 直线关节 PD 测试 |
+| 已实现、未展开 | 4203 / 4204 / 4205 | 直线关节设零点与限位移动；4204 和 4203 也分别作为 4210 自动校准的 MoveMax 与 SetHome 内部步骤 |
+| 已实现、仅内部组件 | 4105 | `TaskM4LRotaryJointSetHomePosition` 未注册为独立任务，只作为 4120 / 4121–4123 的内部 SetHome 组件；直接下发 4105 会被 `set_task_command` 拒绝 |
+| 已实现、未展开（别名） | 960 / 965 | `TaskMenuGRX` 应用端别名：960 复用 4020 站立，965 复用 4129 被动前向行走（注册到 M4L 各机型） |
+| 仅占位 | 4000、4010、4011、4101、4102、4106、4114、4115、4201、4202 | `TaskMenuM4L` 枚举有定义但当前无任务实现；下发不会切换任务，请勿用于生产流程 |
+
+`RobotName.Base` 还注册了 `TaskMenuRobotReal` 的 31（`TASK_FIND_HOME`）、32（`TASK_SET_HOME`）、33（`TASK_CLEAR_ALARM`）、37（`TASK_PAUSE_MOTION`）、42（`TASK_SERVO_ZERO`）、44（`TASK_FIX_POSITION`）、45（`TASK_WAIT`）等未展开任务；其中 `TASK_SET_HOME` / `TASK_FIND_HOME` 在 FSA 执行器控制模式映射中没有对应项，不能作为 M4L 校准入口。`TaskMenuGRX.TASK_SET_HOME`（999）以及 `TaskMenuGRX` 中未在 M4L 注册的任务同样不可用。
 
 ## 机器人模块
 
-模块是任务下的子任务单元。由于子任务之间存在互斥或组合关系，控制程序以“模块”为单位管理，而不是按普通子任务处理。
+任务下的子任务单元在代码中称为 `task_component`（组件/模块）。当前 M4L 中只有组合校准任务声明了组件：
 
-| 关系 | 行为 |
-|---|---|
-| 互斥模块 | 调用其中一个模块时，控制程序自动挂起其余互斥模块 |
-| 组合模块 | 各模块可独立调用和切换，互不影响 |
-| 运行管理 | 模块的调起、挂起和切换由控制程序执行；上位机下发 `模块值 (MID)` 并确认更新 |
-| MID 稳定性 | MID 与机型绑定，可能随版本变化；模块未按预期执行时，先升级固件，并以对应任务页的模块说明为准 |
+- 4210：内部依次运行 4204（MoveMax）、36（ServoOff）、4203（SetHome）；
+- 4120：内部依次运行 4104（BorderAndReturn）、36（ServoOff）、4105（SetHomePosition）；
+- 4121–4123：内部依次运行 36（ServoOff）与 4105（SetHomePosition）；4121 的 ServoOff 覆盖全部 8 个执行器，4122 / 4123 仅目标腿旋转执行器。
+
+组件由父任务自己的状态机依次推进，不需要上位机选择或确认；任务切换时会清空当前组件表。控制程序也会把这些组件注册到 FSM 组件表（共享父任务 `task_component` 的同一批对象），使手柄 `R1` / `R2` 和 `task.robot_component_command` 等接口更新 FSM 的 `component_execute`，并调用 `_handle_task_model_stage_update` 把所选组件的 `task_model.stage` 重置为 `STAGE_INIT`。父任务逻辑不读取 `component_execute`，且没有写入 `flag_component_start` / `flag_component_in_process` / `flag_component_finish` 或 `robot_component_state`。因此不要在 4210 / 4120 / 4121–4123 等组合校准任务运行期间发送组件指令，否则可能把当前内部步骤（如 4204 / 4105）重置为 `INIT`，导致重新开始或清空采样；实际操作请直接下发任务 TID，并按各任务页核对任务状态与标志。
 
 ## 任务切换
 
@@ -199,16 +218,18 @@ fourier_grx.TaskCommand.TASK_SERVO_ON
 | 模块选择 | `R1` 按键 |               | `task.robot_component_command` 发送 `模块值 (MID)`  |                                                                       |
 | 模块确认 | `R2` 双击 |               | `task.flag_component_command_update` 发送 1 确认更新 | `control_system.robot_control_set_task_component(MID)` 发送 `模块值 (MID)` |
 
+> 模块选择/确认（手柄 `R1` / `R2` 或上述接口）会更新 FSM 的 `component_execute`，并把所选组件的 `task_model.stage` 重置为 `STAGE_INIT`；当前 M4L 组合任务由父任务状态机自动推进，不读取外部组件选择，运行组合校准（4210 / 4120 / 4121–4123）期间请勿发送模块指令，见[机器人模块](#机器人模块)。键盘任务确认（`enter`）为单击触发，手柄 `L2` / `R2` 需在 0.3 s 内双击。
+
 ### 验证
 
-切换后，从 User API 读取 `robot_task_state`（当前 TID）和 `robot_component_state`（当前 MID），并通过 `robot_task_state_data` / `robot_component_state_data` 查看任务或模块的附加状态。字段定义见 [User 接口](/fourier-grx-M4/docs/reference/user#任务状态信息)。
+切换后，从 User API 读取 `robot_task_state`（当前 TID；控制程序由 `task_execute` 每通信周期更新），`flag_task_running` 在当前为普通任务时为 SET、回到 `TASK_IDLE` 后为 CLEAR。`flag_task_start` / `flag_task_finish` 由各任务自行写入（如 4020、4120、4129、4210 等；通用执行器任务 34 / 35 / 36 / 41 不写入），具体语义以对应任务页为准。`robot_task_state_data` 当前仅轨迹回放任务（4700–4704）写入播放列表与错误字段，其他任务为空；`robot_component_state` / `robot_component_state_data` 当前未由控制程序写入，不能用于确认模块状态。字段定义见 [User 接口](/fourier-grx-M4/docs/reference/user#任务状态信息)。
 
 ### 故障处理
 
 | 现象 | 处理 |
 |---|---|
 | 任务未切换 | 确认 TID 已在当前机型注册，并核对固件版本与 TID 语义；v4.4.69 前后的编号差异见[版本兼容性](#版本兼容性)。注册与切换流程见[任务生命周期与切换](/fourier-grx-M4/docs/reference/task_lifecycle)。 |
-| 模块未执行 | 核对 MID 与当前机型、固件版本；以对应任务页的模块说明为准；必要时升级固件。 |
+| 模块未执行 | 外部模块指令不驱动 M4L 任务流程，但会把所选组件的 `task_model.stage` 重置为 `STAGE_INIT`（例如运行 4210 / 4120 / 4121–4123 时发送组件指令会重置 4204 / 4105 等内部步骤）；请直接下发任务 TID，组合校准运行期间不要发送模块指令，详见对应任务页。 |
 | 任务提前退出 | 查看对应任务页的力矩、速度、位置保护说明，以及 `robot_task_state_data` 中的状态字段。 |
 
 ## 相关文档

@@ -33,9 +33,9 @@ Task Description:
 
 > ⚠️ **Note**:
 >
-> - This task runs `SERVO_OFF` → `ABSOLUTE_ZERO` → `SERVO_REBOOT`; the joints produce no torque throughout, so keep the robot suspended or safely supported.
+> - This task runs `SERVO_OFF` → `ABSOLUTE_ZERO` → `SERVO_REBOOT`; the rotary joints produce no torque throughout, so keep the robot suspended or safely supported.
 > - Brief communication packet-loss warnings may appear during the reboot; this is normal.
-> - Difference from Manual Calibrate (Rotary Joint, TID=4121): this task zeroes the **actuator** absolute encoder and reboots the actuator, whereas 4121 only records a **software application-layer** zero offset without powering off or rebooting.
+> - Difference from Manual Calibrate (Rotary Joint, TID=4121): this task zeroes the **actuator** absolute encoder and reboots the actuator, whereas 4121 runs `SERVO_OFF` (all 8 actuators for 4121; the target leg's rotary actuators for 4122 / 4123) for manual positioning and records a **software application-layer** zero offset only for the rotary joints; it neither changes the actuator absolute zero nor reboots the actuator.
 
 Task Parameters:
 
@@ -49,10 +49,10 @@ This task has no independent module commands and does not support per-joint cont
 
 State Interface:
 
-| Parameter | Interface Mapping |
-|-----------|------------------|
-| Task start flag | `task.flag_task_start` |
-| Task finish flag | `task.flag_task_finish` |
+| Parameter | Interface Mapping | Notes |
+|---|---|---|
+| Task start flag | `task.flag_task_start` | Never set by this task: the algorithm moves from `STAGE_INIT` directly to `STAGE_PROCESS_01` and never rests at `STAGE_START` |
+| Task finish flag | `task.flag_task_finish` | Set on reaching `STAGE_FINISH` |
 
 Command Interface:
 
@@ -68,7 +68,7 @@ The task modifies the **actuator-level absolute encoder zero** through a fixed s
 2. `ABSOLUTE_ZERO` writes the current encoder sample as the actuator's absolute zero, followed by a one-second wait. There is no averaging or posture recognition: whatever the current position is becomes the new zero.
 3. `SERVO_REBOOT` restarts the actuators, followed by a ten-second wait so the new zero is consistent with the reloaded state. Current joint positions are then read and logged.
 
-Unlike TID 4121, this task changes the actuator's stored absolute reference and reboots it. TID 4121 averages position samples and changes only the application-layer `home_position` offset. Neither method identifies anatomical hip or knee neutral from body landmarks.
+Unlike TID 4121, this task changes the actuator's stored absolute reference and reboots it. TID 4121 runs `SERVO_OFF` on all 8 actuators for manual positioning, averages position samples for the four rotary joints, and changes only the application-layer `home_position` offset; it neither changes the actuator absolute reference nor reboots the actuator. Neither method identifies anatomical hip or knee neutral from body landmarks.
 
 ### Rehabilitation and Clinical Use
 

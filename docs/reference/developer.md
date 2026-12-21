@@ -26,11 +26,16 @@ Fourier-GRX Developer 接口是针对开发者底层开发提供的二次开发�
 
 Fourier-GRX developer 接口使用状态字典（state dict）返回机器人当前的状态信息，状态字典的 key 和 value 如下：
 
-| key              | 说明         | 数据类型                         | 单位    | 具体描述                                                        |
-|------------------|------------|------------------------------|-------|-------------------------------------------------------------|
-| `joint_position` | 机器人关节的位置信息 | array(float * num_of_joints) | rad   | 参考 [机器人关节序列](/fourier-grx-M4/docs/reference/joint_sequence) |
-| `joint_velocity` | 机器人关节的速度信息 | array(float * num_of_joints) | rad/s | 参考 [机器人关节序列](/fourier-grx-M4/docs/reference/joint_sequence) |
-| `joint_effort`   | 机器人关节的力矩信息 | array(float * num_of_joints) | Nm    | 参考 [机器人关节序列](/fourier-grx-M4/docs/reference/joint_sequence) |
+| key                   | 说明               | 数据类型                         | 单位     | 具体描述                                                        |
+|-----------------------|------------------|------------------------------|--------|-------------------------------------------------------------|
+| `imu_quat`            | IMU 四元数          | array(float)                 |        | 各 IMU 四元数 [x, y, z, w] 拼接；M4L 当前无 IMU，返回空数组                 |
+| `imu_euler_angle`     | IMU 欧拉角          | array(float)                 | rad    | 各 IMU 欧拉角 [roll, pitch, yaw]                                  |
+| `imu_angular_velocity`| IMU 角速度          | array(float)                 | rad/s  | 各 IMU 角速度 [x, y, z]                                         |
+| `imu_acceleration`    | IMU 线性加速度       | array(float)                 | m/s²   | 各 IMU 线性加速度 [x, y, z]                                       |
+| `joint_position`      | 机器人关节的位置信息       | array(float * num_of_joints) | rad    | 参考 [机器人关节序列](/fourier-grx-M4/docs/reference/joint_sequence) |
+| `joint_velocity`      | 机器人关节的速度信息       | array(float * num_of_joints) | rad/s  | 参考 [机器人关节序列](/fourier-grx-M4/docs/reference/joint_sequence) |
+| `joint_effort`        | 机器人关节的力矩信息       | array(float * num_of_joints) | Nm     | 参考 [机器人关节序列](/fourier-grx-M4/docs/reference/joint_sequence) |
+| `joint_current`       | 机器人关节的电流信息       | array(float * num_of_joints) | A      | 参考 [机器人关节序列](/fourier-grx-M4/docs/reference/joint_sequence) |
 
 ## 控制字典（control dict）
 
@@ -38,7 +43,7 @@ Fourier-GRX developer 接口使用控制字典（control dict）发送机器人�
 
 | key                   | 说明                | 数据类型                         | 单位    | 具体描述                                                        |
 |-----------------------|-------------------|------------------------------|-------|-------------------------------------------------------------|
-| `control_mode`        | 机器人的控制模式          | int (float * num_of_joints)  |       | 0: 无控制，1: 电流控制，2: 力矩控制，3: 速度控制，4: 位置控制, 6: PD 控制            |
+| `control_mode`        | 机器人的控制模式          | array(int * num_of_joints)   |       | 0: 无控制，1: 电流控制，2: 力矩控制，3: 速度控制，4: 位置控制，6: PD 控制，9: 位置控制（由 `pd_control_kp` / `pd_control_kd` 换算位置/速度环增益） |
 | `position`            | 机器人关节的位置指令        | array(float * num_of_joints) | rad   | 参考 [机器人关节序列](/fourier-grx-M4/docs/reference/joint_sequence) |
 | `velocity`            | 机器人关节的速度指令        | array(float * num_of_joints) | rad/s | 参考 [机器人关节序列](/fourier-grx-M4/docs/reference/joint_sequence) |
 | `effort`              | 机器人关节的力矩指令        | array(float * num_of_joints) | Nm    | 参考 [机器人关节序列](/fourier-grx-M4/docs/reference/joint_sequence) |
@@ -48,3 +53,5 @@ Fourier-GRX developer 接口使用控制字典（control dict）发送机器人�
 | `velocity_control_ki` | 机器人关节速度控制的 I 系数   | array(float * num_of_joints) |       | 参考 [机器人关节序列](/fourier-grx-M4/docs/reference/joint_sequence) |
 | `pd_control_kp`       | 机器人关节 PD 控制的 P 系数 | array(float * num_of_joints) |       | 参考 [机器人关节序列](/fourier-grx-M4/docs/reference/joint_sequence) |
 | `pd_control_kd`       | 机器人关节 PD 控制的 D 系数 | array(float * num_of_joints) |       | 参考 [机器人关节序列](/fourier-grx-M4/docs/reference/joint_sequence) |
+
+> ℹ️ `control_mode` 按关节逐个取值；未列出的数值（如 `0x0A`）不执行控制。`POSITION` 模式使用 `position` / `velocity` 与 `position_control_kp` / `velocity_control_kp` / `velocity_control_ki`；`PD` 模式使用 `position` / `velocity` / `effort` 与 `pd_control_kp` / `pd_control_kd`。

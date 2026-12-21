@@ -27,14 +27,14 @@ has_toc: true
 |----|--------|---------------|----------------------------------------|------|------|
 | 1  | 发布模式   | release       | 适用于机器人出厂使用，默认使用 **上位机** 进行机器人控制         | ✅    | ❌    |
 | 2  | 调试模式   | debug         | 适用于开发者调试使用，Real 后端 M4L 随包配置默认使用 **键盘** 进行机器人控制 | ❌    | ✅    |
-| 3  | 遥操作模式  | teleoperation | 适用于开发者调试使用，默认使用 **Vision Pro** 进行机器人控制 | ❌    | ⚠️   |
+| 3  | 遥操作调试模式 | teleoperation | `config.sh` 菜单描述为“默认使用手柄 + Pico”；当前 `fourier-grx` 随包未提供 teleoperation 配置文件，选择该模式会因缺少 `config_<型号>_<版本>_teleoperation.yaml` 被拒绝 | ❌    | ❌    |
 | A  | 开发者模式  | sdk           | 适用于开发者使用 **SDK** 开发库调试使用               | ❌    | ✅    |
 | B  | 服务器模式  | server        | 适用于 SDK PubSub 接口，通过 Zenoh 与服务端收发数据        | ❌    | ✅    |
 | C  | 离线调试模式 | offline       | 适用于 **离线** 调试使用，仅供内部测试使用               | ❌    | ❌    |
 
 ## 调试模式
 
-Real 后端 M4L 随包 debug 配置为 `use_keyboard: true`、`use_joystick: false`，默认通过键盘调用内部算法。任务当前选中和确认的状态会在终端打印出来，如需查看，需通过终端窗口启动程序。
+Real 后端 M4L 随包 debug 配置为 `use_keyboard: true`、`use_joystick: false`，默认通过键盘调用内部算法。任务当前选中和确认的状态会在终端打印出来，如需查看，需通过终端窗口启动程序。键盘默认启用时，方向键切换任务、回车确认，`ESC` 直接触发 `TASK_SERVO_OFF`（36）。
 如需改用手柄，请在生效配置中设置 `use_joystick: true` 并关闭键盘；此时任务切换使用手柄的 `L1`、`L2`、`R1`、`R2` 组合实现。
 
 - `L1` 用于任务切换选择，`L2` 在 0.3 秒内**双击**确认执行任务
@@ -44,14 +44,18 @@ Real 后端 M4L 随包 debug 配置为 `use_keyboard: true`、`use_joystick: fal
 >
 > 关于任务和模块的具体描述，以及更多任务功能信息，请参阅 [参考指南 User 接口](/fourier-grx-M4/docs/reference/user) 的 `task/client 接口协议 (指令信息)` 章节的内容。
 
-目前 Fourier M4L 在调试模式下，可通过手柄调用的内部主要功能包括：
+M4L 实机（M4LT1 / M4LT2 / M4LP1）的 `task_shortcuts` 为 `logo` → 36（`TASK_SERVO_OFF`）、`square` → 4020（`TASK_STAND_CONTROL`）、`triangle` → 4129（`TASK_ROTARY_JOINT_FORWARD_WALK`）；`cross` 与 `circle` 均设为 `None`，当前没有清除故障（34）的手柄快捷映射。键盘快捷键 `esc` 也映射到 36。
 
-| 功能名称       | 任务编号 | 是否包含模块 | 说明           | 手柄快捷键              |
+按键标签取决于 `peripheral.joystick_type`：
+
+- XBOX：`logo` → Logo 键；`square` → A 键；`triangle` → X 键（`cross` → Y、`circle` → B 未绑定）。
+- LUBANCAT（随包 M4L 配置默认）：`logo` → `BTN_MODE`；`square` → `BTN_TL`；`triangle` → `BTN_NORTH`（见 `GamePadControllerLubancat` 与 `PeripheralJoystick.upload`）。
+
+| 功能名称       | 任务编号 | 是否包含模块 | 说明           | 快捷逻辑键与键位 |
 |------------|------|----------|----------------|--------------------|
-| 执行器失能（软急停） | 36   | 否        | 机器人全身执行器失能任务   | Logo<br/>(XBOX 键位) |
-| 清除故障       | 34   | 否        | 清除机器人全关节报警     | A<br/>(XBOX 键位)    |
-| 站立姿态控制     | 4020 | 否        | 机器人缓慢移动各关节恢复到站立姿态 | X<br/>(XBOX 键位)    |
-| 被动前向行走     | 4129 | 否        | 被动前向行走任务（v4.4.69 前为 4111） | Y<br/>(XBOX 键位)    |
+| 执行器失能（软急停） | 36   | 否        | 机器人全身执行器失能任务   | `logo`（XBOX：Logo；LUBANCAT：`BTN_MODE`） |
+| 站立姿态控制     | 4020 | 否        | 机器人缓慢移动各关节恢复到站立姿态 | `square`（XBOX：A；LUBANCAT：`BTN_TL`） |
+| 被动前向行走     | 4129 | 否        | 被动前向行走任务（v4.4.69 前为 4111） | `triangle`（XBOX：X；LUBANCAT：`BTN_NORTH`） |
 
 ## 开发者模式
 

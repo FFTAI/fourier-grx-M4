@@ -16,7 +16,7 @@ nav_exclude: true
 
 | Task | Task ID (TID) | Control |
 |---|---|---|
-| Move by Offset (Prismatic Joint) | **4207** | Position control |
+| Move by Offset (Prismatic Joint) | **4207** | PD |
 
 Task Description:
 

@@ -33,7 +33,7 @@ permalink: /demo/udp/
 ## 协议简介（UDP + MessagePack）
 
 - 机器人（服务端）监听 UDP **5566** 端口
-- 机器人每秒向 `255.255.255.255:9527` 广播一次 `{"host": <ip>, "port": 5566}`（自动发现）
+- 机器人约每秒向局域网广播地址（UDP **9527**）发送一次 MessagePack 编码的 `{"host": <ip>, "port": 5566}`（自动发现）
 - 客户端 → 机器人数据包：`{"key": <topic>, "data": {...可写字段...}}`
 - 机器人 → 客户端数据包：`{"key": <topic>, "data": {...可读字段...}}`
 - topic 包括：`comm`、`robot`、`task`、`grx`、`rehab`

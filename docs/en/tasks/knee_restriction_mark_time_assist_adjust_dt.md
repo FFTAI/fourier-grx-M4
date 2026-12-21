@@ -33,7 +33,7 @@ The task applies the larger of the two knee restriction inputs as a common minim
 
 All other parameters (thigh length, shank length, step lift height, step cycle, assist ratio, assist trigger force upper/lower, auto assist mode flag, start/stop motion flags) keep the same names, types, defaults, and ranges as TID 4119; see the [TID 4119 page](/fourier-grx-M4/docs/en/tasks/mark_time_assist_adjust_dt).
 
-This task has no base-height parameter, and `grx.virtual_panel_command_param_6` is not part of its command mapping. Base height is derived from the common knee angle and leg lengths; see [Algorithm Operation](#algorithm-operation).
+This task has no base-height parameter, and `grx.virtual_panel_command_param_6` has no effect on this task. Base height is derived from the common knee angle and leg lengths; see [Algorithm Operation](#algorithm-operation).
 
 ### Knee Restriction Angle
 
@@ -59,7 +59,7 @@ Command mappings added by this task:
 | Left knee restriction angle | `grx.virtual_user_knee_restriction_left` |
 | Right knee restriction angle | `grx.virtual_user_knee_restriction_right` |
 
-All other command mappings are the same as TID 4119, and `grx.virtual_panel_command_param_6` is not in this task's mapping. This task has no independent module commands and does not support per-joint control through the module interface.
+All other command mappings are the same as TID 4119, and `grx.virtual_panel_command_param_6` has no effect on this task. This task has no independent module commands and does not support per-joint control through the module interface.
 
 ## Current Behavior and Limits
 
@@ -72,7 +72,7 @@ All other command mappings are the same as TID 4119, and `grx.virtual_panel_comm
 ### Rehabilitation Guidance
 
 - Set each knee restriction to the patient's actual knee range, then start with low lift, a long cycle, and a low assist ratio.
-- Automatic-assist torque includes both patient and device contributions and may come from spasticity, resistance, or device load; it is not a direct measure of voluntary effort. Validate thresholds for each patient, and leave automatic mode to reassess on sudden acceleration, left/right asymmetry, or instability.
+- Automatic-assist torque includes both patient and device contributions and may come from spasticity, resistance, or device load; it is not a direct measure of voluntary effort. Validate thresholds for each patient, and stop the task to reassess on sudden acceleration, left/right asymmetry, or instability (in the current implementation, once automatic assist is enabled it is not turned off by setting `switch_1` to false, while running or on task exit).
 - Continuously observe actual knee angle, left/right loading, pain, and fatigue, and keep external support in place. Task completion or a steady cadence does not show that training is safe or effective. See the [Therapist Guide](/fourier-grx-M4/docs/en/rehab/therapist_guide) for the workflow and stop criteria.
 
 > These clinical suggestions support professional judgement and do not replace assessment by a physician/therapist, the product instructions, or local safety procedures.
@@ -82,7 +82,7 @@ All other command mappings are the same as TID 4119, and `grx.virtual_panel_comm
 | Situation | System behavior | Recovery |
 |---|---|---|
 | Left and right restrictions differ | The larger value applies to both knees | Evaluate the device against the larger requirement; the task cannot provide asymmetric left/right restriction |
-| Automatic assist causes persistent acceleration, asymmetry, or rhythm oscillation | The algorithm only applies torque gating and clamping; there is no automatic exit | Set the auto assist mode flag (`switch_1`) to false and use the assist ratio (`param_3`) manually; stop the task if needed |
+| Automatic assist causes persistent acceleration, asymmetry, or rhythm oscillation | The algorithm only applies torque gating and clamping; there is no automatic exit. Once the auto assist flag is set by `switch_1`, it is not reset while running or on task exit (setting `switch_1` to false has no effect) | Stop the task immediately; in the current implementation, restart the controller to clear the automatic-assist flag, then enter the task with `switch_1` false and set the assist ratio (`param_3`) manually |
 | Stop flag set to true | Stops gradually, not immediately | Use the emergency stop or Servo Off for an immediate stop |
 | Host heartbeat or actuator communication loss, or emergency stop | The machine protection path takes over, independent of this task's stop flag | See [High-Damping Protection](/fourier-grx-M4/docs/en/tasks/emergency_stop_high_damping) and [Heartbeat and Disconnect Protection](/fourier-grx-M4/docs/en/reference/communication#heartbeat-and-disconnect-protection) |
 

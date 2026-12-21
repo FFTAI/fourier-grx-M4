@@ -101,7 +101,7 @@ has_toc: true
 - 起步、循环与收尾复用[被动前向行走](/fourier-grx-M4/docs/tasks/forward_walk_passive)的通用状态机，停止标志的处理时机与收尾过程见该页[当前行为与限制](/fourier-grx-M4/docs/tasks/forward_walk_passive#当前行为与限制)。
 - 循环段不进行负载检测，也不自动向 hard 档爬升 PD 增益，避免覆盖手动选定的助力强度。门限与适用范围见[训练任务的机型参数差异](/fourier-grx-M4/docs/hardware/task_parameters#负载检测门限)。
 - 键盘触发行走时默认步速为 0.5 m/s（v4.4.70 起）；面板与上位机下发的步行速度优先。
-- 暂停与过力矩保护：本任务的参数与指令接口未定义暂停标志（`grx.virtual_panel_command_pause`）和力矩保护字段（`grx.virtual_panel_command_switch_1` / `param_9`），任务是否响应这两类输入**待确认**；需要结束时使用停止标志，保护依赖整机安全链路，见[电气与安全链路](/fourier-grx-M4/docs/hardware/electrical_safety)。
+- 暂停与过力矩保护：任务代码不读取暂停标志（`grx.virtual_panel_command_pause`）、启用力矩保护开关（`grx.virtual_panel_command_switch_1`）和保护力矩限值（`grx.virtual_panel_command_param_9`），也不调用任务级过力矩保护判定，因此本任务不支持任务内暂停与过力矩保护；需要结束时使用停止标志，保护依赖整机安全链路，见[电气与安全链路](/fourier-grx-M4/docs/hardware/electrical_safety)。
 
 ### 康复使用建议
 

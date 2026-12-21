@@ -35,14 +35,16 @@ This task has no independent module commands and does not support per-joint cont
 
 State Interface:
 
+This is a generic `TaskRobotReal` actuator task; it does not write `task.flag_task_start` or `task.flag_task_finish` and only clears `task.flag_task_finish` on activation. The task itself does not wait for the actuator reboot to finish: it sends `SERVO_REBOOT` once through its state machine and returns to `TASK_IDLE` within a few control cycles. Communication loss or timeouts during the reboot are expected; wait for communication to recover before checking status.
+
 | Parameter | Interface Mapping | Description |
 |-----------|------------------|-------------|
-| Task start flag | `task.flag_task_start` | SET while the reboot process is in progress. |
-| Task finish flag | `task.flag_task_finish` | SET after all actuators have finished rebooting (may take several seconds). |
+| Task state | `task.robot_task_state` | 41 (`TASK_SERVO_REBOOT`) while running; then returns to `TASK_IDLE` (1) |
+| Actuator error state | `robot.flag_actuator_error` | Used after recovery to confirm whether actuator errors cleared |
 
 Command Interface:
 
-This task requires no additional command parameters. Send TID=41 to trigger it. After the reboot is complete, actuators will return to the Servo Off state — send Servo On (TID=35) again to enable them.
+This task requires no additional command parameters. Send TID=41 to trigger it. The task does not re-enable the actuators; after the reboot completes, send Servo On (TID=35) again to enable them.
 
 ## Principle Explanation
 
@@ -52,7 +54,7 @@ This task reboots the actuators through a complete state-reset sequence:
 
 1. In `ACTUATOR_SPACE`, every actuator receives `SERVO_REBOOT` and all motion targets are cleared. The actuators then reload their internal configuration and state.
 2. The task clears buffered position-loop, velocity-loop, effort-loop, and PD `Kp/Kd` targets so gains cached before reboot are not reused.
-3. Control modes return to `NONE` and the task switches to `TASK_IDLE`. The actuators remain disabled until a later task enables them and writes new control parameters.
+3. Control modes return to `NONE` and the task switches to `TASK_IDLE`. The task does not wait for the reboot to complete or re-enable the actuators; send Servo On (TID=35) again and write new control parameters afterwards.
 
 There is no trajectory interpolation and no training-state save/resume. Rebooting resets the device and command state; it does not remove the physical cause of a mechanical obstruction, overtemperature condition, or communication failure.
 

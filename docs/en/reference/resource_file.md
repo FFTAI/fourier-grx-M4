@@ -18,7 +18,7 @@ Resource Files in the Fourier-GRX SDK are used to store and manage robot resourc
 
 Resource Files are typically stored in the `~/fourier-grx/resource/` directory. Each robot type has its own subdirectory.
 
-For example, the Resource Files for the `FourierM4L` robot are stored in `~/fourier-grx/resource/m4l/`.
+For example, the Resource Files for the M4L series (M4LP1 / M4LT1 / M4LT2 / M4LZenoh) are stored in `~/fourier-grx/resource/m4l/`.
 
 ## Trajectory Resources
 
