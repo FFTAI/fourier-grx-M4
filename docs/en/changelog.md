@@ -19,6 +19,17 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.100 (2026-12-22)
+
+**Release**
+
+- 📦 **`fourier-grx` v4.4.103 re-released as an official build**: rebuilt from the `v4.4.103` source with `CHANNEL=stable` and published over the same artifact name, so the package's `X-Release-Class` is now `stable`. The earlier same-named object with the `beta` marker has been overwritten; `fourier-grx update` downloads by the new checksum in the index, so devices that installed the earlier package get the re-release when upgrading to the same version. Rebuild dependencies were pinned to the first build's package versions, and the only source difference is `release/channels.json`, which is not packaged
+- ✅ **Install and start verified before upload**: in an Ubuntu 22.04 container, `dpkg -i`, `fourier-grx install`, and a 35-second `fourier-grx start` were run; the version and provenance fields were correct, and after installation the control and communication loops kept running with "You can start playing with the robot right now." in the log and no `ERROR` / `Traceback`. The online object and index were overwritten only after verification passed
+- 🏷️ **Tag `v4.4.103` moved to the re-release commit**: it matches the package's `X-Commit`. The tag was force-updated; clones that fetched `v4.4.103` before must run `git fetch --tags --force`
+- 📄 The 4.4.103 sections of both release pages now record the re-released package identity, and four `fourier-grx version` sample outputs (Chinese and English) are updated to the new values; `doc_version` is aligned to v1.2.100
+
+**Release page**: [Fourier-GRX firmware 4.4.103](/fourier-grx-M4/docs/en/release/fourier-grx#44103) (official release · long-term support)
+
 ### v1.2.99 (2026-12-22)
 
 **Release**

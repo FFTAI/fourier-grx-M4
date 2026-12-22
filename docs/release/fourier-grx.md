@@ -140,9 +140,15 @@ has_toc: true
 
 ### 4.4.103
 
-> ✅ 发布性质：**正式发布**（2026-12-22 由 `blaze` 内测构建追认） &nbsp;·&nbsp; 支持状态：**长期支持**。包体未重新构建，包内 `X-Release-Class` 仍写 `beta`，`fourier-grx version` 会照旧打印内测字样；发布性质以台账 `release/channels.json` 与发布索引 `manifest.json` 为准。
+> ✅ 发布性质：**正式发布** &nbsp;·&nbsp; 支持状态：**长期支持**。本版最初以 `blaze` 内测构建发布，2026-12-22 追认为正式版本后以 `CHANNEL=stable` 从同一源码重新构建并覆盖同名对象发布。
 
-> 📅 2026-12-17 &nbsp;·&nbsp; 平台：`linux/arm64`
+> 📅 2026-12-17（2026-12-22 以 stable 重发） &nbsp;·&nbsp; 平台：`linux/arm64`
+
+📦 **包身份（重发后）**
+
+- 当前发布包：`X-Commit` `615eb4b31c20-clean`、`X-Release-Class` `stable`、`X-Build-Time` `2026-12-22T07:05:02Z`，sha256 `156a76f8afa874e316b1e6d69891e9cb890d9bdd3fb1d1e6a5325c0440a15a4a`。
+- 被覆盖的首个包：`X-Commit` `ce19cef286fc-clean`、`X-Release-Class` `beta`，sha256 `92cd8ce56e7e3d0349313980e1b6f409587647e0653c7f264ffbe39eac576d48`。`fourier-grx update` 按索引里的新校验和取包，装了旧包的设备升级到同一版本号时会换成重发包。
+- 两次构建的源码差异只有 `release/channels.json`（追认台账提交 `615eb4b3`，仅改台账，不进包体；`run.spec` 只收 `src/`、`fourier-core/` 与 `release/run.py`、`scripts/rthooks/`）；重建时依赖按首次构建的包版本固定，运动控制行为一致。
 
 🛠 **显式零值控制参数正常下发（fourier-core 3.3.2）**
 

@@ -100,12 +100,12 @@ fourier-grx list
 `fourier-grx list` 的机器人型号、版本和运行模式应与更新前记录一致。`fourier-grx version` 显示软件包版本及可追溯字段：
 
 ```text
-version: 4.4.78
+version: 4.4.103
 branch:  m4-lfs
 variant: linux-arm64-cpu-m4l-blaze
 release: stable（正式版本 official release）
-commit:  ea95ec2c04ba-clean
-built:   2026-11-04T08:26:34Z
+commit:  615eb4b31c20-clean
+built:   2026-12-22T07:05:02Z
 ```
 
 3. 查看启动日志开头的 `fourier_grx version:` 行，确认控制程序实际运行的版本；日志位于 `~/fourier-grx/log/`。`fourier-grx version` 读取软件包版本，不能替代这一步。

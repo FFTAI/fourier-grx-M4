@@ -141,9 +141,15 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 
 ### 4.4.103
 
-> ✅ Release class: **official release** (recognised from a `blaze` internal build on 2026-12-22) &nbsp;·&nbsp; Support: **long-term support**. The package was not rebuilt: its `X-Release-Class` still says `beta` and `fourier-grx version` still prints internal-build wording; release class is defined by the ledger `release/channels.json` and the release index `manifest.json`.
+> ✅ Release class: **official release** &nbsp;·&nbsp; Support: **long-term support**. This version first shipped as a `blaze` internal build and was recognised as an official release on 2026-12-22, then rebuilt from the same source with `CHANNEL=stable` and published over the same artifact name.
 
-> 📅 2026-12-17 &nbsp;·&nbsp; Platform: `linux/arm64`
+> 📅 2026-12-17 (re-released as stable on 2026-12-22) &nbsp;·&nbsp; Platform: `linux/arm64`
+
+📦 **Package identity (after re-release)**
+
+- Current package: `X-Commit` `615eb4b31c20-clean`, `X-Release-Class` `stable`, `X-Build-Time` `2026-12-22T07:05:02Z`, sha256 `156a76f8afa874e316b1e6d69891e9cb890d9bdd3fb1d1e6a5325c0440a15a4a`.
+- Replaced first package: `X-Commit` `ce19cef286fc-clean`, `X-Release-Class` `beta`, sha256 `92cd8ce56e7e3d0349313980e1b6f409587647e0653c7f264ffbe39eac576d48`. `fourier-grx update` downloads by the new checksum in the index, so devices that installed the earlier package get the re-release when upgrading to the same version.
+- The only source difference between the two builds is `release/channels.json` (ledger-only commit `615eb4b3`, not packaged; `run.spec` collects `src/`, `fourier-core/`, `release/run.py` and `scripts/rthooks/` only). Rebuild dependencies were pinned to the first build's package versions, so motion-control behavior is unchanged.
 
 🛠 **Explicit zero control parameters are now forwarded (fourier-core 3.3.2)**
 

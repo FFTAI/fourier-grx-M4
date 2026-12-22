@@ -131,12 +131,12 @@ The syntax requires client v4.4.53 or later; on earlier versions, install pre-re
 `version` prints the installed package's version number and provenance fields.
 
 ```text
-version: 4.4.78
+version: 4.4.103
 branch:  m4-lfs
 variant: linux-arm64-cpu-m4l-blaze
 release: stable（正式版本 official release）
-commit:  ea95ec2c04ba-clean
-built:   2026-11-04T08:26:34Z
+commit:  615eb4b31c20-clean
+built:   2026-12-22T07:05:02Z
 ```
 
 | Field | Meaning |

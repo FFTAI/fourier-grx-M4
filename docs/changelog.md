@@ -18,6 +18,17 @@ has_toc: true
 
 ## 2026 年 12 月
 
+### v1.2.100 (2026-12-22)
+
+**发布**
+
+- 📦 **`fourier-grx` v4.4.103 以正式版本重发**：以 `CHANNEL=stable` 从 `v4.4.103` 源码重新构建并覆盖同名对象，包内 `X-Release-Class` 转为 `stable`；此前带 `beta` 标记的同名对象已被覆盖，`fourier-grx update` 按索引里的新校验和取包，已装旧包的设备升级到同一版本号时会换成重发包。重建时依赖按首次构建的包版本固定，源码差异只有不进包体的 `release/channels.json`
+- ✅ **上传前完成安装与启动验证**：在 Ubuntu 22.04 容器内执行 `dpkg -i`、`fourier-grx install` 与 35 秒 `fourier-grx start`，版本与可追溯字段正确、安装完成后控制循环与通信循环持续运行并出现 “You can start playing with the robot right now.”，日志无 `ERROR` / `Traceback`；验证通过后才覆盖线上对象与索引
+- 🏷️ **tag `v4.4.103` 移到重发提交**：与当前发布包的 `X-Commit` 一致；tag 是强推改写，早先已拉取过 `v4.4.103` 的克隆要执行 `git fetch --tags --force` 才会更新本地引用
+- 📄 两张发布页的 4.4.103 小节改为记录重发后的包身份，中英 4 处 `fourier-grx version` 样例输出同步为新值；`doc_version` 对齐为 v1.2.100。中英文同步
+
+**发布页**：[Fourier-GRX 固件 4.4.103](/fourier-grx-M4/docs/release/fourier-grx#44103)（正式发布 · 长期支持）
+
 ### v1.2.99 (2026-12-22)
 
 **发布**

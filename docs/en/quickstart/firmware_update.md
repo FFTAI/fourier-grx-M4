@@ -101,12 +101,12 @@ If `~/fourier-grx-bak` contains a usable configuration, `fourier-grx install` as
 The robot model, version, and run mode from `fourier-grx list` should match the values recorded before the update. `fourier-grx version` reports the package version and provenance fields:
 
 ```text
-version: 4.4.78
+version: 4.4.103
 branch:  m4-lfs
 variant: linux-arm64-cpu-m4l-blaze
 release: stable（正式版本 official release）
-commit:  ea95ec2c04ba-clean
-built:   2026-11-04T08:26:34Z
+commit:  615eb4b31c20-clean
+built:   2026-12-22T07:05:02Z
 ```
 
 3. Check the `fourier_grx version:` line at the start of the new startup log to confirm the version the control program actually runs; logs are under `~/fourier-grx/log/`. `fourier-grx version` reports the package version and cannot replace this step.

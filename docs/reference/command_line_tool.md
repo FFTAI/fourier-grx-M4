@@ -130,12 +130,12 @@ fourier-grx update 4.4.53-prerelease
 `version` 打印已安装软件包的版本号与可追溯字段。
 
 ```text
-version: 4.4.78
+version: 4.4.103
 branch:  m4-lfs
 variant: linux-arm64-cpu-m4l-blaze
 release: stable（正式版本 official release）
-commit:  ea95ec2c04ba-clean
-built:   2026-11-04T08:26:34Z
+commit:  615eb4b31c20-clean
+built:   2026-12-22T07:05:02Z
 ```
 
 | 字段 | 含义 |
