@@ -97,9 +97,12 @@ fourier-grx update --help                 # 显示帮助信息
 发现以下新版本 / Found the following newer versions:
   [1] v4.4.72  fourier-grx-4.4.72-linux-arm64-cpu-m4l-blaze.deb  [正式版本 · 长期支持]
   [2] v4.4.73  fourier-grx-4.4.73-linux-arm64-cpu-m4l-blaze.deb  [内测构建]
-  [7] v4.4.78  fourier-grx-4.4.78-linux-arm64-cpu-m4l-blaze.deb  [正式版本 · 长期支持]  ← 最新 latest
+  ...
+  [7] v4.4.78  fourier-grx-4.4.78-linux-arm64-cpu-m4l-blaze.deb  [正式版本 · 长期支持]
+  ...
+  [31] v4.4.103  fourier-grx-4.4.103-linux-arm64-cpu-m4l-blaze.deb  [正式版本 · 长期支持]  ← 最新 latest
 
-请选择要安装的版本编号（直接回车安装最新 [7]，输入 n 取消）:
+请选择要安装的版本编号（直接回车安装最新 [31]，输入 n 取消）:
 ```
 
 选择后依次输出 `正在下载 / Downloading: …`、`校验通过 / checksum ok: <sha256>`、`正在安装 / Installing: …`。

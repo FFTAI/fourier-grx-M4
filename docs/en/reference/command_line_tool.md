@@ -98,9 +98,12 @@ Current variant  : linux-arm64-cpu-m4l-blaze
 Found the following newer versions:
   [1] v4.4.72  fourier-grx-4.4.72-linux-arm64-cpu-m4l-blaze.deb  [正式版本 · 长期支持]
   [2] v4.4.73  fourier-grx-4.4.73-linux-arm64-cpu-m4l-blaze.deb  [内测构建]
-  [7] v4.4.78  fourier-grx-4.4.78-linux-arm64-cpu-m4l-blaze.deb  [正式版本 · 长期支持]  ← latest
+  ...
+  [7] v4.4.78  fourier-grx-4.4.78-linux-arm64-cpu-m4l-blaze.deb  [正式版本 · 长期支持]
+  ...
+  [31] v4.4.103  fourier-grx-4.4.103-linux-arm64-cpu-m4l-blaze.deb  [正式版本 · 长期支持]  ← latest
 
-Select the version number to install (press Enter for latest [7], or n to cancel):
+Select the version number to install (press Enter for latest [31], or n to cancel):
 ```
 
 Release-class labels are printed in Chinese: `[正式版本 · 长期支持]` is an official, long-term-supported release, `[内测构建]` an internal build, and `[预发布]` a pre-release. After you choose, the client prints `Downloading: …`, `checksum ok: <sha256>`, and `Installing: …`.

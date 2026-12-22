@@ -14,40 +14,40 @@ nav_exclude: true
 
 ## Version List
 
-> ⚠️ Only **4.4.40, 4.4.43, 4.4.72, and 4.4.78** are genuine official Fourier-GRX releases, and all four stay under **long-term support**. Every other `blaze` package is an internal build delivered through the `blaze` directory: not an official release, and outside long-term support (4.4.78 first shipped the same way and was recognised as an official release on 2026-11-04).
+> ⚠️ Only **4.4.40, 4.4.43, 4.4.72, 4.4.78, and 4.4.103** are genuine official Fourier-GRX releases, and all five stay under **long-term support**. Every other `blaze` package is an internal build delivered through the `blaze` directory: not an official release, and outside long-term support (4.4.78 and 4.4.103 first shipped the same way and were recognised as official releases on 2026-11-04 and 2026-12-22 respectively).
 >
 > **Release type** and **Support** are independent columns: *Release type* separates official releases from internal builds (`blaze` is only a delivery channel and does not imply an official release), while *Support* says whether the version is still maintained. Official releases stay long-term supported; internal builds newer than the latest official release are marked "Active" by default, older ones "No longer supported". On official rows the version number and release type are **bold** so they stand out at a glance.
 >
-> New deployments should use the latest official release, **4.4.78**. Versions 4.4.40, 4.4.43 and 4.4.72 remain in support, so machines already running them can stay put with no forced upgrade. Builds earlier than **4.4.40** (and 4.4.41) have been removed from the download server and are marked "Delisted"; the rows are kept so their change history stays readable.
+> New deployments should use the latest official release, **4.4.103**. Versions 4.4.40, 4.4.43, 4.4.72 and 4.4.78 remain in support, so machines already running them can stay put with no forced upgrade. Builds earlier than **4.4.40** (and 4.4.41) have been removed from the download server and are marked "Delisted"; the rows are kept so their change history stays readable.
 
 <!-- BEGIN GENERATED version-table —— 由 tools/gen_release_table.py 维护，请勿手改 -->
 
 | Release Date | Version | Download | Release Notes | Release Type | Support |
 |--------------|---------|----------|---------------|--------------|---------|
-| 2026-12-17 | 4.4.103 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.103-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44103) | Internal build | ✅ Active |
-| 2026-12-17 | 4.4.102 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.102-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44102) | Internal build | ✅ Active |
-| 2026-12-16 | 4.4.101 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.101-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44101) | Internal build | ✅ Active |
-| 2026-12-15 | 4.4.100 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.100-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44100) | Internal build | ✅ Active |
-| 2026-12-07 | 4.4.99 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.99-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4499) | Internal build | ✅ Active |
-| 2026-12-04 | 4.4.98 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.98-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4498) | Internal build | ✅ Active |
-| 2026-12-03 | 4.4.97 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.97-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4497) | Internal build | ✅ Active |
-| 2026-12-02 | 4.4.96 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.96-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4496) | Internal build | ✅ Active |
-| 2026-12-02 | 4.4.95 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.95-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4495) | Internal build | ✅ Active |
-| 2026-12-01 | 4.4.94 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.94-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4494) | Internal build | ✅ Active |
-| 2026-12-01 | 4.4.93 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.93-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4493) | Internal build | ✅ Active |
-| 2026-11-30 | 4.4.92 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.92-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4492) | Internal build | ✅ Active |
-| 2026-11-29 | 4.4.91 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.91-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4491) | Internal build | ✅ Active |
-| 2026-11-27 | 4.4.90 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.90-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4490) | Internal build | ✅ Active |
-| 2026-11-27 | 4.4.89 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.89-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4489) | Internal build | ✅ Active |
-| 2026-11-26 | 4.4.88 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.88-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4488) | Internal build | ✅ Active |
-| 2026-11-26 | 4.4.87 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.87-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4487) | Internal build | ✅ Active |
-| 2026-11-23 | 4.4.86 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.86-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4486) | Internal build | ✅ Active |
-| 2026-11-20 | 4.4.85 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.85-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4485) | Internal build | ✅ Active |
-| 2026-11-17 | 4.4.84 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.84-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4484) | Internal build | ✅ Active |
-| 2026-11-16 | 4.4.82 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.82-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4482) | Internal build | ✅ Active |
-| 2026-11-13 | 4.4.81 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.81-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4481) | Internal build | ✅ Active |
-| 2026-11-13 | 4.4.80 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.80-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4480) | Internal build | ✅ Active |
-| 2026-11-13 | 4.4.79 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.79-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4479) | Internal build | ✅ Active |
+| 2026-12-17 | **4.4.103** | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.103-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44103) | **Official** | ✅ Long-term support |
+| 2026-12-17 | 4.4.102 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.102-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44102) | Internal build | ❌ No longer supported |
+| 2026-12-16 | 4.4.101 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.101-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44101) | Internal build | ❌ No longer supported |
+| 2026-12-15 | 4.4.100 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.100-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44100) | Internal build | ❌ No longer supported |
+| 2026-12-07 | 4.4.99 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.99-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4499) | Internal build | ❌ No longer supported |
+| 2026-12-04 | 4.4.98 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.98-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4498) | Internal build | ❌ No longer supported |
+| 2026-12-03 | 4.4.97 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.97-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4497) | Internal build | ❌ No longer supported |
+| 2026-12-02 | 4.4.96 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.96-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4496) | Internal build | ❌ No longer supported |
+| 2026-12-02 | 4.4.95 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.95-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4495) | Internal build | ❌ No longer supported |
+| 2026-12-01 | 4.4.94 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.94-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4494) | Internal build | ❌ No longer supported |
+| 2026-12-01 | 4.4.93 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.93-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4493) | Internal build | ❌ No longer supported |
+| 2026-11-30 | 4.4.92 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.92-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4492) | Internal build | ❌ No longer supported |
+| 2026-11-29 | 4.4.91 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.91-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4491) | Internal build | ❌ No longer supported |
+| 2026-11-27 | 4.4.90 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.90-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4490) | Internal build | ❌ No longer supported |
+| 2026-11-27 | 4.4.89 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.89-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4489) | Internal build | ❌ No longer supported |
+| 2026-11-26 | 4.4.88 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.88-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4488) | Internal build | ❌ No longer supported |
+| 2026-11-26 | 4.4.87 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.87-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4487) | Internal build | ❌ No longer supported |
+| 2026-11-23 | 4.4.86 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.86-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4486) | Internal build | ❌ No longer supported |
+| 2026-11-20 | 4.4.85 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.85-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4485) | Internal build | ❌ No longer supported |
+| 2026-11-17 | 4.4.84 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.84-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4484) | Internal build | ❌ No longer supported |
+| 2026-11-16 | 4.4.82 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.82-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4482) | Internal build | ❌ No longer supported |
+| 2026-11-13 | 4.4.81 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.81-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4481) | Internal build | ❌ No longer supported |
+| 2026-11-13 | 4.4.80 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.80-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4480) | Internal build | ❌ No longer supported |
+| 2026-11-13 | 4.4.79 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.79-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4479) | Internal build | ❌ No longer supported |
 | 2026-11-04 | **4.4.78** | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.78-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4478) | **Official** | ✅ Long-term support |
 | 2026-11-04 | 4.4.77 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.77-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4477) | Internal build | ❌ No longer supported |
 | 2026-11-03 | 4.4.76 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.76-linux-arm64-cpu-m4l-blaze.deb) | [Details](#4476) | Internal build | ❌ No longer supported |
@@ -124,12 +124,12 @@ For first-time installation, see [Firmware Installation](/fourier-grx-M4/docs/en
 
 ## Pre-release Channel
 
-A `blaze` package in the table above is **not necessarily an official release**. Only 4.4.40, 4.4.43, 4.4.72, and 4.4.78 are official; all other `blaze` packages are internal builds. Pre-release channel builds use `prerelease` instead of `blaze` as the last segment of the file name and the `X-Variant`, leaving the model segment unchanged — for example `fourier-grx-4.4.53-linux-arm64-cpu-m4l-prerelease.deb`.
+A `blaze` package in the table above is **not necessarily an official release**. Only 4.4.40, 4.4.43, 4.4.72, 4.4.78, and 4.4.103 are official; all other `blaze` packages are internal builds. Pre-release channel builds use `prerelease` instead of `blaze` as the last segment of the file name and the `X-Variant`, leaving the model segment unchanged — for example `fourier-grx-4.4.53-linux-arm64-cpu-m4l-prerelease.deb`.
 
 - Pre-release packages are **never** found by the automatic probe of `fourier-grx update` and are not listed in the table above.
 - Install one explicitly: `fourier-grx update <version>-prerelease`, e.g. `fourier-grx update 4.4.53-prerelease`. This syntax is available since v4.4.53; on earlier versions, install with `sudo dpkg -i <deb>` instead.
 - `fourier-grx update` completes the deployment automatically after a successful install; older clients still require `fourier-grx install`.
-- Current latest official release: `fourier-grx update 4.4.78`. Versions 4.4.40, 4.4.43 and 4.4.72 are also official releases and remain long-term supported, so they are a stable baseline for existing machines; new deployments should use 4.4.78.
+- Current latest official release: `fourier-grx update 4.4.103`. Versions 4.4.40, 4.4.43, 4.4.72 and 4.4.78 are also official releases and remain long-term supported, so they are a stable baseline for existing machines; new deployments should use 4.4.103.
 - Current pre-release: `fourier-grx update 4.4.73-prerelease` (built 2026-11-02, `X-Variant` = `linux-arm64-cpu-m4l-prerelease`), **clearing stale velocity and effort commands when M4L tasks dispatch PD or position targets**. Feedforward variants subsequently write their valid velocity feedforward, preserving existing feedforward behaviour. See the [changelog](/fourier-grx-M4/docs/en/changelog).
 - ⚠️ **Do not install `4.4.55-prerelease` on M4LP1**: that build (and the v4.4.52 – 4.4.55 blaze internal builds) exits right after start on P1 because a joint-protection counter attribute is missing. Use `4.4.56-prerelease` or later. M4LT1 / M4LT2 are unaffected.
 
@@ -141,7 +141,7 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 
 ### 4.4.103
 
-> ⚠️ Release class: **internal build (blaze channel), not an official release** &nbsp;·&nbsp; Support: **Active**. The latest official release at publication time remains 4.4.78, still under long-term support.
+> ✅ Release class: **official release** (recognised from a `blaze` internal build on 2026-12-22) &nbsp;·&nbsp; Support: **long-term support**. The package was not rebuilt: its `X-Release-Class` still says `beta` and `fourier-grx version` still prints internal-build wording; release class is defined by the ledger `release/channels.json` and the release index `manifest.json`.
 
 > 📅 2026-12-17 &nbsp;·&nbsp; Platform: `linux/arm64`
 

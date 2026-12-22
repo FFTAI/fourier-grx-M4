@@ -188,14 +188,14 @@ cases:
     category: release_meta
     question: "Fourier-GRX 哪些版本是正式发布版本？"
     cite: ["docs/release/fourier-grx.md"]
-    all_of: ["4.4.40", "4.4.43", "4.4.72", "4.4.78"]
+    all_of: ["4.4.40", "4.4.43", "4.4.72", "4.4.78", "4.4.103"]
     evidence: "docs/release/fourier-grx.md:16"
 
   - id: meta-recommend
     category: release_meta
     question: "新部署的设备推荐安装哪个 fourier-grx 版本？"
     cite: ["docs/release/fourier-grx.md"]
-    all_of: ["4.4.78"]
+    all_of: ["4.4.103"]
     evidence: "docs/release/fourier-grx.md:20"
 
   - id: meta-blaze-not-official
@@ -483,7 +483,7 @@ cases:
     category: bilingual
     question: "Which Fourier-GRX versions are official long-term-support releases?"
     cite_any: ["docs/en/release/fourier-grx.md", "docs/release/fourier-grx.md"]
-    all_of: ["4.4.40", "4.4.43", "4.4.72", "4.4.78"]
+    all_of: ["4.4.40", "4.4.43", "4.4.72", "4.4.78", "4.4.103"]
     evidence: "docs/en/release/fourier-grx.md"
 
   - id: en-install

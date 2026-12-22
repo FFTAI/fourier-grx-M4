@@ -19,6 +19,15 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.99 (2026-12-22)
+
+**Release**
+
+- 📌 **4.4.103 recognised as an official release**: joins 4.4.40, 4.4.43, 4.4.72 and 4.4.78 under long-term support and becomes the recommended version for new deployments. The ledger `fourier-grx/release/channels.json` and the docs mirror `tools/channels.json` record `channel=stable` / `lts=true`; the 4.4.103 row becomes the bold "official release · long-term support", and internal builds 4.4.79–4.4.102 move to "no longer supported"
+- ✅ **Release index synced**: `scripts/release_meta.py promote --version 4.4.103` updated `manifest.json` and the artifact's `.meta.json` on COS; `latest[linux-arm64-cpu-m4l-blaze].stable` moves from 4.4.78 to 4.4.103, with all other artifact records unchanged
+- ⚠️ **Package not rebuilt**: the 4.4.103 package's `X-Release-Class` is still the `beta` baked in at build time, so `fourier-grx version` on it still prints internal-build wording; release class is defined by the ledger and release index
+- 📄 Chinese and English release pages, the release summary pages (`docs/{,en/}release.md`), and the official-release lists at the top of the release page and in the pre-release section now list five versions; the 4.4.103 section is rewritten as "official release (recognised from an internal build)"; site `firmware_version` is now 4.4.103 and `doc_version` is aligned to v1.2.99; DocsGPT benchmark cases update the official list and recommended version
+
 ### v1.2.98 (2026-12-17)
 
 **Release type**: `fourier-grx` **v4.4.103 internal build (`blaze` channel, not an official release)**; the current official release remains **4.4.78**, and this build does not replace it.

@@ -18,6 +18,15 @@ has_toc: true
 
 ## 2026 年 12 月
 
+### v1.2.99 (2026-12-22)
+
+**发布**
+
+- 📌 **4.4.103 追认为正式版本**：与 4.4.40、4.4.43、4.4.72、4.4.78 一并纳入长期支持，并作为新部署推荐版本。台账 `fourier-grx/release/channels.json` 与文档镜像 `tools/channels.json` 登记 `channel=stable` / `lts=true`，版本表 4.4.103 行转为加粗的「正式发布 · 长期支持」，4.4.79–4.4.102 内测构建的支持状态随之变为「不再支持」
+- ✅ **发布索引已同步**：通过 `scripts/release_meta.py promote --version 4.4.103` 更新 COS 上的 `manifest.json` 与该产物的 `.meta.json`；`latest[linux-arm64-cpu-m4l-blaze].stable` 由 4.4.78 变为 4.4.103，其余产物记录不变
+- ⚠️ **包体未重新构建**：4.4.103 的 `X-Release-Class` 仍是打包时写死的 `beta`，在该包上 `fourier-grx version` 照旧打印内测字样；发布性质以台账与发布索引为准
+- 📄 中英发布页、版本汇总页（`docs/{,en/}release.md`）与发布页顶部/预发布渠道的正式版本集合叙述同步为五个版本，4.4.103 小节改写为「正式发布（由内测构建追认）」；站点 `firmware_version` 更新为 4.4.103，`doc_version` 对齐为 v1.2.99；DocsGPT 基准用例的正式版本清单与推荐版本同步更新。中英文同步
+
 ### v1.2.98 (2026-12-17)
 
 **发布性质**：`fourier-grx` **v4.4.103 内测构建（`blaze` 渠道，非正式发布）**；当前正式版本仍为 **4.4.78**，本构建不替代正式版本。

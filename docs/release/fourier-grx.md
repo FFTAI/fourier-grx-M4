@@ -13,40 +13,40 @@ has_toc: true
 
 ## 版本列表
 
-> ⚠️ Fourier-GRX 的正式发布版本仅有 **4.4.40、4.4.43、4.4.72、4.4.78**，四者均保持**长期支持**。其余 `blaze` 包都是经 `blaze` 目录交付的内测构建，不属于正式发布，也不在长期支持范围内；4.4.78 最初同样以 `blaze` 内测构建发布，后于 2026-11-04 追认为正式版本。
+> ⚠️ Fourier-GRX 的正式发布版本仅有 **4.4.40、4.4.43、4.4.72、4.4.78、4.4.103**，五者均保持**长期支持**。其余 `blaze` 包都是经 `blaze` 目录交付的内测构建，不属于正式发布，也不在长期支持范围内；4.4.78 与 4.4.103 最初同样以 `blaze` 内测构建发布，分别于 2026-11-04 与 2026-12-22 追认为正式版本。
 >
 > 表中「发布性质」与「支持状态」相互独立：**发布性质**区分正式发布与内测构建（`blaze` 只是交付渠道，不代表正式发布），**支持状态**表示该版本是否仍在支持。正式发布保持长期支持；高于最新正式版本的内测构建默认标记「支持中」，其余历史内测构建标记「不再支持」。正式发布行的版本号与发布性质**加粗**显示，便于快速定位。
 >
-> 新部署推荐最新正式版本 **4.4.78**；4.4.40、4.4.43、4.4.72 仍在支持期内，已稳定运行的设备可继续留用，无需强制升级。早于 **4.4.40** 的版本及 4.4.41 的安装包已从下载服务器移除，表中标注「已下架」，对应行仍保留以便查阅更新内容。
+> 新部署推荐最新正式版本 **4.4.103**；4.4.40、4.4.43、4.4.72、4.4.78 仍在支持期内，已稳定运行的设备可继续留用，无需强制升级。早于 **4.4.40** 的版本及 4.4.41 的安装包已从下载服务器移除，表中标注「已下架」，对应行仍保留以便查阅更新内容。
 
 <!-- BEGIN GENERATED version-table —— 由 tools/gen_release_table.py 维护，请勿手改 -->
 
 | 发布日期 | 版本 | 下载 | 更新内容 | 发布性质 | 支持状态 |
 |----------|------|------|----------|----------|----------|
-| 2026-12-17 | 4.4.103 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.103-linux-arm64-cpu-m4l-blaze.deb) | [详情](#44103) | 内测构建 | ✅ 支持中 |
-| 2026-12-17 | 4.4.102 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.102-linux-arm64-cpu-m4l-blaze.deb) | [详情](#44102) | 内测构建 | ✅ 支持中 |
-| 2026-12-16 | 4.4.101 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.101-linux-arm64-cpu-m4l-blaze.deb) | [详情](#44101) | 内测构建 | ✅ 支持中 |
-| 2026-12-15 | 4.4.100 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.100-linux-arm64-cpu-m4l-blaze.deb) | [详情](#44100) | 内测构建 | ✅ 支持中 |
-| 2026-12-07 | 4.4.99 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.99-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4499) | 内测构建 | ✅ 支持中 |
-| 2026-12-04 | 4.4.98 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.98-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4498) | 内测构建 | ✅ 支持中 |
-| 2026-12-03 | 4.4.97 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.97-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4497) | 内测构建 | ✅ 支持中 |
-| 2026-12-02 | 4.4.96 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.96-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4496) | 内测构建 | ✅ 支持中 |
-| 2026-12-02 | 4.4.95 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.95-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4495) | 内测构建 | ✅ 支持中 |
-| 2026-12-01 | 4.4.94 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.94-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4494) | 内测构建 | ✅ 支持中 |
-| 2026-12-01 | 4.4.93 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.93-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4493) | 内测构建 | ✅ 支持中 |
-| 2026-11-30 | 4.4.92 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.92-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4492) | 内测构建 | ✅ 支持中 |
-| 2026-11-29 | 4.4.91 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.91-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4491) | 内测构建 | ✅ 支持中 |
-| 2026-11-27 | 4.4.90 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.90-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4490) | 内测构建 | ✅ 支持中 |
-| 2026-11-27 | 4.4.89 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.89-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4489) | 内测构建 | ✅ 支持中 |
-| 2026-11-26 | 4.4.88 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.88-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4488) | 内测构建 | ✅ 支持中 |
-| 2026-11-26 | 4.4.87 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.87-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4487) | 内测构建 | ✅ 支持中 |
-| 2026-11-23 | 4.4.86 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.86-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4486) | 内测构建 | ✅ 支持中 |
-| 2026-11-20 | 4.4.85 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.85-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4485) | 内测构建 | ✅ 支持中 |
-| 2026-11-17 | 4.4.84 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.84-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4484) | 内测构建 | ✅ 支持中 |
-| 2026-11-16 | 4.4.82 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.82-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4482) | 内测构建 | ✅ 支持中 |
-| 2026-11-13 | 4.4.81 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.81-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4481) | 内测构建 | ✅ 支持中 |
-| 2026-11-13 | 4.4.80 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.80-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4480) | 内测构建 | ✅ 支持中 |
-| 2026-11-13 | 4.4.79 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.79-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4479) | 内测构建 | ✅ 支持中 |
+| 2026-12-17 | **4.4.103** | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.103-linux-arm64-cpu-m4l-blaze.deb) | [详情](#44103) | **正式发布** | ✅ 长期支持 |
+| 2026-12-17 | 4.4.102 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.102-linux-arm64-cpu-m4l-blaze.deb) | [详情](#44102) | 内测构建 | ❌ 不再支持 |
+| 2026-12-16 | 4.4.101 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.101-linux-arm64-cpu-m4l-blaze.deb) | [详情](#44101) | 内测构建 | ❌ 不再支持 |
+| 2026-12-15 | 4.4.100 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.100-linux-arm64-cpu-m4l-blaze.deb) | [详情](#44100) | 内测构建 | ❌ 不再支持 |
+| 2026-12-07 | 4.4.99 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.99-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4499) | 内测构建 | ❌ 不再支持 |
+| 2026-12-04 | 4.4.98 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.98-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4498) | 内测构建 | ❌ 不再支持 |
+| 2026-12-03 | 4.4.97 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.97-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4497) | 内测构建 | ❌ 不再支持 |
+| 2026-12-02 | 4.4.96 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.96-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4496) | 内测构建 | ❌ 不再支持 |
+| 2026-12-02 | 4.4.95 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.95-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4495) | 内测构建 | ❌ 不再支持 |
+| 2026-12-01 | 4.4.94 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.94-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4494) | 内测构建 | ❌ 不再支持 |
+| 2026-12-01 | 4.4.93 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.93-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4493) | 内测构建 | ❌ 不再支持 |
+| 2026-11-30 | 4.4.92 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.92-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4492) | 内测构建 | ❌ 不再支持 |
+| 2026-11-29 | 4.4.91 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.91-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4491) | 内测构建 | ❌ 不再支持 |
+| 2026-11-27 | 4.4.90 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.90-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4490) | 内测构建 | ❌ 不再支持 |
+| 2026-11-27 | 4.4.89 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.89-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4489) | 内测构建 | ❌ 不再支持 |
+| 2026-11-26 | 4.4.88 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.88-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4488) | 内测构建 | ❌ 不再支持 |
+| 2026-11-26 | 4.4.87 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.87-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4487) | 内测构建 | ❌ 不再支持 |
+| 2026-11-23 | 4.4.86 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.86-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4486) | 内测构建 | ❌ 不再支持 |
+| 2026-11-20 | 4.4.85 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.85-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4485) | 内测构建 | ❌ 不再支持 |
+| 2026-11-17 | 4.4.84 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.84-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4484) | 内测构建 | ❌ 不再支持 |
+| 2026-11-16 | 4.4.82 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.82-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4482) | 内测构建 | ❌ 不再支持 |
+| 2026-11-13 | 4.4.81 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.81-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4481) | 内测构建 | ❌ 不再支持 |
+| 2026-11-13 | 4.4.80 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.80-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4480) | 内测构建 | ❌ 不再支持 |
+| 2026-11-13 | 4.4.79 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.79-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4479) | 内测构建 | ❌ 不再支持 |
 | 2026-11-04 | **4.4.78** | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.78-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4478) | **正式发布** | ✅ 长期支持 |
 | 2026-11-04 | 4.4.77 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.77-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4477) | 内测构建 | ❌ 不再支持 |
 | 2026-11-03 | 4.4.76 | [⬇ 下载](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.76-linux-arm64-cpu-m4l-blaze.deb) | [详情](#4476) | 内测构建 | ❌ 不再支持 |
@@ -123,12 +123,12 @@ has_toc: true
 
 ## 预发布渠道
 
-上表中的 `blaze` 包**不等同于正式发布包**。真正的正式发布版本仅有 4.4.40、4.4.43、4.4.72、4.4.78；其余 `blaze` 包均属于内测构建。预发布渠道构建的文件名与 `X-Variant` 末段为 `prerelease`，机型段保持不变，例如 `fourier-grx-4.4.53-linux-arm64-cpu-m4l-prerelease.deb`。
+上表中的 `blaze` 包**不等同于正式发布包**。真正的正式发布版本仅有 4.4.40、4.4.43、4.4.72、4.4.78、4.4.103；其余 `blaze` 包均属于内测构建。预发布渠道构建的文件名与 `X-Variant` 末段为 `prerelease`，机型段保持不变，例如 `fourier-grx-4.4.53-linux-arm64-cpu-m4l-prerelease.deb`。
 
 - 预发布包**不会**被 `fourier-grx update` 的自动探测发现，也不列入上表。
 - 安装方式：`fourier-grx update <版本>-prerelease`，例如 `fourier-grx update 4.4.53-prerelease`。该语法自 v4.4.53 起可用，更早版本请用 `sudo dpkg -i <deb>` 手动安装。
 - `fourier-grx update` 会在安装成功后自动完成部署；旧版本客户端仍需执行 `fourier-grx install`。
-- 当前最新正式版本：`fourier-grx update 4.4.78`。4.4.40、4.4.43 与 4.4.72 同为正式发布版本并保持长期支持，可作为旧设备的稳定基线，但新部署建议使用 4.4.78。
+- 当前最新正式版本：`fourier-grx update 4.4.103`。4.4.40、4.4.43、4.4.72 与 4.4.78 同为正式发布版本并保持长期支持，可作为旧设备的稳定基线，但新部署建议使用 4.4.103。
 - 当前预发布：`fourier-grx update 4.4.73-prerelease`（2026-11-02 构建，`X-Variant` 为 `linux-arm64-cpu-m4l-prerelease`），内容为 **M4L 任务下发 PD / 位置目标时显式清零速度 / 力矩指令**，防止上一任务的前馈值残留到下一任务；PD / POSITION 前馈任务随后写入有效前馈，语义不变。详见 [更新日志](/fourier-grx-M4/docs/changelog)。
 - ⚠️ **M4LP1 请勿安装 `4.4.55-prerelease`**：该包（及 v4.4.52 ~ 4.4.55 的 blaze 内测构建）在 P1 上会因缺失关节保护计数器属性而在启动后立即退出；请使用 `4.4.56-prerelease` 及以上。M4LT1 / M4LT2 不受影响。
 
@@ -140,7 +140,7 @@ has_toc: true
 
 ### 4.4.103
 
-> ⚠️ 发布性质：**内测构建（blaze 渠道），非正式发布** &nbsp;·&nbsp; 支持状态：**支持中**。发布当时最新正式版本为 4.4.78，仍保持长期支持。
+> ✅ 发布性质：**正式发布**（2026-12-22 由 `blaze` 内测构建追认） &nbsp;·&nbsp; 支持状态：**长期支持**。包体未重新构建，包内 `X-Release-Class` 仍写 `beta`，`fourier-grx version` 会照旧打印内测字样；发布性质以台账 `release/channels.json` 与发布索引 `manifest.json` 为准。
 
 > 📅 2026-12-17 &nbsp;·&nbsp; 平台：`linux/arm64`
 
