@@ -106,7 +106,7 @@ The following examples use only the Python standard library (`socket` + `struct`
 | Servo Off    | Disable robot actuators over UDP              | `demo/udp/demo_servo_off.py` |
 | Servo Reboot | Reboot robot actuators over UDP               | `demo/udp/demo_servo_reboot.py` |
 | Clear Fault  | Clear robot fault/alarm state over UDP        | `demo/udp/demo_clear_fault.py` |
-| Walk Control | Start the passive forward-walk task (4129; 4111 before v4.4.69), walk via the virtual panel, and stop after 5 s | `demo/udp/demo_walk.py`      |
+| Walk Control | Start the passive forward-walk task (4129; 4111 before v4.4.69), walk via the virtual panel, then send five stop requests after 5 s and wait up to 3 s for task completion feedback | `demo/udp/demo_walk.py`      |
 | Get State    | Receive and print robot state (task / comm)   | `demo/udp/demo_get_state.py` |
 | Clear Protection | Clear over-load / torque protection flags (robot topic) | `demo/udp/demo_clear_protection.py` |
 | Virtual Panel | Set step length/velocity via the virtual panel and start/stop walking (grx topic) | `demo/udp/demo_virtual_panel.py` |

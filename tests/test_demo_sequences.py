@@ -2,7 +2,7 @@ import importlib.util
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from tests import OFFLINE_CONFIG, ROOT
 
@@ -25,6 +25,7 @@ class FakeUdpClient:
         self.server_addr = ("127.0.0.1", 5566)
         self.events = []
         self.sleeps = []
+        self.receive = Mock(side_effect=[None, ("task", {"robot_task_state": 4129, "flag_task_finish": 1})])
         self.closed = False
         self.__class__.instances.append(self)
 
@@ -41,6 +42,9 @@ class FakeUdpClient:
 class FakeHeartbeat:
     def __init__(self, client):
         self.client = client
+
+    def stop(self):
+        pass
 
     def __enter__(self):
         return self
@@ -144,6 +148,52 @@ class UdpDemoSequenceTest(unittest.TestCase):
         self.assertEqual(sleeps[5], 0.2)
         self.assertEqual(sleeps[6:11], [0.02] * 5)
         self.assertEqual(sleeps[11], 0.1)
+
+
+    def test_walk_stop_retries_and_filters_feedback(self):
+        module = self.load_demo("demo_walk.py", "walk_retry")
+        client = FakeUdpClient()
+        client.publish = Mock(side_effect=[OSError(), None, None, None, None])
+        finished = ("task", {"robot_task_state": 4129, "flag_task_finish": 1})
+        client.receive.side_effect = [
+            finished, None, ("robot", finished[1]),
+            ("task", {"robot_task_state": 1, "flag_task_finish": 1}),
+            ("task", {"robot_task_state": 4129, "flag_task_finish": 0}),
+            finished,
+        ]
+        heartbeat = Mock()
+        with patch.object(module.time, "sleep"):
+            module.stop_walk(client, heartbeat)
+        heartbeat.stop.assert_called_once()
+        self.assertEqual(client.receive.call_count, 6)
+        self.assertEqual(client.publish.call_count, 5)
+        for call in client.publish.call_args_list:
+            self.assertEqual(call.args, ("grx", {
+                "virtual_panel_command_start": False, "virtual_panel_command_stop": True,
+            }))
+
+    def test_walk_stop_summarizes_send_failures_once(self):
+        module = self.load_demo("demo_walk.py", "walk_send_failure")
+        client = FakeUdpClient()
+        client.publish = Mock(side_effect=OSError("offline"))
+        with patch.object(module.time, "sleep"), patch("builtins.print") as output:
+            with self.assertRaisesRegex(RuntimeError, "未确认"):
+                module.stop_walk(client, Mock())
+        self.assertEqual(client.publish.call_count, 5)
+        output.assert_called_once()
+        self.assertIn("5/5", output.call_args.args[0])
+
+    def test_walk_stop_timeout_closes_client(self):
+        module = self.load_demo("demo_walk.py", "walk_timeout")
+        client = FakeUdpClient()
+        client.receive.side_effect = [None, None]
+        with patch.object(module, "FourierUdpClient", return_value=client), \
+                patch.object(module, "HeartbeatSender", FakeHeartbeat), \
+                patch.object(module.time, "sleep"), \
+                patch.object(module.time, "monotonic", side_effect=[0, 1, 2, 4]):
+            with self.assertRaisesRegex(RuntimeError, "未确认"):
+                module.demo_walk()
+        self.assertTrue(client.closed)
 
 
 class FakeSyncClient:

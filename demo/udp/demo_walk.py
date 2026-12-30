@@ -50,12 +50,54 @@ STEP_LENGTH = 0.20        # meters; valid range [0.20, 0.80]
 WALK_SPEED = 0.20         # meters/second; valid range [0.10, 1.20]
 
 
+def stop_walk(client, heartbeat):
+    """Request a normal stop and wait for fresh walking-task feedback."""
+    failures = 0
+    for attempt in range(5):
+        if attempt:
+            time.sleep(0.02)
+        try:
+            client.publish("grx", {
+                "virtual_panel_command_start": False,
+                "virtual_panel_command_stop": True,
+            })
+        except OSError as error:
+            failures += 1
+            last_error = error
+    if failures:
+        print(f"停止指令发送失败 {failures}/5 次，最近错误：{last_error}", file=sys.stderr)
+
+    # Waiting for feedback must not extend the disconnect watchdog window.
+    heartbeat.stop()
+    # The socket has accumulated telemetry during WALK_DURATION. Require an
+    # empty receive queue before accepting any finish flag, even on retries.
+    deadline = time.monotonic() + 3.0
+    drained = False
+    while failures < 5 and (remaining := deadline - time.monotonic()) > 0:
+        try:
+            packet = client.receive(timeout=min(remaining, 0.1 if drained else 0.001))
+        except OSError as error:
+            print(f"状态接收失败：{error}", file=sys.stderr)
+            break
+        if packet is None:
+            drained = True
+            continue
+        key, data = packet
+        if (drained and key == "task" and isinstance(data, dict)
+                and data.get("robot_task_state") == TASK_ROTARY_JOINT_FORWARD_WALK
+                and data.get("flag_task_finish") == 1):
+            print("控制器已上报行走任务结束")
+            return
+
+    raise RuntimeError("未确认行走任务结束，请立即检查机器人状态！")
+
+
 def demo_walk(host=None):
     client = FourierUdpClient(host=host)
     print(f"已连接到机器人 {client.server_addr[0]}:{client.server_addr[1]}")
 
     try:
-        with HeartbeatSender(client):
+        with HeartbeatSender(client) as heartbeat:
             # 0. 先切到 IDLE。若行走任务正处于暂停锁存状态，切走会触发
             #    deactivate 并复位 pause 标志。任务与面板命令都没有 ACK，
             #    有限重发和等待只降低丢包/乱序风险，不能保证绝对送达。
@@ -83,7 +125,6 @@ def demo_walk(host=None):
             client.send_task_command(TASK_ROTARY_JOINT_FORWARD_WALK)
             time.sleep(1)
 
-            walking = False
             try:
                 client.publish("grx", {
                     "virtual_panel_command_param_1": STEP_LENGTH,
@@ -94,19 +135,13 @@ def demo_walk(host=None):
                     "virtual_panel_command_stop": False,
                     "virtual_panel_command_pause": False,
                 })
-                walking = True
                 print(f"开始行走：步长 {STEP_LENGTH:.2f} m，速度 {WALK_SPEED:.2f} m/s")
                 time.sleep(WALK_DURATION)
             finally:
-                if walking:
-                    client.publish("grx", {
-                        "virtual_panel_command_start": False,
-                        "virtual_panel_command_stop": True,
-                    })
-                    print("停止行走")
+                stop_walk(client, heartbeat)
     finally:
         client.close()
-        print("心跳已停止；约 6 秒后控制器将触发断连保护。")
+        print("心跳已停止，控制器从最后收到的心跳起计时，默认 6 秒后触发断连保护。")
 
 
 if __name__ == "__main__":

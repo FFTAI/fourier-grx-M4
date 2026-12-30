@@ -105,7 +105,7 @@ Fourier-GRX User 接口适用于高层应用开发，通过网络与机器人通
 | 执行器失能  | 通过 UDP 失能机器人执行器                 | `demo/udp/demo_servo_off.py` |
 | 执行器重启  | 通过 UDP 重启机器人执行器                 | `demo/udp/demo_servo_reboot.py` |
 | 清除故障   | 通过 UDP 清除机器人报警状态                | `demo/udp/demo_clear_fault.py` |
-| 行走控制   | 启动被动前向行走任务（4129；v4.4.69 前为 4111），通过虚拟面板开始行走，5 秒后停止 | `demo/udp/demo_walk.py`     |
+| 行走控制   | 启动被动前向行走任务（4129；v4.4.69 前为 4111），通过虚拟面板开始行走，5 秒后发送 5 次停止指令，最多等待 3 秒核对任务结束标志 | `demo/udp/demo_walk.py`     |
 | 状态读取   | 接收并打印机器人状态（task / comm topic）   | `demo/udp/demo_get_state.py` |
 | 清除保护标志 | 清除过载 / 力矩保护标志（robot topic）      | `demo/udp/demo_clear_protection.py` |
 | 虚拟面板控制 | 通过虚拟面板设置步长/速度并控制行走（grx topic）   | `demo/udp/demo_virtual_panel.py` |

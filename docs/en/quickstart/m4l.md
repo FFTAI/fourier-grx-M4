@@ -109,12 +109,14 @@ Open `http://192.168.137.220:8000` in a browser on any computer in the same LAN.
 |---------|-------------|
 | Live state | Connection state, active task, error codes, battery, IMU attitude, and joint position / velocity / torque, refreshed at about 10 Hz |
 | Task dispatch | All task buttons, grouped; risky commands (servo off, reboot, set home) require confirmation; a persistent emergency-stop button sits in the lower-right corner |
-| Virtual panel | Sliders, switches, and start / stop / pause, as a substitute for the gamepad when tuning parameters and starting or stopping tasks |
+| Virtual panel | Sliders, switches, and start / stop / pause / resume, as a substitute for the gamepad when tuning parameters and starting or stopping tasks |
 | Run log | Every dispatched task command, joystick, and panel value is printed to the terminal running `fourier-grx web` |
 
 > ⚠️ **Note**
 >
 > - Panel changes are **not sent automatically** — click **Send** on the card to dispatch them.
+> - PAUSE stays set across task changes. RESUME clears it and may immediately resume trajectory playback. Walking and marking time can latch a pause and require task re-entry after RESUME.
+> - A successful Web emergency stop request confirms local UDP transmission only. Check the robot state to verify execution.
 > - Joystick and panel values are **latched** on the robot: the last value sent stays in effect until a new value overwrites it; switching tasks does not reset the latched values. Pressing **Reset** only returns the pointer to zero — **it does not stop the robot**.
 
 For options and port details, see [Command Line Tool · `fourier-grx web`](/fourier-grx-M4/docs/en/reference/command_line_tool#fourier-grx-web-detailed-instructions).
