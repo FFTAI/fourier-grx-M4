@@ -19,6 +19,17 @@ This document records all significant updates to the Fourier-GRX-M4 SDK and its 
 
 ## December 2026
 
+### v1.2.101 (2026-12-30)
+
+**fourier-grx 4.4.104 internal build** on the `blaze` channel. **4.4.103** remains the latest official release with long-term support.
+
+- The bundled M4L T2 startup script defaults to the `release` configuration with virtual panel and virtual user input enabled. Check the active mode if the upgrade retained your previous settings.
+- The Web panel now holds PAUSE until RESUME clears it. Playback may resume immediately. The emergency stop interface reports local send failures. Check the robot state to confirm execution after sending.
+- The Web panel preserves edits made during a request. Persistent faults produce fewer duplicate logs while protection actions and watchdog checks continue at their original frequency.
+- The UDP walk example retries stop requests and waits for task completion feedback. The hardware documentation now references the 4.4.104 source.
+
+Install the internal build with `fourier-grx update 4.4.104`. See the [firmware release notes](/fourier-grx-M4/docs/en/release/fourier-grx#44104).
+
 ### v1.2.100 (2026-12-22)
 
 **Release**

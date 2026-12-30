@@ -24,6 +24,7 @@ nav_exclude: true
 
 | Release Date | Version | Download | Release Notes | Release Type | Support |
 |--------------|---------|----------|---------------|--------------|---------|
+| 2026-12-30 | 4.4.104 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.104-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44104) | Internal build | ✅ Active |
 | 2026-12-17 | **4.4.103** | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.103-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44103) | **Official** | ✅ Long-term support |
 | 2026-12-17 | 4.4.102 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.102-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44102) | Internal build | ❌ No longer supported |
 | 2026-12-16 | 4.4.101 | [⬇ Download](https://fourier-grx-1302548221.cos.ap-shanghai.myqcloud.com/grx/fourier-grx-4.4.101-linux-arm64-cpu-m4l-blaze.deb) | [Details](#44101) | Internal build | ❌ No longer supported |
@@ -138,6 +139,32 @@ For details, see [Command Line Tool · Pre-release Channel](/fourier-grx-M4/docs
 ---
 
 ## Release Notes
+
+### 4.4.104
+
+> **Internal build · Active** &nbsp;·&nbsp; 2026-12-30 &nbsp;·&nbsp; `linux/arm64` &nbsp;·&nbsp; `blaze` channel
+
+Run `fourier-grx update 4.4.104` on test devices. **4.4.103** remains the recommended official release with long-term support for new deployments.
+
+**Startup and Web controls**
+
+- The bundled `run.sh` defaults to M4L / T2 / `release`, enabling virtual panel and virtual user input and disabling the local keyboard. Upgrades may retain earlier settings. Check the model, hardware revision and active mode on each device.
+- **PAUSE stays set across task changes.** RESUME clears the signal and may immediately resume trajectory playback. Walking and marking time require task re-entry if they latched a pause. START and STOP still use 0.3-second pulses.
+- Web commands return HTTP 503 if discovery has no target or local UDP transmission fails. A successful emergency stop request confirms local transmission only. Check the robot state to verify execution. Heartbeat timeout warnings now distinguish high damping on M4LT2 (4600) from servo off on M4LT1 and M4LP1 (36).
+- The Web panel adds protection flags, actuator link status, task and rehabilitation telemetry, right-stick controls and knee extension limits. Edits made during a request remain in the draft, and failed submissions can be retried.
+
+**Fault logging and verification**
+
+- Persistent actuator timeouts, actuator errors, joint overloads and playback input faults produce fewer duplicate logs. A changed actuator code or a fault that recurs after recovery generates a new alert. Protection actions and watchdog checks retain their original cadence.
+- All 339 offline controller tests and 61 documentation and example tests passed. The build used Ubuntu 22.04 ARM64. The packaged Web service served the home page, JavaScript, state and task endpoints in an isolated container. Installation and motion on a physical robot were not tested.
+- This build uses PyArrow 25.0.1 from `uv.lock`. Import checks passed with NumPy 1.26.4 and Rerun 0.22.1.
+
+**Package verification**
+
+- `X-Commit` `d2af6285cb10-clean` · `X-Release-Class` `beta` · `X-Build-Time` `2026-12-30T06:14:30Z`
+- SHA-256 `18c9766f8e12e09ffd9a88717ff77b7fce013b96679c689a7c2f24bef3a8b57c`
+
+---
 
 ### 4.4.103
 
